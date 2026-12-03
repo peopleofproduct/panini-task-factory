@@ -1,0 +1,52 @@
+# Panini Task Factory configuration.
+# All values that pin an external artefact are explicit; nothing floats.
+
+repo:
+  name: zod
+  url: https://github.com/colinhacks/zod
+  base_commit: e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653
+  base_tag: v4.5.4
+  upstream_branch: main
+  upstream_url: https://github.com/colinhacks/zod
+
+env:
+  # node:24 image digest pinned at task-generation time (see M1 evidence).
+  node_image: node@sha256:cc20f01f0ea153efb1ec65804424f45637920784bba93874171d228c386fcb5f
+  node_version: "24"
+  pnpm_version: "10.12.1"
+
+models:
+  # Used by every LLM-backed stage. backend: "claude-cli" | "anthropic-api"
+  backend: claude-cli
+  claude_bin: claude
+  ideate: claude-sonnet-4-5
+  implement: claude-sonnet-4-5
+  testgen: claude-sonnet-4-5
+  judge: claude-sonnet-4-5
+
+pipeline:
+  n_candidates: 15          # S2 target
+  n_tasks: 5                # final accepted tasks
+  axes:
+    - string-format-checksum
+    - numeric-money
+    - object-collection
+    - error-reporting
+    - composition-union
+    - json-schema-output
+
+thresholds:
+  oracle_runs: 3
+  oracle_required: 1.0
+  nop_required: 0.0
+  mutation_target: 0.80
+  mutation_floor: 0.60
+  spec_similarity_max: 0.75
+  repair_rounds_max: 3
+
+harbor:
+  version: "0.25.0"
+  lint_ignore_rules:
+    # Required by design (ADR-002): the verifier must share the agent's
+    # container to see its changes.
+    - shared-verifier

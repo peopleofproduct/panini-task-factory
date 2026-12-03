@@ -1,0 +1,5 @@
+# Panini Task Factory — pinned dependencies (Python 3.12)
+-e .
+harbor==0.25.0
+pyyaml==6.0.3
+anthropic==0.75.0

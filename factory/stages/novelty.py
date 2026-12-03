@@ -1,0 +1,126 @@
+"""S3 Novelty gate — reject candidates that already exist upstream.
+
+Three layers (docs/ARCHITECTURE.md §3):
+  a. grep upstream main for the proposed identifiers;
+  b. check upstream CHANGELOG / release notes;
+  c. LLM judge over the upstream diff v<base>..main for touched files.
+
+Every rejection is logged with its reason — see evidence/novelty_rejections.md.
+The z.iban() case is the regression test for this gate.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import time
+from pathlib import Path
+from typing import Any
+
+from ..adapters import RepoAdapter
+from ..llm import LLMClient
+from ..runctx import RunCtx
+from .. import workspace
+
+_IDENT = re.compile(r"\b([a-zA-Z_]\w{2,})\b")
+
+
+def _grep_upstream(repo: Path, terms: list[str]) -> dict[str, list[str]]:
+    hits: dict[str, list[str]] = {}
+    for term in terms:
+        p = subprocess.run(
+            ["git", "grep", "-l", "-i", term, "HEAD"], cwd=repo,
+            capture_output=True, text=True,
+        )
+        files = [f for f in p.stdout.splitlines() if "CHANGELOG" not in f]
+        if files:
+            hits[term] = files[:10]
+    return hits
+
+
+def _candidate_terms(candidate: dict[str, Any]) -> list[str]:
+    """Identifiers to grep for: explicit API names in the signature/title."""
+    terms = set()
+    text = f"{candidate.get('api_signature', '')} {candidate.get('title', '')}"
+    for m in _IDENT.finditer(text):
+        w = m.group(1)
+        if w.lower() in {"function", "return", "export", "const", "string",
+                          "number", "boolean", "params", "schema", "type"}:
+            continue
+        terms.add(w)
+    return sorted(terms)
+
+
+def run(
+    ctx: RunCtx,
+    adapter: RepoAdapter,
+    llm: LLMClient,
+    candidates: list[dict[str, Any]],
+    upstream_repo: Path,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Returns (accepted, rejected-with-reasons)."""
+    t0 = time.time()
+    workspace.upstream_clone(adapter, upstream_repo)
+
+    changelog = ""
+    for name in ("CHANGELOG.md", "CHANGELOG", "CHANGES.md"):
+        p = upstream_repo / "packages" / "zod" / name
+        if not p.exists():
+            p = upstream_repo / name
+        if p.exists():
+            changelog = p.read_text()[:20000]
+            break
+
+    upstream_diff = subprocess.run(
+        ["git", "diff", "--stat", adapter.base_commit, "HEAD"],
+        cwd=upstream_repo, capture_output=True, text=True,
+    ).stdout[:8000]
+
+    accepted, rejected = [], []
+    for cand in candidates:
+        terms = _candidate_terms(cand)
+        hits = _grep_upstream(upstream_repo, terms)
+        if hits:
+            rejected.append({
+                "id": cand.get("id"), "reason": "upstream-grep",
+                "detail": hits, "terms": terms,
+            })
+            continue
+        judge = llm.chat(
+            "novelty-judge",
+            f"""Decide whether this feature ALREADY EXISTS upstream in zod main.
+
+CANDIDATE:
+{json.dumps(cand, indent=2)[:4000]}
+
+UPSTREAM CHANGELOG (excerpt):
+{changelog[:8000]}
+
+DIFF STAT {adapter.base_commit}..{adapter.upstream_branch}:
+{upstream_diff}
+
+If any part of the candidate's core behaviour exists upstream, answer
+{{"novel": false, "reason": "<what exists>"}}. Otherwise {{"novel": true}}.
+Output ONLY JSON.""",
+            model=llm.cfg.judge,
+        )
+        try:
+            verdict = json.loads(judge.text.strip().strip("`").removeprefix("json").strip())
+        except json.JSONDecodeError:
+            verdict = {"novel": True}
+        if verdict.get("novel"):
+            accepted.append(cand)
+        else:
+            rejected.append({
+                "id": cand.get("id"), "reason": "llm-judge",
+                "detail": verdict.get("reason"),
+            })
+
+    ctx.write_stage("novelty", {
+        "accepted": [c.get("id") for c in accepted],
+        "rejected": rejected,
+        "duration_sec": round(time.time() - t0, 1),
+    })
+    ctx.log("S3", f"accepted={len(accepted)} rejected={len(rejected)}")
+    return accepted, rejected

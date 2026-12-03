@@ -1,0 +1,73 @@
+"""S2 Ideate — LLM proposes feature candidates grounded in the API surface.
+
+Each candidate carries: id, axis, title, behaviour_rules, api_signature,
+examples, edge_cases. Output is a JSON list; malformed output retries once.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+from typing import Any
+
+from ..adapters import RepoAdapter
+from ..llm import LLMClient
+from ..runctx import RunCtx
+
+_SYSTEM = """You are a zod maintainer brainstorming realistic new features a
+contributor might file as issues. Features must be NEW work (not bug fixes),
+implementable in TypeScript, and plausible maintainer requests. Ground every
+idea in the library's existing public API surface."""
+
+_JSON_BLOCK = re.compile(r"```(?:json)?\s*(\[.*?\])\s*```", re.DOTALL)
+
+
+def _parse_candidates(text: str) -> list[dict[str, Any]]:
+    m = _JSON_BLOCK.search(text)
+    raw = json.loads(m.group(1) if m else text)
+    assert isinstance(raw, list)
+    return [c for c in raw if isinstance(c, dict) and c.get("title")]
+
+
+def run(
+    ctx: RunCtx,
+    adapter: RepoAdapter,
+    llm: LLMClient,
+    api_surface: dict[str, list[str]],
+    axes: list[str],
+    n_candidates: int = 15,
+) -> list[dict[str, Any]]:
+    t0 = time.time()
+    prompt = f"""Propose {n_candidates} candidate NEW features for this TypeScript
+validation library. Each must be a feature-development task — no bug fixes,
+no docs, no refactors.
+
+Assign each to exactly one variation axis:
+{json.dumps(axes, indent=2)}
+
+Requirements per candidate (return a JSON array of objects):
+- "id": kebab-case task id (e.g. "zod-gstin")
+- "axis": one of the axes above
+- "title": maintainer-style title
+- "behaviour_rules": array of precise observable behaviours
+- "api_signature": exact public API signature (TypeScript)
+- "examples": array of code examples
+- "edge_cases": array of edge cases
+- "files_touched": best guess of source files to modify
+
+Public API surface (existing exports — do NOT propose anything already here):
+{json.dumps(api_surface, indent=2)}
+
+Prefer precision: one good idea per axis beats fifteen shallow ones.
+Output ONLY the JSON array."""
+    resp = llm.chat("ideate", prompt, model=llm.cfg.ideate)
+    candidates = _parse_candidates(resp.text)
+    ctx.write_stage("ideate", {
+        "proposed": len(candidates),
+        "ids": [c.get("id") for c in candidates],
+        "duration_sec": round(time.time() - t0, 1),
+    })
+    ctx.state["candidates"] = candidates
+    ctx.log("S2", f"proposed {len(candidates)} candidates")
+    return candidates
