@@ -73,9 +73,15 @@ in 0.25.0, follow the schema and keep custom fields under `[metadata]`.
    (or the module's own test folder for non-classic features).
 2. Run `pnpm vitest run --project zod --reporter=json --outputFile=/logs/verifier/results.json`.
    Do **not** abort on test failure.
-3. Map results to IDs in the canonical format:
-   `[zod] <file> > <describe> > <test name>` (same as `fail_to_pass.json` /
-   `pass_to_pass.json`, matching `vitest list` output).
+3. Map results to canonical IDs. vitest's JSON reporter emits **two entries
+   per file** — one for the runtime run and one for the typecheck run (its
+   first `ancestorTitle` is the relative file path). The canonical ID scheme
+   is:
+   - runtime:    `[zod] <relpath> > <ancestor> > ... > <test>`
+   - typecheck:  `[zod:typecheck] <relpath> > <ancestor> > ... > <test>`
+   where the hierarchy joins `ancestorTitles` + `title` with ` > ` (for
+   typecheck entries the duplicated leading path is dropped). This is the
+   same scheme used to build `fail_to_pass.json` / `pass_to_pass.json`.
 4. **If any pass_to_pass ID is not `"passed"` → reward = 0.0.**
 5. Otherwise `reward = (fail_to_pass passed) / (fail_to_pass total)`.
 6. Write the float to `/logs/verifier/reward.txt`; also write a CTRF/summary
@@ -104,3 +110,10 @@ harbor check tasks/<id>                                   # LLM rubric review
 ```
 
 All four outputs are saved under `evidence/` per task.
+
+> **Lint note (verified on harbor 0.25.0):** `harbor lint` flags
+> `environment_mode = "shared"` via the `shared-verifier` rule. That finding
+> is **intentional** — shared mode is required so the verifier sees the
+> agent's changes (ADR-002). The task's lint baseline is therefore
+> `harbor lint <task_dir> --ignore shared-verifier`; all other rules must be
+> clean.

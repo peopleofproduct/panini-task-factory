@@ -42,9 +42,12 @@ generates valid tasks.
 
 ## Status
 
-**Planning / early build.** See [`docs/PLAN.md`](docs/PLAN.md) for the approach
-and [`docs/TIMELINE.md`](docs/TIMELINE.md) for milestones. The pipeline source
-under `factory/` is being built out stage by stage.
+**M1 complete:** the golden task [`tasks/zod-gstin/`](tasks/zod-gstin/)
+(`z.gstin()` — GSTIN format with mod-36 checksum) passes `harbor lint`,
+nop = 0.0 and oracle = 1.0 on harbor 0.25.0; evidence in
+[`evidence/zod-gstin/`](evidence/zod-gstin/). The pipeline source under
+`factory/` is being built out stage by stage — see
+[`docs/PLAN.md`](docs/PLAN.md) and [`docs/TIMELINE.md`](docs/TIMELINE.md).
 
 ## Reproduce
 
