@@ -1,0 +1,109 @@
+# Panini Task Factory
+
+> *Panini Task Factory automatically generates realistic, never-before-built TypeScript feature tasks for evaluating coding AI. Every task is graded on behaviour and types, and every task ships with its own proof of validity.*
+
+AI labs need realistic "exams" to measure whether coding AI can build software —
+not just fix bugs. Each exam is a feature-development assignment with a correct
+reference answer and an automatic grader. Writing these by hand is slow,
+expensive, and hand-made tasks leak into training data.
+
+Panini Task Factory writes these exams **automatically**. Pointed at a pinned
+commit of [`colinhacks/zod`](https://github.com/colinhacks/zod), it runs a
+multi-stage pipeline that studies the codebase, invents new features, proves
+they don't exist upstream, writes a spec, builds a reference solution with one
+agent and grading tests with an independent second agent, and proves fairness
+on every task before packaging it in Harbor format.
+
+The name comes from **Pāṇini**, whose grammar is a compact system of rules
+that generates valid language. Our factory reads a codebase's rules and
+generates valid tasks.
+
+## What it does
+
+1. **Study** — clones the target repo at a pinned commit, installs, builds, and
+   runs the full test suite to establish a regression baseline.
+2. **Invent** — an LLM proposes realistic new-feature candidates grounded in
+   the public API surface, each tagged with a variation axis.
+3. **Prove novelty** — rejects any candidate that already exists upstream in
+   the target repo's `main` branch (checked against the upstream diff, not just
+   the pinned base).
+4. **Ensure diversity** — enforces one task per variation axis and caps
+   pairwise spec similarity.
+5. **Specify** — writes a developer-style instruction sheet (the only file the
+   evaluated agent ever sees).
+6. **Build independently** — one agent writes the reference solution patch;
+   a *separate* agent writes the grading tests from the spec alone, never
+   seeing the solution.
+7. **Prove fairness & package** — every task must pass: untouched code scores
+   0.0, reference solution scores 1.0 three times in a row, broken solutions
+   are caught, and mutation testing of the solution's added lines meets a kill
+   threshold. Passing tasks ship as Harbor v0.25.x packages with a full
+   evidence trail.
+
+## Status
+
+**Planning / early build.** See [`docs/PLAN.md`](docs/PLAN.md) for the approach
+and [`docs/TIMELINE.md`](docs/TIMELINE.md) for milestones. The pipeline source
+under `factory/` is being built out stage by stage.
+
+## Reproduce
+
+*(Filled in as the pipeline lands — target: three commands.)*
+
+```bash
+make setup       # venv + pinned Python deps
+make factory     # run the pipeline, emit tasks/ + evidence/
+make validate    # re-validate task packages with harbor lint/check
+```
+
+## Prerequisites
+
+- Docker (running)
+- Python 3.12
+- `harbor==0.25.*` (`pip install "harbor==0.25.*"`)
+- Node 24 / pnpm 10.12.1 — used inside task Docker images, not required on the
+  host for the factory itself
+- LLM API credentials via environment variables — see [`.env.example`](.env.example)
+
+## Outputs
+
+- `tasks/` — validated Harbor task packages (≥5 target)
+- `reserve/` — extra validated tasks beyond the top 5
+- `failures/` — rejected candidates with logs (kept as evidence)
+- `evidence/` — Harbor nop/oracle logs, lint/check output, mutation reports
+- `reports/` — `summary.json` / `summary.md` with the validation matrix
+
+## Validation matrix
+
+*(Summary table lands here once tasks are generated — see `reports/summary.md`.)*
+
+## Demo video
+
+*(Link added at submission.)*
+
+## Documentation
+
+- [`docs/BRIEF.md`](docs/BRIEF.md) — original build brief (requirements & fixed facts)
+- [`docs/PLAN.md`](docs/PLAN.md) — plan and approach
+- [`docs/TIMELINE.md`](docs/TIMELINE.md) — milestone schedule
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — pipeline architecture
+- [`docs/TASK_SPEC.md`](docs/TASK_SPEC.md) — Harbor task package specification
+- [`docs/DECISIONS.md`](docs/DECISIONS.md) — architecture decision records
+- [`docs/RISKS.md`](docs/RISKS.md) — risk register
+
+## Models and tools
+
+- **Devin** — used for implementation of this repository.
+- **Claude / Claude Code** — LLM backend for ideation, implementation,
+  test-generation, novelty judging (exact model names pinned in
+  `factory/config.yaml` once set).
+- **Harbor 0.25.x** — task packaging and validation runner.
+- **vitest + tsc typecheck** — zod's own test runner, used for runtime *and*
+  type-level (`expectTypeOf`) verification.
+
+## Licence
+
+MIT — see [LICENSE](LICENSE). zod's MIT notice is reproduced in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in each task's
+`task.toml`, since reference patches modify zod source. zod itself is cloned
+at runtime at the pinned commit and is never vendored here.
