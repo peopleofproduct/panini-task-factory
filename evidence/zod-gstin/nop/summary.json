@@ -1,0 +1,30 @@
+{
+  "reward": 0,
+  "fail_to_pass": {
+    "passed": [],
+    "failed": [
+      "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > accepts GSTINs with a correct mod-36 check character",
+      "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > emits format gstin in JSON Schema",
+      "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > infers string",
+      "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > rejects a malformed structure",
+      "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > rejects a valid shape with a wrong check character",
+      "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > rejects non-string input with invalid_type",
+      "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > respects a custom error message",
+      "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > works inside objects and keeps working with other checks",
+      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > accepts GSTINs with a correct mod-36 check character",
+      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > emits format gstin in JSON Schema",
+      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > infers string",
+      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > rejects a malformed structure",
+      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > rejects a valid shape with a wrong check character",
+      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > rejects non-string input with invalid_type",
+      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > respects a custom error message",
+      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > works inside objects and keeps working with other checks"
+    ],
+    "missing": []
+  },
+  "pass_to_pass": {
+    "not_passed": [],
+    "checked": 5130
+  },
+  "error": null
+}
