@@ -1,0 +1,175 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..07f547f7 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1774,11 +1774,12 @@ export function xor<const T extends readonly core.SomeType[]>(
+ export interface ZodDiscriminatedUnion<
+   Options extends readonly core.SomeType[] = readonly core.$ZodType[],
+   Disc extends string = string,
+-> extends ZodUnion<Options>,
+-    core.$ZodDiscriminatedUnion<Options, Disc> {
++  Fallback extends core.SomeType | null = null,
++> extends Omit<ZodUnion<Options>, "_zod" | "def" | "~standard">,
++    core.$ZodDiscriminatedUnion<Options, Disc, Fallback> {
+   "~standard": ZodStandardSchemaWithJSON<this>;
+-  _zod: core.$ZodDiscriminatedUnionInternals<Options, Disc>;
+-  def: core.$ZodDiscriminatedUnionDef<Options, Disc>;
++  _zod: core.$ZodDiscriminatedUnionInternals<Options, Disc, Fallback>;
++  def: core.$ZodDiscriminatedUnionDef<Options, Disc, Fallback>;
+ }
+ export const ZodDiscriminatedUnion: core.$constructor<ZodDiscriminatedUnion> = /*@__PURE__*/ core.$constructor(
+   "ZodDiscriminatedUnion",
+@@ -1788,6 +1789,15 @@ export const ZodDiscriminatedUnion: core.$constructor<ZodDiscriminatedUnion> = /
+   }
+ );
+ 
++export function discriminatedUnion<
++  Types extends readonly [core.$ZodTypeDiscriminable, ...core.$ZodTypeDiscriminable[]],
++  Disc extends string,
++  Fallback extends core.SomeType,
++>(
++  discriminator: Disc,
++  options: Types,
++  params: core.$ZodDiscriminatedUnionParams & { fallback: Fallback }
++): ZodDiscriminatedUnion<Types, Disc, Fallback>;
+ export function discriminatedUnion<
+   Types extends readonly [core.$ZodTypeDiscriminable, ...core.$ZodTypeDiscriminable[]],
+   Disc extends string,
+@@ -1795,7 +1805,8 @@ export function discriminatedUnion<
+   discriminator: Disc,
+   options: Types,
+   params?: string | core.$ZodDiscriminatedUnionParams
+-): ZodDiscriminatedUnion<Types, Disc> {
++): ZodDiscriminatedUnion<Types, Disc>;
++export function discriminatedUnion(discriminator: string, options: core.$ZodType[], params?: any) {
+   // const [options, params] = args;
+   return new ZodDiscriminatedUnion({
+     type: "union",
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d45..90e862f3 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1249,8 +1249,21 @@ export interface $ZodTypeDiscriminable<_Disc extends string = string> extends sc
+   _zod: $ZodTypeDiscriminableInternals;
+ }
+ 
+-export type $ZodDiscriminatedUnionParams = TypeParams<schemas.$ZodDiscriminatedUnion, "options" | "discriminator">;
++export type $ZodDiscriminatedUnionParams = TypeParams<
++  schemas.$ZodDiscriminatedUnion,
++  "options" | "discriminator" | "fallback"
++>;
+ // @__NO_SIDE_EFFECTS__
++export function _discriminatedUnion<
++  Types extends [$ZodTypeDiscriminable, ...$ZodTypeDiscriminable[]],
++  Disc extends string,
++  Fallback extends schemas.SomeType,
++>(
++  Class: util.SchemaClass<schemas.$ZodDiscriminatedUnion>,
++  discriminator: Disc,
++  options: Types,
++  params: $ZodDiscriminatedUnionParams & { fallback: Fallback }
++): schemas.$ZodDiscriminatedUnion<Types, Disc, Fallback>;
+ export function _discriminatedUnion<
+   Types extends [$ZodTypeDiscriminable, ...$ZodTypeDiscriminable[]],
+   Disc extends string,
+@@ -1259,7 +1272,13 @@ export function _discriminatedUnion<
+   discriminator: Disc,
+   options: Types,
+   params?: string | $ZodDiscriminatedUnionParams
+-): schemas.$ZodDiscriminatedUnion<Types, Disc> {
++): schemas.$ZodDiscriminatedUnion<Types, Disc>;
++export function _discriminatedUnion(
++  Class: util.SchemaClass<schemas.$ZodDiscriminatedUnion>,
++  discriminator: string,
++  options: schemas.$ZodType[],
++  params?: any
++) {
+   return new Class({
+     type: "union",
+     options: options as any as schemas.$ZodType[],
+diff --git a/packages/zod/src/v4/core/json-schema-processors.ts b/packages/zod/src/v4/core/json-schema-processors.ts
+index e69f9073..148bfece 100644
+--- a/packages/zod/src/v4/core/json-schema-processors.ts
++++ b/packages/zod/src/v4/core/json-schema-processors.ts
+@@ -378,6 +378,15 @@ export const unionProcessor: Processor<schemas.$ZodUnion> = (schema, ctx, json,
+       path: [...params.path, isExclusive ? "oneOf" : "anyOf", i],
+     })
+   );
++  const fallback = (def as schemas.$ZodDiscriminatedUnionDef).fallback;
++  if (fallback) {
++    options.push(
++      process(fallback, ctx as any, {
++        ...params,
++        path: [...params.path, isExclusive ? "oneOf" : "anyOf", options.length],
++      })
++    );
++  }
+   if (isExclusive) {
+     json.oneOf = options;
+   } else {
+diff --git a/packages/zod/src/v4/core/schemas.ts b/packages/zod/src/v4/core/schemas.ts
+index 893ff942..fe897af5 100644
+--- a/packages/zod/src/v4/core/schemas.ts
++++ b/packages/zod/src/v4/core/schemas.ts
+@@ -2521,16 +2521,27 @@ export const $ZodXor: core.$constructor<$ZodXor> = /*@__PURE__*/ core.$construct
+ export interface $ZodDiscriminatedUnionDef<
+   Options extends readonly SomeType[] = readonly $ZodType[],
+   Disc extends string = string,
++  Fallback extends SomeType | null = null,
+ > extends $ZodUnionDef<Options> {
+   discriminator: Disc;
+   unionFallback?: boolean;
++  fallback?: Fallback;
+ }
+ 
+ export interface $ZodDiscriminatedUnionInternals<
+   Options extends readonly SomeType[] = readonly $ZodType[],
+   Disc extends string = string,
+-> extends $ZodUnionInternals<Options> {
+-  def: $ZodDiscriminatedUnionDef<Options, Disc>;
++  Fallback extends SomeType | null = null,
++> extends Omit<$ZodUnionInternals<Options>, "output" | "input" | "optin" | "optout"> {
++  output: $InferUnionOutput<Options[number] | (Fallback extends SomeType ? Fallback : never)>;
++  input: $InferUnionInput<Options[number] | (Fallback extends SomeType ? Fallback : never)>;
++  optin: IsOptionalIn<Options[number] | (Fallback extends SomeType ? Fallback : never)> extends false
++    ? "optional" | "defaulted" | undefined
++    : "optional" | "defaulted";
++  optout: IsOptionalOut<Options[number] | (Fallback extends SomeType ? Fallback : never)> extends false
++    ? "optional" | undefined
++    : "optional";
++  def: $ZodDiscriminatedUnionDef<Options, Disc, Fallback>;
+   propValues: util.PropValues;
+   bag: util.LoosePartial<{
+     optionsMap: Map<util.Primitive, $ZodType>;
+@@ -2562,7 +2573,7 @@ export function getDiscriminatedOption<
+   Options extends readonly SomeType[],
+   Disc extends string,
+   const V extends $DiscriminatorValue<Options, Disc>,
+->(union: $ZodDiscriminatedUnion<Options, Disc>, value: V): $DiscriminatedOption<Options, Disc, V> {
++>(union: $ZodDiscriminatedUnion<Options, Disc, any>, value: V): $DiscriminatedOption<Options, Disc, V> {
+   const internals = union._zod;
+   let map = internals.bag.optionsMap;
+   if (!map) {
+@@ -2580,8 +2591,9 @@ export function getDiscriminatedOption<
+ export interface $ZodDiscriminatedUnion<
+   Options extends readonly SomeType[] = readonly $ZodType[],
+   Disc extends string = string,
++  Fallback extends SomeType | null = null,
+ > extends $ZodType {
+-  _zod: $ZodDiscriminatedUnionInternals<Options, Disc>;
++  _zod: $ZodDiscriminatedUnionInternals<Options, Disc, Fallback>;
+ }
+ 
+ export const $ZodDiscriminatedUnion: core.$constructor<$ZodDiscriminatedUnion> =
+@@ -2653,6 +2665,11 @@ export const $ZodDiscriminatedUnion: core.$constructor<$ZodDiscriminatedUnion> =
+         return opt._zod.run(payload, ctx) as any;
+       }
+ 
++      // A dedicated fallback schema handles inputs whose discriminator matched no option
++      if (def.fallback) {
++        return (def.fallback as SomeType)._zod.run(payload, ctx) as any;
++      }
++
+       // Fall back to union matching when the fast discriminator path fails:
+       // - explicitly enabled via unionFallback, or
+       // - during backward direction (encode), since codec-based discriminators have different values in forward vs backward directions

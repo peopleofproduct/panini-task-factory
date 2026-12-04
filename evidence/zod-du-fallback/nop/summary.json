@@ -1,0 +1,38 @@
+{
+  "reward": 0,
+  "fail_to_pass": {
+    "passed": [],
+    "failed": [
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > JSON Schema oneOf gains a branch for the fallback",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > def.fallback exposes the schema and is used at parse time",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > fallback failures surface the fallback's own issues",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > fallback may be a non-object schema",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > fallback need not contain the discriminator key",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > fallback result passes through fallback transforms",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > fallback takes precedence over unionFallback",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > getDiscriminatedOption resolves tagged options while the fallback catches the rest",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > matching values parse via options; unmatched values reach the fallback",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > nested parse path reports the fallback's inner issues",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > non-object input stays invalid_type while unmatched objects reach fallback",
+      "[zod:typecheck] src/v4/classic/tests/du_fallback.test.ts > output type includes the fallback output and parses at runtime",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > JSON Schema oneOf gains a branch for the fallback",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > def.fallback exposes the schema and is used at parse time",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > fallback failures surface the fallback's own issues",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > fallback may be a non-object schema",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > fallback need not contain the discriminator key",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > fallback result passes through fallback transforms",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > fallback takes precedence over unionFallback",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > getDiscriminatedOption resolves tagged options while the fallback catches the rest",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > matching values parse via options; unmatched values reach the fallback",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > nested parse path reports the fallback's inner issues",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > non-object input stays invalid_type while unmatched objects reach fallback",
+      "[zod] src/v4/classic/tests/du_fallback.test.ts > output type includes the fallback output and parses at runtime"
+    ],
+    "missing": []
+  },
+  "pass_to_pass": {
+    "not_passed": [],
+    "checked": 5130
+  },
+  "error": null
+}

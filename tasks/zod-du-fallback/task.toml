@@ -1,0 +1,22 @@
+schema_version = "1.4"
+
+[metadata]
+repo = "colinhacks/zod"
+repo_url = "https://github.com/colinhacks/zod"
+base_commit = "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653"
+base_tag = "v4.5.4"
+license = "MIT"
+task_type = "feature"
+variation_axis = "composition-union"
+generator = "panini-task-factory 0.1.0"
+title = "Implement { fallback } on z.discriminatedUnion() — dedicated catch-all branch schema"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 1200.0

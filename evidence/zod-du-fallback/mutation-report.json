@@ -1,0 +1,96 @@
+{
+  "task_id": "zod-du-fallback",
+  "mutants": [
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1778,
+      "rule": "comparator-flip",
+      "original": "> extends Omit<ZodUnion<Options>, \"_zod\" | \"def\" | \"~standard\">,",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1779,
+      "rule": "comparator-flip",
+      "original": "core.$ZodDiscriminatedUnion<Options, Disc, Fallback> {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1781,
+      "rule": "comparator-flip",
+      "original": "_zod: core.$ZodDiscriminatedUnionInternals<Options, Disc, Fallback>;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1782,
+      "rule": "comparator-flip",
+      "original": "def: core.$ZodDiscriminatedUnionDef<Options, Disc, Fallback>;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1792,
+      "rule": "comparator-flip",
+      "original": "export function discriminatedUnion<",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1796,
+      "rule": "comparator-flip",
+      "original": ">(",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1800,
+      "rule": "comparator-flip",
+      "original": "): ZodDiscriminatedUnion<Types, Disc, Fallback>;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1808,
+      "rule": "comparator-flip",
+      "original": "): ZodDiscriminatedUnion<Types, Disc>;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/api.ts",
+      "line": 1252,
+      "rule": "comparator-flip",
+      "original": "export type $ZodDiscriminatedUnionParams = TypeParams<",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/api.ts",
+      "line": 1255,
+      "rule": "comparator-flip",
+      "original": ">;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/api.ts",
+      "line": 1257,
+      "rule": "comparator-flip",
+      "original": "export function _discriminatedUnion<",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/api.ts",
+      "line": 1261,
+      "rule": "comparator-flip",
+      "original": ">(",
+      "killed": true
+    }
+  ],
+  "killed": 12,
+  "total": 12,
+  "kill_rate": 1.0,
+  "status": "pass",
+  "target": 0.8,
+  "floor": 0.6,
+  "duration_sec": 54.7
+}
