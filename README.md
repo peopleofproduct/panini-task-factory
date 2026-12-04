@@ -42,18 +42,22 @@ generates valid tasks.
 
 ## Status
 
-**Five validated tasks — one per variation axis** — all pass `harbor
-lint`, nop = 0.0, oracle = 1.0, and S7b mutation testing on harbor
-0.25.0. Full matrix and evidence: [`reports/summary.md`](reports/summary.md),
-[`evidence/`](evidence/).
+**Five validated golden tasks — one per variation axis** — all pass
+`harbor lint`, nop = 0.0, oracle = 1.0, and S7b mutation testing on
+harbor 0.25.0. Full matrix and evidence:
+[`reports/summary.md`](reports/summary.md), [`evidence/`](evidence/).
 
 | task | axis | nop | oracle | mutation |
 |------|------|-----|--------|----------|
-| [`zod-gstin`](tasks/zod-gstin/) | string-format-checksum | 0.0 | 1.0 | 100% |
-| [`zod-max-decimals`](tasks/zod-max-decimals/) | numeric-money | 0.0 | 1.0 | 92% |
-| [`zod-unique`](tasks/zod-unique/) | object-collection | 0.0 | 1.0 | 92% |
-| [`zod-max-issues`](tasks/zod-max-issues/) | error-reporting | 0.0 | 1.0 | 100% |
-| [`zod-du-fallback`](tasks/zod-du-fallback/) | composition-union | 0.0 | 1.0 | 100% |
+| [`zod-gstin`](examples/golden/zod-gstin/) | string-format-checksum | 0.0 | 1.0 | 100% |
+| [`zod-max-decimals`](examples/golden/zod-max-decimals/) | numeric-money | 0.0 | 1.0 | 92% |
+| [`zod-unique`](examples/golden/zod-unique/) | object-collection | 0.0 | 1.0 | 92% |
+| [`zod-max-issues`](examples/golden/zod-max-issues/) | error-reporting | 0.0 | 1.0 | 100% |
+| [`zod-du-fallback`](examples/golden/zod-du-fallback/) | composition-union | 0.0 | 1.0 | 100% |
+
+These are **hand-built reference tasks** in `examples/golden/` (see its
+README) used to design the task format. `tasks/` is reserved for
+factory-generated output.
 
 Pipeline source under `factory/` is complete (S1–S8). LLM-backed stages
 (S2/S5/S6) need `ANTHROPIC_API_KEY` or `claude` CLI — see
@@ -85,7 +89,8 @@ make validate    # re-validate task packages with harbor lint/check
 
 ## Outputs
 
-- `tasks/` — validated Harbor task packages (≥5 target)
+- `tasks/` — factory-generated Harbor task packages (≥5 target)
+- `examples/golden/` — hand-built reference tasks the format was designed from
 - `reserve/` — extra validated tasks beyond the top 5
 - `failures/` — rejected candidates with logs (kept as evidence)
 - `evidence/` — Harbor nop/oracle logs, lint/check output, mutation reports

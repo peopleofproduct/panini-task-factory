@@ -26,7 +26,14 @@ in the build brief and must not be "fixed" without new evidence.
   `tests/Dockerfile`. Any verifier environment definition makes Harbor infer
   "separate".
 - **Consequence:** the verifier runs inside the same container the agent
-  modified; feature tests are copied in at verify time.
+  modified; feature tests are copied in at verify time. The
+  `shared-verifier` lint warning is suppressed inside the task itself via
+  `[metadata.harbor.lint] ignore = ["shared-verifier"]` in task.toml —
+  harbor 0.25 reads lint config from `metadata.harbor.lint`, so bare
+  `harbor lint` stays clean without `--ignore` flags. (Separate mode was
+  evaluated: the only agent→verifier channel is declared artifacts, which
+  would force every task instruction to ask the agent to emit a diff
+  artifact — a harness-contract leak into instruction.md.)
 
 ## ADR-003: Feature tests live only in `tests/`
 

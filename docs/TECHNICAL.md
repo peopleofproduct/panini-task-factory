@@ -59,9 +59,11 @@ solution-shaped tests (the information barrier from ARCHITECTURE.md).
   Target ≥0.80, floor 0.60. Two documented survivors across five tasks —
   both unreachable defensive guards, both analysed in the evidence
   reports.
-- **Golden-task-first.** `tasks/zod-gstin` was built and validated by
-  hand before any pipeline code ran — every template, test-ID scheme, and
-  reward contract in the factory is derived from it.
+- **Golden-task-first.** `examples/golden/zod-gstin` was built and
+  validated by hand before any pipeline code ran — every template,
+  test-ID scheme, and reward contract in the factory is derived from it.
+  The five hand-authored golden tasks live in `examples/golden/`; `tasks/`
+  is reserved for factory output.
 - **node:24 pinned by digest** (`sha256:cc20f…`), zod cloned at the
   pinned commit inside the env image — no network at verify time.
 

@@ -18,6 +18,9 @@ class HarborRunResult:
     exit_code: int
     out_dir: Path
     trials: list[dict]
+    # why the reward is null: trial exception_info + harbor output tail.
+    # None when a reward was produced.
+    error_hint: str | None = None
 
 
 def _harbor() -> str:
@@ -52,6 +55,7 @@ def run(task_dir: Path, agent: str, out_dir: Path, k: int = 1) -> HarborRunResul
     )
     rewards: list[float] = []
     trials: list[dict] = []
+    trial_errors: list[str] = []
     if out_dir.exists():
         # Per-trial results: <out>/<ts>/<task>__<id>/result.json with
         # verifier_result.rewards.reward. Job-level result.json has "stats".
@@ -60,6 +64,16 @@ def run(task_dir: Path, agent: str, out_dir: Path, k: int = 1) -> HarborRunResul
                 data = json.loads(result.read_text())
             except json.JSONDecodeError:
                 continue
+            # Trials that die before verification (agent crashes, env setup
+            # failures) have exception_info and no verifier_result — collect
+            # them independently or the error is invisible to callers.
+            ei = data.get("exception_info")
+            if isinstance(ei, dict) and ei.get("exception_type"):
+                msg = (ei.get("exception_message") or "").strip().splitlines()
+                trial_errors.append(
+                    f"{data.get('trial_name', result.parent.name)}: "
+                    f"{ei['exception_type']}: {msg[0][:400] if msg else ''}"
+                )
             vr = data.get("verifier_result")
             if not isinstance(vr, dict):
                 continue
@@ -74,9 +88,30 @@ def run(task_dir: Path, agent: str, out_dir: Path, k: int = 1) -> HarborRunResul
                 except ValueError:
                     pass
     reward = rewards[0] if len(set(rewards)) == 1 else None
+    error_hint = (
+        _error_hint(p, trial_errors, rewards) if reward is None else None
+    )
     return HarborRunResult(
         reward=reward,
         exit_code=p.returncode,
         out_dir=out_dir,
         trials=trials,
+        error_hint=error_hint,
     )
+
+
+def _error_hint(
+    p: subprocess.CompletedProcess,
+    trial_errors: list[str],
+    rewards: list[float],
+) -> str | None:
+    """Best-effort explanation for a null reward — trial exceptions first,
+    then harbor's own stderr/stdout tail."""
+    parts: list[str] = []
+    if len(set(rewards)) > 1:
+        parts.append(f"trial rewards disagree: {rewards}")
+    parts.extend(trial_errors)
+    tail = "\n".join((p.stdout + p.stderr).strip().splitlines()[-15:]).strip()
+    if tail:
+        parts.append(f"harbor output (tail):\n{tail}")
+    return "\n".join(parts) or None

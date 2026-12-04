@@ -27,6 +27,9 @@ models:
 pipeline:
   n_candidates: 15          # S2 target
   n_tasks: 5                # final accepted tasks
+  baseline_runs: 3          # S1: suite runs for the pass_to_pass flake quarantine
+  token_budget: 3000000     # total-token cap per run; 0 = no cap. Per-stage
+                          # usage lands in runs/<id>/llm/usage.json.
   axes:
     - string-format-checksum
     - numeric-money
@@ -46,7 +49,9 @@ thresholds:
 
 harbor:
   version: "0.25.0"
+  # Belt-and-suspenders: tasks also carry [metadata.harbor.lint]
+  # ignore = ["shared-verifier"] in task.toml (ADR-002), which makes bare
+  # `harbor lint` clean. This list keeps `factory validate` robust even on
+  # task dirs rendered by older templates.
   lint_ignore_rules:
-    # Required by design (ADR-002): the verifier must share the agent's
-    # container to see its changes.
     - shared-verifier

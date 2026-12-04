@@ -1,4 +1,4 @@
-import { expect, test } from "vitest";
+import { expect, expectTypeOf, test } from "vitest";
 import { z } from "zod/v4";
 
 const schema = z.object({
@@ -103,5 +103,9 @@ test("treeifyError only sees capped issues", () => {
 test("maxIssues is accepted in parse params type", () => {
   // type-level: { maxIssues } must satisfy the public parse params
   const params = { maxIssues: 2 } satisfies z.core.ParseContext<z.core.$ZodIssue>;
+  expectTypeOf<z.core.ParseContext<z.core.$ZodIssue>>().toHaveProperty("maxIssues");
+  expectTypeOf<z.core.ParseContext<z.core.$ZodIssue>["maxIssues"]>().toEqualTypeOf<
+    number | undefined
+  >();
   expect(schema.safeParse(bad, params).error!.issues.length).toBe(2);
 });

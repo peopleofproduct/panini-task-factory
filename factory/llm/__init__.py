@@ -1,3 +1,3 @@
-from .client import LLMClient, LLMResponse, LLMUnavailable
+from .client import LLMBudgetExceeded, LLMClient, LLMResponse, LLMUnavailable
 
-__all__ = ["LLMClient", "LLMResponse", "LLMUnavailable"]
+__all__ = ["LLMBudgetExceeded", "LLMClient", "LLMResponse", "LLMUnavailable"]

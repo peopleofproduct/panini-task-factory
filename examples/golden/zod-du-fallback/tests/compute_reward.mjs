@@ -53,7 +53,11 @@ try {
         .concat(a.title ?? "")
         .join(" > ");
       const id = `[zod${isTypecheck ? ":typecheck" : ""}] ${rel} > ${hierarchy}`;
-      statusById.set(id, a.status);
+      // Duplicated test titles share one canonical id (22 dup titles in zod,
+      // 44 collisions across runtime+typecheck). Conservative merge: any
+      // non-"passed" occurrence wins so a failing duplicate can't be masked.
+      const prev = statusById.get(id);
+      if (prev === undefined || prev === "passed") statusById.set(id, a.status);
     }
   }
 

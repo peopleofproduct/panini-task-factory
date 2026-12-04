@@ -65,8 +65,39 @@ Panini Task Factory generates TypeScript feature tasks for evaluating coding AI 
 - Surface trial exceptions in `cmd_validate` output (issue 3) — small `harbor_runner` change, high judge-experience value
 - Add ≥1 literal `expectTypeOf` to `max_issues.test.ts` (issue 4) — spec-compliance fix in the test file only
 - Investigate the 44 unprofiled tests (issue 5) — likely describe-block nesting or compile-project entries
-- Retry-once in `profile.py` on non-zero suite exit (issue 6)
+- ~~Retry-once in `profile.py` on non-zero suite exit (issue 6)~~ **done — post-review batch below**
 - Update `evidence/novelty_rejections.md` + TECHNICAL to cite unique's upstream adjacency explicitly (issue 7)
+
+## Post-review hardening (2026-12-04 — reviewer feedback Part 1)
+
+Reviewer verdict: Track-1 blocker — S2–S8 never ran; all 5 tasks hand-authored.
+Part-1 cred-free items done (this commit):
+
+1. **Flake quarantine** — `profile.baseline_runs=3`; ptp = intersection of green
+   IDs across runs; `quarantine.json` emitted. This run: 3×5130 green, 0 dropped.
+   → `evidence/flake_quarantine.md`
+2. **Δ44 gap** — root cause: 22 duplicated zod test titles × {runtime,typecheck}
+   = 44 canonical-ID collisions (all 5174 assertions pass). Fixed with a
+   conservative merge (any non-passed occurrence wins) in `profile.py` +
+   `compute_reward.mjs`; tasks regenerated. IDs unchanged.
+3. **expectTypeOf** — 2 literal assertions added to max-issues' type-level test;
+   `make validate` re-run: nop=0.0, oracle=1.0.
+4. **Null-reward surfacing** — `harbor_runner` now reports trial `exception_info`
+   + harbor output tail; verified live (`nop=None` → "Docker daemon is not running").
+5. **Suite retry** — non-zero/no-JSON suite run retries once with logging;
+   fired for real on this profile run (baseline 1 attempt 1 → recovered).
+6. **shared-verifier** — resolved better than the doc fallback: harbor 0.25
+   reads `[metadata.harbor.lint]` from task.toml; `ignore=["shared-verifier"]`
+   now travels inside each task → **bare `harbor lint` is clean, no flags**.
+   Separate-mode evaluated: agent→verifier channel is declared artifacts only
+   → would leak harness contract into instruction.md; rejected (ADR-002).
+7. **Golden move** — 5 hand-authored tasks → `examples/golden/` + README;
+   `tasks/` reserved for factory output (README inside).
+
+Plus cred-free half of Part-2 item 8: `pipeline.token_budget` cap (3M default,
+`LLMBudgetExceeded`) + per-stage token accounting into `runs/*/llm/usage.json`.
+
+**`make validate` after all changes: 5/5 lint rc=0, nop=0.0, oracle=1.0.**
 
 **Dec-6 checklist:** push all commits → `git tag submission-v1` → flip repo public → verify unauth 200 → paste video link (logged-out check) → submit portal fields (drafts ready in V11.md, 1020+983 chars).
 

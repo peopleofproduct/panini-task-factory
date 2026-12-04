@@ -43,7 +43,10 @@ def cmd_run(args: argparse.Namespace) -> int:
     # S1 — profile
     stages.profile.run(ctx, adapter, cfg, rebuild=args.rebuild_env)
 
-    llm = LLMClient(cfg.models, ctx.run_dir)
+    llm = LLMClient(
+        cfg.models, ctx.run_dir,
+        token_budget=int(cfg.pipeline.get("token_budget", 0)),
+    )
     try:
         llm.check_available()
     except LLMUnavailable as e:
@@ -116,8 +119,11 @@ def cmd_validate(args: argparse.Namespace) -> int:
         print(f"{td}: lint rc={rc}\n{out}")
         nop = stages_validate_run(td, "nop", ctx)
         oracle = stages_validate_run(td, "oracle", ctx)
-        print(f"{td}: nop={nop} oracle={oracle}")
-        if nop != cfg.thresholds.nop_required or oracle != cfg.thresholds.oracle_required:
+        print(f"{td}: nop={nop.reward} oracle={oracle.reward}")
+        for tag, r in (("nop", nop), ("oracle", oracle)):
+            if r.reward is None and r.error_hint:
+                print(f"{td}: {tag} produced no reward —\n{r.error_hint}")
+        if nop.reward != cfg.thresholds.nop_required or oracle.reward != cfg.thresholds.oracle_required:
             failures += 1
     return 1 if failures else 0
 
@@ -129,8 +135,7 @@ def stages_validate_lint(td: Path, cfg: Config):
 
 def stages_validate_run(td: Path, agent: str, ctx: RunCtx):
     from . import harbor_runner
-    r = harbor_runner.run(td, agent, ctx.run_dir / agent)
-    return r.reward
+    return harbor_runner.run(td, agent, ctx.run_dir / agent)
 
 
 def cmd_report(args: argparse.Namespace) -> int:

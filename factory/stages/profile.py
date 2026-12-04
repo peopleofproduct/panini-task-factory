@@ -1,12 +1,15 @@
 """S1 Profile — establish ground truth about the target repo.
 
-Steps: build env image -> run the full test suite inside it -> parse every
-test ID into the canonical scheme -> emit pass_to_pass candidates + the
-public API surface used to ground ideation.
+Steps: build env image -> run the full test suite inside it `baseline_runs`
+times -> parse every test ID into the canonical scheme -> pass_to_pass is
+the IDs green in EVERY run (flake quarantine), plus the public API surface
+used to ground ideation.
 
 Outputs (runs/<id>/profile/):
-  results.json        raw vitest JSON
-  pass_to_pass.json   canonical IDs of all tests that passed at base
+  results.json        raw vitest JSON (last baseline run)
+  run-<n>.json        raw vitest JSON per baseline run
+  pass_to_pass.json   canonical IDs green in all baseline runs
+  quarantine.json     IDs dropped because they were not green in every run
   api_surface.json    exported names per public-API file
   profile.json        stage summary (written via ctx.write_stage)
 """
@@ -40,43 +43,87 @@ def _extract_api_surface(image: str, adapter: RepoAdapter, work: Path) -> dict[s
     return surface
 
 
+def _effective_status(results) -> dict[str, str]:
+    """Canonical id -> conservative status.
+
+    22 test titles are duplicated within their files (44 collisions across
+    runtime+typecheck — see evidence/flake_quarantine.md): one canonical ID
+    maps to >1 assertion. Last-write-wins could mask a failing duplicate,
+    so any non-"passed" occurrence wins.
+    """
+    seen: dict[str, str] = {}
+    for r in results:
+        if r.id not in seen or seen[r.id] == "passed":
+            seen[r.id] = r.status
+    return seen
+
+
+def _run_suite(
+    ctx: RunCtx, image: str, adapter: RepoAdapter, stage: Path, tag: str
+) -> dict:
+    """One suite run; retries once on missing JSON output (transient vitest
+    non-zero exits were observed — V5 open issue)."""
+    for attempt in (1, 2):
+        p = docker(
+            "run", "--rm", image, "bash", "-c",
+            " ".join(adapter.test_cmd("/tmp/results.json"))
+            + " && cat /tmp/results.json",
+            check=False,
+        )
+        (stage / f"test-stdout-{tag}-{attempt}.txt").write_text(p.stdout + p.stderr)
+        # results JSON is the last JSON blob in stdout — the suite prints after it
+        marker = p.stdout.find('{"numTotalTestSuites"')
+        if marker >= 0:
+            return json.loads(p.stdout[marker:])
+        ctx.log("S1", f"suite run {tag} attempt {attempt} produced no JSON results")
+    raise RuntimeError(
+        f"baseline suite produced no JSON results after 2 attempts; see {stage}/test-stdout-{tag}-*.txt"
+    )
+
+
 def run(ctx: RunCtx, adapter: RepoAdapter, cfg: Config, rebuild: bool = False) -> dict:
     t0 = time.time()
     stage = ctx.stage_dir("profile")
     image = ensure_env_image(ctx, adapter, cfg, rebuild=rebuild)
 
-    ctx.log("S1", "running full test suite inside env image (~1 min)")
-    p = docker(
-        "run", "--rm", image, "bash", "-c",
-        " ".join(adapter.test_cmd("/tmp/results.json"))
-        + " && cat /tmp/results.json",
-        check=False,
-    )
-    (stage / "test-stdout.txt").write_text(p.stdout + p.stderr)
-    # results JSON is the last JSON blob in stdout — the suite prints after it
-    marker = p.stdout.find('{"numTotalTestSuites"')
-    if marker < 0:
-        raise RuntimeError(
-            f"baseline suite produced no JSON results; see {stage}/test-stdout.txt"
-        )
-    raw = json.loads(p.stdout[marker:])
+    baseline_runs = max(1, int(cfg.pipeline.get("baseline_runs", 3)))
+    per_run_passed: list[set[str]] = []
+    run_stats: list[dict] = []
+    raw = None
+    for n in range(1, baseline_runs + 1):
+        ctx.log("S1", f"running full test suite inside env image (~1 min) — baseline {n}/{baseline_runs}")
+        raw = _run_suite(ctx, image, adapter, stage, f"run{n}")
+        (stage / f"run-{n}.json").write_text(json.dumps(raw))
+        seen = _effective_status(adapter.parse_results(raw))
+        green = {i for i, s in seen.items() if s == "passed"}
+        per_run_passed.append(green)
+        run_stats.append({"run": n, "unique_ids": len(seen), "green": len(green)})
+        ctx.log("S1", f"baseline {n}: {len(green)}/{len(seen)} green")
     (stage / "results.json").write_text(json.dumps(raw))
 
-    results = adapter.parse_results(raw)
-    seen: dict[str, str] = {}
-    for r in results:
-        seen[r.id] = r.status
-    pass_to_pass = sorted(i for i, s in seen.items() if s == "passed")
+    pass_to_pass = sorted(set.intersection(*per_run_passed))
+    quarantined = sorted(
+        (set.union(*per_run_passed) - set(pass_to_pass))
+    )
     (stage / "pass_to_pass.json").write_text(json.dumps(pass_to_pass, indent=2))
+    (stage / "quarantine.json").write_text(json.dumps({
+        "baseline_runs": baseline_runs,
+        "run_stats": run_stats,
+        "quarantined_ids": quarantined,
+    }, indent=2))
+    if quarantined:
+        ctx.log("S1", f"flake quarantine dropped {len(quarantined)} ids: {quarantined}")
 
     surface = _extract_api_surface(image, adapter, stage)
     (stage / "api_surface.json").write_text(json.dumps(surface, indent=2))
 
     summary = {
         "image": image,
-        "total_assertions": len(results),
-        "unique_ids": len(seen),
+        "baseline_runs": baseline_runs,
+        "run_stats": run_stats,
+        "unique_ids": run_stats[-1]["unique_ids"],
         "pass_to_pass": len(pass_to_pass),
+        "quarantined": quarantined,
         "api_surface_files": len(surface),
         "duration_sec": round(time.time() - t0, 1),
     }

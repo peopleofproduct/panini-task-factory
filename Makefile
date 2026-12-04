@@ -20,9 +20,11 @@ setup:
 factory:
 	$(BIN) run --repo zod --n 5 --out tasks/
 
-# Validate generated task packages with harbor lint/check + reward matrix.
+# Validate task packages with harbor lint/check + reward matrix.
+# tasks/ = factory output; examples/golden/ = hand-built reference tasks.
+TASK_DIRS := $(sort $(dir $(wildcard tasks/*/task.toml examples/golden/*/task.toml)))
 validate:
-	$(BIN) validate $(wildcard tasks/*/)
+	$(BIN) validate $(TASK_DIRS)
 
 # Local checks for factory code itself.
 test:

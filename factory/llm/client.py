@@ -25,6 +25,10 @@ class LLMUnavailable(RuntimeError):
     pass
 
 
+class LLMBudgetExceeded(RuntimeError):
+    pass
+
+
 @dataclass
 class LLMResponse:
     text: str
@@ -34,9 +38,10 @@ class LLMResponse:
 
 
 class LLMClient:
-    def __init__(self, cfg: ModelConfig, run_dir: Path):
+    def __init__(self, cfg: ModelConfig, run_dir: Path, token_budget: int = 0):
         self.cfg = cfg
         self.run_dir = run_dir
+        self.token_budget = token_budget  # total-token cap for the run; 0 = no cap
 
     def check_available(self) -> None:
         """Fail fast with a clear message if the configured backend is missing."""
@@ -78,14 +83,74 @@ class LLMClient:
             "system": system,
             "prompt": prompt,
         }
+        self._check_budget(stage)
         if self.cfg.backend == "claude-cli":
             resp = self._chat_cli(prompt, model, system, cwd)
         else:
             resp = self._chat_api(prompt, model, system, max_tokens)
         record["response"] = resp.text
         record["raw"] = resp.raw
+        record["usage"] = self._extract_usage(resp)
+        self._accumulate(stage, record["usage"])
         log_call(self.run_dir, stage, record)
         return resp
+
+    # ---- token accounting ---------------------------------------------
+
+    @staticmethod
+    def _extract_usage(resp: LLMResponse) -> dict[str, Any]:
+        """Normalize usage from either backend to a common shape."""
+        raw = resp.raw or {}
+        u = raw.get("usage") or {}
+        inp = int(u.get("input_tokens") or 0)
+        out = int(u.get("output_tokens") or 0)
+        cost = raw.get("total_cost_usd")
+        if cost is None:
+            cost = u.get("cost_usd")
+        return {
+            "input_tokens": inp,
+            "output_tokens": out,
+            "total_tokens": inp + out,
+            "cost_usd": cost,
+        }
+
+    def _usage_path(self) -> Path:
+        return self.run_dir / "llm" / "usage.json"
+
+    def _accumulate(self, stage: str, usage: dict[str, Any]) -> dict[str, Any]:
+        """Append usage to run_dir/llm/usage.json (per-stage + total)."""
+        path = self._usage_path()
+        data: dict[str, Any] = (
+            json.loads(path.read_text())
+            if path.exists()
+            else {"stages": {}, "total": {"input_tokens": 0, "output_tokens": 0,
+                                        "total_tokens": 0, "cost_usd": 0.0, "calls": 0}}
+        )
+        s = data["stages"].setdefault(
+            stage, {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0,
+                    "cost_usd": 0.0, "calls": 0}
+        )
+        for bucket in (s, data["total"]):
+            for k in ("input_tokens", "output_tokens", "total_tokens"):
+                bucket[k] += usage[k]
+            bucket["cost_usd"] = round(bucket["cost_usd"] + (usage["cost_usd"] or 0.0), 6)
+            bucket["calls"] += 1
+        path.write_text(json.dumps(data, indent=2) + "\n")
+        return data["total"]
+
+    def _check_budget(self, stage: str) -> None:
+        if not self.token_budget:
+            return
+        path = self._usage_path()
+        if not path.exists():
+            return
+        total = json.loads(path.read_text()).get("total", {})
+        spent = int(total.get("total_tokens") or 0)
+        if spent >= self.token_budget:
+            raise LLMBudgetExceeded(
+                f"token budget exhausted before {stage} call: "
+                f"{spent}/{self.token_budget} tokens used — see {path}"
+            )
 
     # ---- backends -----------------------------------------------------
 

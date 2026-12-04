@@ -8,7 +8,7 @@ as evidence of exactly what was fixed, why, and where the logs live.
 **No `factory run` output exists yet** — the machine has no LLM
 credentials (`ANTHROPIC_API_KEY` / `claude` CLI absent), so LLM-backed
 stages have never produced a task. The five shipped tasks
-(`tasks/zod-*`) were hand-authored under the same contract the pipeline
+(`examples/golden/zod-*`) were hand-authored under the same contract the pipeline
 enforces (spec → patch → feature tests → lint/nop/oracle → S7b
 mutation), so there is no generated artefact that a human had to repair.
 

@@ -23,7 +23,8 @@ typecheck entries), then
 | `zod-max-issues` | error-reporting | 13 (26 ids) | 0.0 | 1.0† | 4/4 (100%) | clean* |
 | `zod-du-fallback` | composition-union | 12 (24 ids) | 0.0 | 1.0 | 12/12 (100%) | clean* |
 
-\* `harbor lint` run with `shared-verifier` ignored — the shared
+\* `harbor lint` is clean bare — each task.toml carries
+`[metadata.harbor.lint] ignore = ["shared-verifier"]`; the shared
 environment is a deliberate design choice (the verifier must observe the
 agent-modified sandbox; see `docs/DECISIONS.md`).
 

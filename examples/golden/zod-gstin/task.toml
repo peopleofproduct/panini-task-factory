@@ -7,9 +7,9 @@ base_commit = "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653"
 base_tag = "v4.5.4"
 license = "MIT"
 task_type = "feature"
-variation_axis = "numeric-money"
+variation_axis = "string-format-checksum"
 generator = "panini-task-factory 0.1.0"
-title = "Implement z.number().maxDecimals(n) — decimal-place constraint with too_big issues"
+title = "Implement z.gstin() — GSTIN string format with mod-36 checksum"
 
 [verifier]
 timeout_sec = 900.0
@@ -20,3 +20,5 @@ timeout_sec = 1800.0
 
 [environment]
 build_timeout_sec = 1200.0
+[metadata.harbor.lint]
+ignore = ["shared-verifier"]
