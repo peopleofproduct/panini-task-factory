@@ -1,5 +1,5 @@
 {
-  "reward": 0.9375,
+  "reward": 1,
   "fail_to_pass": {
     "passed": [
       "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > accepts GSTINs with a correct mod-36 check character",
@@ -10,6 +10,7 @@
       "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > rejects non-string input with invalid_type",
       "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > respects a custom error message",
       "[zod:typecheck] src/v4/classic/tests/gstin.test.ts > z.gstin() > works inside objects and keeps working with other checks",
+      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > accepts GSTINs with a correct mod-36 check character",
       "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > emits format gstin in JSON Schema",
       "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > infers string",
       "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > rejects a malformed structure",
@@ -18,9 +19,7 @@
       "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > respects a custom error message",
       "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > works inside objects and keeps working with other checks"
     ],
-    "failed": [
-      "[zod] src/v4/classic/tests/gstin.test.ts > z.gstin() > accepts GSTINs with a correct mod-36 check character"
-    ],
+    "failed": [],
     "missing": []
   },
   "pass_to_pass": {
