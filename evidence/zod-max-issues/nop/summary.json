@@ -1,0 +1,40 @@
+{
+  "reward": 0,
+  "fail_to_pass": {
+    "passed": [],
+    "failed": [
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > absent or undefined maxIssues reports all; a cap truncates",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > cap does not affect valid input but caps the same schema's failures",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > cap preserves collection order",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > error message reflects the capped issue list",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > maxIssues 0 fails with an empty issue list",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > maxIssues caps the reported issues",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > maxIssues is accepted in parse params type",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > negative maxIssues behaves as 0",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > nested issues count toward the same cap",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > parse() throws a capped ZodError",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > parseAsync honours the cap",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > safeParseAsync honours the cap",
+      "[zod:typecheck] src/v4/classic/tests/max_issues.test.ts > treeifyError only sees capped issues",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > absent or undefined maxIssues reports all; a cap truncates",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > cap does not affect valid input but caps the same schema's failures",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > cap preserves collection order",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > error message reflects the capped issue list",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > maxIssues 0 fails with an empty issue list",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > maxIssues caps the reported issues",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > maxIssues is accepted in parse params type",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > negative maxIssues behaves as 0",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > nested issues count toward the same cap",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > parse() throws a capped ZodError",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > parseAsync honours the cap",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > safeParseAsync honours the cap",
+      "[zod] src/v4/classic/tests/max_issues.test.ts > treeifyError only sees capped issues"
+    ],
+    "missing": []
+  },
+  "pass_to_pass": {
+    "not_passed": [],
+    "checked": 5130
+  },
+  "error": null
+}

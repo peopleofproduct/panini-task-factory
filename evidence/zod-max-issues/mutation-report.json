@@ -1,0 +1,40 @@
+{
+  "task_id": "zod-max-issues",
+  "mutants": [
+    {
+      "file": "packages/zod/src/v4/core/parse.ts",
+      "line": 16,
+      "rule": "comparator-flip",
+      "original": "const capped = ctx.maxIssues === undefined ? issues : issues.slice(0, Math.max(0, ctx.maxIssues));",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/parse.ts",
+      "line": 16,
+      "rule": "off-by-one",
+      "original": "const capped = ctx.maxIssues === undefined ? issues : issues.slice(0, Math.max(0, ctx.maxIssues));",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/parse.ts",
+      "line": 17,
+      "rule": "comparator-flip",
+      "original": "return capped.map((iss) => util.finalizeIssue(iss, ctx, core.config()));",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/parse.ts",
+      "line": 17,
+      "rule": "drop-statement",
+      "original": "return capped.map((iss) => util.finalizeIssue(iss, ctx, core.config()));",
+      "killed": true
+    }
+  ],
+  "killed": 4,
+  "total": 4,
+  "kill_rate": 1.0,
+  "status": "pass",
+  "target": 0.8,
+  "floor": 0.6,
+  "duration_sec": 13.8
+}

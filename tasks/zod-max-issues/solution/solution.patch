@@ -1,0 +1,66 @@
+diff --git a/packages/zod/src/v4/core/parse.ts b/packages/zod/src/v4/core/parse.ts
+index 87590712..bc28fb49 100644
+--- a/packages/zod/src/v4/core/parse.ts
++++ b/packages/zod/src/v4/core/parse.ts
+@@ -11,6 +11,12 @@ function finalizeParams(callee: util.AnyFunc, params: $ParseParams | undefined):
+   return { callee: params?.callee ?? callee, Err: params?.Err };
+ }
+ 
++// caps the reported issue list at ctx.maxIssues while preserving collection order
++function finalizeIssues(issues: errors.$ZodRawIssue[], ctx: schemas.ParseContextInternal): errors.$ZodIssue[] {
++  const capped = ctx.maxIssues === undefined ? issues : issues.slice(0, Math.max(0, ctx.maxIssues));
++  return capped.map((iss) => util.finalizeIssue(iss, ctx, core.config()));
++}
++
+ ///////////        METHODS       ///////////
+ export type $Parse = <T extends schemas.$ZodType>(
+   schema: T,
+@@ -27,7 +33,7 @@ export const _parse: (_Err: $ZodErrorClass) => $Parse = (_Err) => {
+       throw new core.$ZodAsyncError();
+     }
+     if (result.issues.length) {
+-      const e = new (_params?.Err ?? _Err)(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())));
++      const e = new (_params?.Err ?? _Err)(finalizeIssues(result.issues, ctx));
+       util.captureStackTrace(e, _params?.callee ?? fn);
+       throw e;
+     }
+@@ -51,7 +57,7 @@ export const _parseAsync: (_Err: $ZodErrorClass) => $ParseAsync = (_Err) => {
+     let result = schema._zod.run({ value, issues: [] }, ctx);
+     if (result instanceof Promise) result = await result;
+     if (result.issues.length) {
+-      const e = new (params?.Err ?? _Err)(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config())));
++      const e = new (params?.Err ?? _Err)(finalizeIssues(result.issues, ctx));
+       util.captureStackTrace(e, params?.callee ?? fn);
+       throw e;
+     }
+@@ -78,7 +84,7 @@ export const _safeParse: (_Err: $ZodErrorClass) => $SafeParse = (_Err) => (schem
+   return result.issues.length
+     ? {
+         success: false,
+-        error: new (_Err ?? errors.$ZodError)(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
++        error: new (_Err ?? errors.$ZodError)(finalizeIssues(result.issues, ctx)),
+       }
+     : ({ success: true, data: result.value } as any);
+ };
+@@ -98,7 +104,7 @@ export const _safeParseAsync: (_Err: $ZodErrorClass) => $SafeParseAsync = (_Err)
+   return result.issues.length
+     ? {
+         success: false,
+-        error: new _Err(result.issues.map((iss) => util.finalizeIssue(iss, ctx, core.config()))),
++        error: new _Err(finalizeIssues(result.issues, ctx)),
+       }
+     : ({ success: true, data: result.value } as any);
+ };
+diff --git a/packages/zod/src/v4/core/schemas.ts b/packages/zod/src/v4/core/schemas.ts
+index 893ff942..7e1c2260 100644
+--- a/packages/zod/src/v4/core/schemas.ts
++++ b/packages/zod/src/v4/core/schemas.ts
+@@ -21,6 +21,8 @@ export interface ParseContext<T extends errors.$ZodIssueBase = never> {
+   readonly reportInput?: boolean;
+   /** Skip eval-based fast path. Default `false`. */
+   readonly jitless?: boolean;
++  /** Cap reported issues at the first N in collection order. Default: no cap. */
++  readonly maxIssues?: number | undefined;
+   /** Abort validation after the first error. Default `false`. */
+   // readonly abortEarly?: boolean;
+ }
