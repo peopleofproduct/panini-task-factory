@@ -30,8 +30,8 @@ def _grep_upstream(repo: Path, terms: list[str]) -> dict[str, list[str]]:
     hits: dict[str, list[str]] = {}
     for term in terms:
         p = subprocess.run(
-            ["git", "grep", "-l", "-i", term, "HEAD"], cwd=repo,
-            capture_output=True, text=True,
+            ["git", "grep", "-l", "-i", term, "HEAD", "--", "packages/zod/src"],
+            cwd=repo, capture_output=True, text=True,
         )
         files = [f for f in p.stdout.splitlines() if "CHANGELOG" not in f]
         if files:
@@ -40,16 +40,23 @@ def _grep_upstream(repo: Path, terms: list[str]) -> dict[str, list[str]]:
 
 
 def _candidate_terms(candidate: dict[str, Any]) -> list[str]:
-    """Identifiers to grep for: explicit API names in the signature/title."""
-    terms = set()
-    text = f"{candidate.get('api_signature', '')} {candidate.get('title', '')}"
-    for m in _IDENT.finditer(text):
-        w = m.group(1)
-        if w.lower() in {"function", "return", "export", "const", "string",
-                          "number", "boolean", "params", "schema", "type"}:
-            continue
-        terms.add(w)
-    return sorted(terms)
+    """Identifiers to grep for: the candidate's own coined API identifiers —
+    tokens present in BOTH api_signature and title. Generic type names that
+    appear only in the signature (ZodStringFormat, Params) and free-prose
+    title words ("check", "Bank", "for") are excluded, else every candidate
+    false-rejects on infrastructure/documentation noise."""
+    stop = {"function", "return", "export", "const", "string", "number",
+            "boolean", "params", "schema", "type", "zod", "z"}
+    sig_terms = {
+        m.group(1) for m in _IDENT.finditer(candidate.get("api_signature", ""))
+        if m.group(1).lower() not in stop and not m.group(1).startswith("Zod")
+    }
+    title_terms = {
+        m.group(1) for m in _IDENT.finditer(candidate.get("title", ""))
+        if m.group(1) in sig_terms
+    }
+    common = sig_terms & title_terms
+    return sorted(common if common else sig_terms)
 
 
 def run(

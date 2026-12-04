@@ -27,6 +27,29 @@ available.
 | `{ maxIssues }` parse option | `maxIssues`, `max_issues`, `issueLimit`, `issueBudget`, `max_errors` — zero hits repo-wide |
 | `{ fallback }` on `z.discriminatedUnion()` | `fallback` on the DU def / a fallback-branch param — zero hits; only `unionFallback: boolean` exists, which merely retries tagged options |
 
+## Automated gate run — checkpoint V3 (2026-12-04)
+
+`stages.novelty.run` invoked directly on 4 hand-supplied candidates
+(runs `20261204-092613` pre-fix, `20261204-092908` post-fix). Upstream:
+`origin/main @ 9758cb66` (2026-12-02).
+
+| candidate | layer | decision record |
+|-----------|-------|-----------------|
+| `zod-iban` | upstream-grep | **rejected** — `iban` hits 10 files under `packages/zod/src` incl. `classic/schemas.ts`, `core/regexes.ts`, `classic/tests/iban.test.ts` |
+| `zod-currency-code` | upstream-grep | **rejected** — `currencyCode` hits 7 src files incl. `classic/schemas.ts`, `mini/schemas.ts`, `core/regexes.ts` |
+| `zod-gstin` | upstream-grep → llm-judge | grep layer: **zero src hits** → proceeded to LLM judge → `FileNotFoundError: 'claude'` (no credentials — undecided, blocked) |
+| `zod-ifsc` | upstream-grep → llm-judge | same — **zero src hits** → judge layer blocked (no credentials) |
+
+**Gate fix during V3** (`factory/stages/novelty.py`, commit at V3):
+`_candidate_terms` previously grepped every ≥3-char title word, so common
+prose ("for", "check", "Bank", "ZodStringFormat") matched thousands of
+upstream files and **all four candidates rejected** — including the two
+genuinely novel ones. Terms are now the candidate's coined identifiers
+(tokens present in both `api_signature` and `title`, generic `Zod*` type
+names excluded), and grep is scoped to `packages/zod/src` — docs/logo/
+workflow hits no longer count as API presence (an incidental "gstin" match
+in `docs/components/ecosystem.tsx` was itself a false positive).
+
 ## Notes
 
 - Upstream `main` has moved to the "Nub" toolchain and restructures not
