@@ -22,7 +22,7 @@ factory:
 
 # Validate generated task packages with harbor lint/check + reward matrix.
 validate:
-	$(BIN) validate tasks/
+	$(BIN) validate $(wildcard tasks/*/)
 
 # Local checks for factory code itself.
 test:

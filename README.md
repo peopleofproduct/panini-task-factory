@@ -42,16 +42,26 @@ generates valid tasks.
 
 ## Status
 
-**M1 complete:** the golden task [`tasks/zod-gstin/`](tasks/zod-gstin/)
-(`z.gstin()` — GSTIN format with mod-36 checksum) passes `harbor lint`,
-nop = 0.0 and oracle = 1.0 on harbor 0.25.0; evidence in
-[`evidence/zod-gstin/`](evidence/zod-gstin/). The pipeline source under
-`factory/` is being built out stage by stage — see
-[`docs/PLAN.md`](docs/PLAN.md) and [`docs/TIMELINE.md`](docs/TIMELINE.md).
+**Five validated tasks — one per variation axis** — all pass `harbor
+lint`, nop = 0.0, oracle = 1.0, and S7b mutation testing on harbor
+0.25.0. Full matrix and evidence: [`reports/summary.md`](reports/summary.md),
+[`evidence/`](evidence/).
+
+| task | axis | nop | oracle | mutation |
+|------|------|-----|--------|----------|
+| [`zod-gstin`](tasks/zod-gstin/) | string-format-checksum | 0.0 | 1.0 | 100% |
+| [`zod-max-decimals`](tasks/zod-max-decimals/) | numeric-money | 0.0 | 1.0 | 92% |
+| [`zod-unique`](tasks/zod-unique/) | object-collection | 0.0 | 1.0 | 92% |
+| [`zod-max-issues`](tasks/zod-max-issues/) | error-reporting | 0.0 | 1.0 | 100% |
+| [`zod-du-fallback`](tasks/zod-du-fallback/) | composition-union | 0.0 | 1.0 | 100% |
+
+Pipeline source under `factory/` is complete (S1–S8). LLM-backed stages
+(S2/S5/S6) need `ANTHROPIC_API_KEY` or `claude` CLI — see
+[`.env.example`](.env.example); LLM-free stages are exercised on every
+committed task. See [`docs/PLAN.md`](docs/PLAN.md),
+[`docs/TECHNICAL.md`](docs/TECHNICAL.md).
 
 ## Reproduce
-
-*(Filled in as the pipeline lands — target: three commands.)*
 
 ```bash
 make setup       # venv + pinned Python deps
@@ -78,7 +88,10 @@ make validate    # re-validate task packages with harbor lint/check
 
 ## Validation matrix
 
-*(Summary table lands here once tasks are generated — see `reports/summary.md`.)*
+See [`reports/summary.md`](reports/summary.md) — per-task axis, patch
+surface, nop/oracle rewards, mutation kill rate, lint result, and the
+nop=0.0 test-design rules learned during bring-up
+([`failures/README.md`](failures/README.md)).
 
 ## Demo video
 
