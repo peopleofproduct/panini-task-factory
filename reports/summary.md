@@ -20,12 +20,18 @@ typecheck entries), then
 | `zod-gstin` | string-format-checksum | 8 (16 ids) | 0.0 | 1.0 | 12/12 (100%) | clean* |
 | `zod-max-decimals` | numeric-money | 8 (16 ids) | 0.0 | 1.0 | 11/12 (92%) | clean* |
 | `zod-unique` | object-collection | 21 (42 ids) | 0.0 | 1.0 | 11/12 (92%) | clean* |
-| `zod-max-issues` | error-reporting | 13 (26 ids) | 0.0 | 1.0 | 4/4 (100%) | clean* |
+| `zod-max-issues` | error-reporting | 13 (26 ids) | 0.0 | 1.0† | 4/4 (100%) | clean* |
 | `zod-du-fallback` | composition-union | 12 (24 ids) | 0.0 | 1.0 | 12/12 (100%) | clean* |
 
 \* `harbor lint` run with `shared-verifier` ignored — the shared
 environment is a deliberate design choice (the verifier must observe the
 agent-modified sandbox; see `docs/DECISIONS.md`).
+
+† V6 (3-run oracle, `evidence/checkpoints/V6.md`): 1.0 / 0.0 / 1.0 — the
+zero was a flaky `pass_to_pass` timing test
+(`to-json-schema.test.ts > a registry of records with numeric keys
+converts in linear time`), not a task defect; all 26 fail_to_pass passed
+in that run.
 
 ## Per-task detail
 

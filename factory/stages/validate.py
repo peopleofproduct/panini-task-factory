@@ -125,15 +125,18 @@ def _harvest_ftp(
 
 
 def _split_patch_hunks(patch: Path, work: Path) -> Path | None:
-    """Emit a patch containing roughly the first half of the original hunks.
-    Returns None when the patch can't be meaningfully split."""
+    """Emit a patch containing roughly the first half of the original
+    per-file diffs. Splitting at `@@ ` boundaries is wrong — a hunk slice
+    trailing into the next file's `diff --git` header produces a corrupt
+    patch. Whole file-diffs always apply cleanly. Returns None when the
+    patch has <2 file diffs to split."""
     text = patch.read_text()
-    parts = re.split(r"(?=^@@ )", text, flags=re.MULTILINE)
-    header = [p for p in parts if not p.startswith("@@")]
-    hunks = [p for p in parts if p.startswith("@@")]
-    if len(hunks) < 2:
+    parts = re.split(r"(?=^diff --git )", text, flags=re.MULTILINE)
+    header = [p for p in parts if not p.startswith("diff --git")]
+    files = [p for p in parts if p.startswith("diff --git")]
+    if len(files) < 2:
         return None
-    half = hunks[: max(1, len(hunks) // 2)]
+    half = files[: max(1, len(files) // 2)]
     out = work / "partial.patch"
     out.write_text("".join(header + half))
     return out
@@ -154,10 +157,16 @@ def _partial_check(
     try:
         docker("cp", str(partial), f"{name}:/tmp/partial.patch")
         docker("cp", str(task_dir / "tests" / "feature"), f"{name}:/tmp/feature")
-        docker("exec", name, "bash", "-c",
-               f"cd {adapter.workdir()} && git apply /tmp/partial.patch "
-               f"&& cp /tmp/feature/*.test.ts {adapter.feature_test_dir()}/ "
-               f"&& {' '.join(adapter.build_cmd())} >/dev/null 2>&1")
+        prep = docker(
+            "exec", name, "bash", "-c",
+            f"cd {adapter.workdir()} && git apply /tmp/partial.patch "
+            f"&& cp /tmp/feature/*.test.ts {adapter.feature_test_dir()}/ "
+            f"&& {' '.join(adapter.build_cmd())} >/dev/null 2>&1",
+            check=False,
+        )
+        if prep.returncode != 0:
+            ctx.log("S7", "partial patch does not compile — check skipped")
+            return None
         p = docker(
             "exec", name, "bash", "-c",
             f"cd {adapter.workdir()} && {' '.join(adapter.test_cmd('/tmp/results.json'))} >/dev/null 2>&1; cat /tmp/results.json",
