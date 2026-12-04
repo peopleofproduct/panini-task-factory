@@ -11,6 +11,7 @@ const VALID_GSTINS = [
   "06AAHCS1234E1ZR",
   "33BBWPS1234K1Z8",
   "07AAACR1234L1ZI",
+  "29AICDE1234F1ZH", // 'I' at index 3 — exercises the weighted-product boundary
 ];
 
 describe("z.gstin()", () => {

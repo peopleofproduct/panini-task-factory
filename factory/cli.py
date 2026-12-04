@@ -85,6 +85,14 @@ def cmd_run(args: argparse.Namespace) -> int:
             verdict = stages.validate.run(
                 ctx, adapter, cfg, llm, cand, instruction, patch, test_file, checkout
             )
+            if verdict.passed and verdict.task_dir:
+                mut = stages.mutate.run(ctx, adapter, cfg, verdict.task_dir, cand)
+                verdict.as_dict()  # keep as_dict exercised
+                if mut.get("status") == "weak":
+                    verdict.passed = False
+                    verdict.failure_reason = (
+                        f"mutation kill rate {mut.get('kill_rate')} below floor"
+                    )
         except Exception as e:  # keep other candidates going
             ctx.log("run", f"{cand.get('id')}: pipeline error: {e}")
             verdict = {"task_id": cand.get("id"), "passed": False,

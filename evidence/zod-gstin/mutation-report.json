@@ -1,0 +1,96 @@
+{
+  "task_id": "zod-gstin",
+  "mutants": [
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1077,
+      "rule": "off-by-one",
+      "original": "let sum = 0;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1078,
+      "rule": "comparator-flip",
+      "original": "for (let i = 0; i < 14; i++) {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1078,
+      "rule": "off-by-one",
+      "original": "for (let i = 0; i < 14; i++) {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1080,
+      "rule": "comparator-flip",
+      "original": "const product = value * (i % 2 === 0 ? 1 : 2);",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1080,
+      "rule": "off-by-one",
+      "original": "const product = value * (i % 2 === 0 ? 1 : 2);",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1081,
+      "rule": "off-by-one",
+      "original": "sum += Math.floor(product / 36) + (product % 36);",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1083,
+      "rule": "off-by-one",
+      "original": "return GSTIN_ALPHABET[(36 - (sum % 36)) % 36];",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1083,
+      "rule": "drop-statement",
+      "original": "return GSTIN_ALPHABET[(36 - (sum % 36)) % 36];",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1087,
+      "rule": "bool-literal",
+      "original": "if (!core.regexes.gstin.test(input)) return false;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1087,
+      "rule": "drop-statement",
+      "original": "if (!core.regexes.gstin.test(input)) return false;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1088,
+      "rule": "comparator-flip",
+      "original": "return input[14] === gstinCheckChar(input);",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1088,
+      "rule": "off-by-one",
+      "original": "return input[14] === gstinCheckChar(input);",
+      "killed": true
+    }
+  ],
+  "killed": 12,
+  "total": 12,
+  "kill_rate": 1.0,
+  "status": "pass",
+  "target": 0.8,
+  "floor": 0.6,
+  "duration_sec": 41.8
+}
