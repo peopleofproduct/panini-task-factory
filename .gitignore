@@ -23,6 +23,7 @@ node_modules/
 
 # Factory run scratch data (logs, per-stage JSON, harbor outputs)
 runs/
+out/
 
 # OS / editor
 .DS_Store
