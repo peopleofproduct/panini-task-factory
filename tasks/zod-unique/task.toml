@@ -7,7 +7,7 @@ base_commit = "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653"
 base_tag = "v4.5.4"
 license = "MIT"
 task_type = "feature"
-variation_axis = "collection-uniqueness"
+variation_axis = "object-collection"
 generator = "panini-task-factory 0.1.0"
 title = "Implement z.array(T).unique() — deep-equality distinct-element constraint with custom issues"
 
