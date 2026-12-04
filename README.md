@@ -115,9 +115,10 @@ nop=0.0 test-design rules learned during bring-up
 ## Models and tools
 
 - **Devin** — used for implementation of this repository.
-- **Claude / Claude Code** — LLM backend for ideation, implementation,
-  test-generation, novelty judging (exact model names pinned in
-  `factory/config.yaml` once set).
+- **Claude / Claude Code** — declared LLM backend for ideation,
+  implementation, test-generation, novelty judging (pinned to
+  `claude-sonnet-4-5` in `factory/config.yaml`; not exercised at this
+  snapshot — no credentials configured).
 - **Harbor 0.25.x** — task packaging and validation runner.
 - **vitest + tsc typecheck** — zod's own test runner, used for runtime *and*
   type-level (`expectTypeOf`) verification.
