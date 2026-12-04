@@ -1,0 +1,96 @@
+{
+  "task_id": "zod-max-decimals",
+  "mutants": [
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1182,
+      "rule": "drop-statement",
+      "original": "return this.check(checks.maxDecimals(maximum, params));",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/api.ts",
+      "line": 968,
+      "rule": "comparator-flip",
+      "original": "export type $ZodCheckMaxDecimalsParams = CheckParams<checks.$ZodCheckMaxDecimals, \"maximum\" | \"when\">;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/api.ts",
+      "line": 974,
+      "rule": "drop-statement",
+      "original": "return new checks.$ZodCheckMaxDecimals({",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 218,
+      "rule": "comparator-flip",
+      "original": "export interface $ZodCheckMaxDecimalsInternals extends $ZodCheckInternals<number> {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 223,
+      "rule": "comparator-flip",
+      "original": "export interface $ZodCheckMaxDecimals extends $ZodCheck<number> {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 227,
+      "rule": "comparator-flip",
+      "original": "export const $ZodCheckMaxDecimals: core.$constructor<$ZodCheckMaxDecimals> = /*@__PURE__*/ core.$constructor(",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 229,
+      "rule": "comparator-flip",
+      "original": "(inst, def) => {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 232,
+      "rule": "comparator-flip",
+      "original": "inst._zod.onattach.push((inst) => {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 233,
+      "rule": "off-by-one",
+      "original": "inst._zod.bag.multipleOf ??= 10 ** -def.maximum;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 236,
+      "rule": "comparator-flip",
+      "original": "inst._zod.check = (payload) => {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 237,
+      "rule": "comparator-flip",
+      "original": "if (typeof payload.value !== \"number\" || !Number.isFinite(payload.value)) return;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 237,
+      "rule": "bool-swap",
+      "original": "if (typeof payload.value !== \"number\" || !Number.isFinite(payload.value)) return;",
+      "killed": false
+    }
+  ],
+  "killed": 11,
+  "total": 12,
+  "kill_rate": 0.917,
+  "status": "pass",
+  "target": 0.8,
+  "floor": 0.6,
+  "duration_sec": 52.7
+}

@@ -1,0 +1,141 @@
+diff --git a/packages/zod/src/v4/classic/checks.ts b/packages/zod/src/v4/classic/checks.ts
+index fdc7c6ba..69153cfb 100644
+--- a/packages/zod/src/v4/classic/checks.ts
++++ b/packages/zod/src/v4/classic/checks.ts
+@@ -8,6 +8,7 @@ export {
+   _nonpositive as nonpositive,
+   _nonnegative as nonnegative,
+   _multipleOf as multipleOf,
++  _maxDecimals as maxDecimals,
+   _maxSize as maxSize,
+   _minSize as minSize,
+   _size as size,
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..ecce65ab 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1100,6 +1100,8 @@ export interface _ZodNumber<Internals extends core.$ZodNumberInternals = core.$Z
+   multipleOf(value: number, params?: string | core.$ZodCheckMultipleOfParams): this;
+   /** @deprecated Use `.multipleOf()` instead. */
+   step(value: number, params?: string | core.$ZodCheckMultipleOfParams): this;
++  /** Require the number to have at most `maximum` decimal places. */
++  maxDecimals(maximum: number, params?: string | core.$ZodCheckMaxDecimalsParams): this;
+ 
+   /** @deprecated In v4 and later, z.number() does not allow infinite values by default. This is a no-op. */
+   finite(params?: unknown): this;
+@@ -1176,6 +1178,9 @@ export const ZodNumber: core.$constructor<ZodNumber> = /*@__PURE__*/ core.$const
+     step(value, params) {
+       return this.check(checks.multipleOf(value, params));
+     },
++    maxDecimals(maximum, params) {
++      return this.check(checks.maxDecimals(maximum, params));
++    },
+     finite() {
+       return this;
+     },
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d45..6d608609 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -965,6 +965,19 @@ export function _multipleOf(
+   });
+ }
+ 
++export type $ZodCheckMaxDecimalsParams = CheckParams<checks.$ZodCheckMaxDecimals, "maximum" | "when">;
++// @__NO_SIDE_EFFECTS__
++export function _maxDecimals(
++  maximum: number,
++  params?: string | $ZodCheckMaxDecimalsParams
++): checks.$ZodCheckMaxDecimals {
++  return new checks.$ZodCheckMaxDecimals({
++    check: "max_decimals",
++    ...util.normalizeParams(params),
++    maximum,
++  });
++}
++
+ export type $ZodCheckMaxSizeParams = CheckParams<checks.$ZodCheckMaxSize, "maximum" | "when">;
+ // @__NO_SIDE_EFFECTS__
+ export function _maxSize(
+diff --git a/packages/zod/src/v4/core/checks.ts b/packages/zod/src/v4/core/checks.ts
+index c98cd9c0..889ac3fc 100644
+--- a/packages/zod/src/v4/core/checks.ts
++++ b/packages/zod/src/v4/core/checks.ts
+@@ -206,6 +206,49 @@ export const $ZodCheckMultipleOf: core.$constructor<$ZodCheckMultipleOf<number |
+     };
+   });
+ 
++/////////////////////////////////////
++/////    $ZodCheckMaxDecimals    /////
++/////////////////////////////////////
++
++export interface $ZodCheckMaxDecimalsDef extends $ZodCheckDef {
++  check: "max_decimals";
++  maximum: number;
++}
++
++export interface $ZodCheckMaxDecimalsInternals extends $ZodCheckInternals<number> {
++  def: $ZodCheckMaxDecimalsDef;
++  issc: errors.$ZodIssueTooBig;
++}
++
++export interface $ZodCheckMaxDecimals extends $ZodCheck<number> {
++  _zod: $ZodCheckMaxDecimalsInternals;
++}
++
++export const $ZodCheckMaxDecimals: core.$constructor<$ZodCheckMaxDecimals> = /*@__PURE__*/ core.$constructor(
++  "$ZodCheckMaxDecimals",
++  (inst, def) => {
++    $ZodCheck.init(inst, def);
++
++    inst._zod.onattach.push((inst) => {
++      inst._zod.bag.multipleOf ??= 10 ** -def.maximum;
++    });
++
++    inst._zod.check = (payload) => {
++      if (typeof payload.value !== "number" || !Number.isFinite(payload.value)) return;
++      if (util.decimalPlaces(payload.value) <= def.maximum) return;
++      payload.issues.push({
++        origin: "number",
++        code: "too_big",
++        maximum: def.maximum,
++        inclusive: true,
++        input: payload.value,
++        inst,
++        continue: !def.abort,
++      });
++    };
++  }
++);
++
+ /////////////////////////////////////
+ /////    $ZodCheckFinite    /////
+ /////////////////////////////////////
+@@ -1283,6 +1326,7 @@ export type $ZodChecks =
+   | $ZodCheckLessThan
+   | $ZodCheckGreaterThan
+   | $ZodCheckMultipleOf
++  | $ZodCheckMaxDecimals
+   | $ZodCheckNumberFormat
+   | $ZodCheckBigIntFormat
+   | $ZodCheckMaxSize
+diff --git a/packages/zod/src/v4/core/util.ts b/packages/zod/src/v4/core/util.ts
+index 747494ab..364b5e0f 100644
+--- a/packages/zod/src/v4/core/util.ts
++++ b/packages/zod/src/v4/core/util.ts
+@@ -294,6 +294,15 @@ export function floatSafeRemainder(val: number, step: number): number {
+   return ratio - roundedRatio;
+ }
+ 
++// decimal places in the shortest decimal representation of `value`, so 1.005
++// counts as 3 and binary-float storage noise does not inflate the count
++export function decimalPlaces(value: number): number {
++  const s = Math.abs(value).toExponential();
++  const [mantissa, exp] = s.split("e");
++  const digits = mantissa!.replace(".", "").replace(/0+$/, "").length;
++  return Math.max(0, digits - 1 - Number(exp));
++}
++
+ const EVALUATING = /* @__PURE__*/ Symbol("evaluating");
+ 
+ export function defineLazy<T, K extends keyof T>(object: T, key: K, getter: () => T[K]): void {

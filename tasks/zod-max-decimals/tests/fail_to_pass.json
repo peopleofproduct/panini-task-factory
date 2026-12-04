@@ -1,0 +1,18 @@
+[
+  "[zod:typecheck] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > 1.005 counts as 3 decimal places, not float noise",
+  "[zod:typecheck] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > accepts values within the decimal-place limit",
+  "[zod:typecheck] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > chains with other checks in order",
+  "[zod:typecheck] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > emits multipleOf 10^-n in JSON Schema",
+  "[zod:typecheck] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > infers number",
+  "[zod:typecheck] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > rejects non-number input with invalid_type",
+  "[zod:typecheck] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > rejects values with too many decimal places",
+  "[zod:typecheck] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > respects a custom error message",
+  "[zod] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > 1.005 counts as 3 decimal places, not float noise",
+  "[zod] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > accepts values within the decimal-place limit",
+  "[zod] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > chains with other checks in order",
+  "[zod] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > emits multipleOf 10^-n in JSON Schema",
+  "[zod] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > infers number",
+  "[zod] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > rejects non-number input with invalid_type",
+  "[zod] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > rejects values with too many decimal places",
+  "[zod] src/v4/classic/tests/max_decimals.test.ts > z.number().maxDecimals() > respects a custom error message"
+]
