@@ -1,0 +1,96 @@
+{
+  "task_id": "zod-unique",
+  "mutants": [
+    {
+      "file": "packages/zod/src/v4/classic/schemas.ts",
+      "line": 1502,
+      "rule": "drop-statement",
+      "original": "return this.check(checks.unique(params));",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/api.ts",
+      "line": 968,
+      "rule": "comparator-flip",
+      "original": "export type $ZodCheckUniqueParams = CheckParams<checks.$ZodCheckUnique, \"when\">;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/api.ts",
+      "line": 971,
+      "rule": "drop-statement",
+      "original": "return new checks.$ZodCheckUnique({",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 217,
+      "rule": "comparator-flip",
+      "original": "export interface $ZodCheckUniqueInternals extends $ZodCheckInternals<unknown[]> {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 222,
+      "rule": "comparator-flip",
+      "original": "export interface $ZodCheckUnique extends $ZodCheck<unknown[]> {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 226,
+      "rule": "comparator-flip",
+      "original": "export const $ZodCheckUnique: core.$constructor<$ZodCheckUnique> = /*@__PURE__*/ core.$constructor(",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 228,
+      "rule": "comparator-flip",
+      "original": "(inst, def) => {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 231,
+      "rule": "comparator-flip",
+      "original": "inst._zod.onattach.push((inst) => {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 233,
+      "rule": "bool-literal",
+      "original": "bag.uniqueItems = true;",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 236,
+      "rule": "comparator-flip",
+      "original": "inst._zod.check = (payload) => {",
+      "killed": true
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 238,
+      "rule": "drop-statement",
+      "original": "if (!Array.isArray(arr)) return;",
+      "killed": false
+    },
+    {
+      "file": "packages/zod/src/v4/core/checks.ts",
+      "line": 239,
+      "rule": "comparator-flip",
+      "original": "for (let i = 0; i < arr.length; i++) {",
+      "killed": true
+    }
+  ],
+  "killed": 11,
+  "total": 12,
+  "kill_rate": 0.917,
+  "status": "pass",
+  "target": 0.8,
+  "floor": 0.6,
+  "duration_sec": 43.9
+}
