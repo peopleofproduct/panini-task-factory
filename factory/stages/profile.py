@@ -129,6 +129,16 @@ def run(ctx: RunCtx, adapter: RepoAdapter, cfg: Config, rebuild: bool = False) -
     }
     ctx.write_stage("profile", summary)
     ctx.log("S1", f"pass_to_pass={len(pass_to_pass)} ids, api files={len(surface)}")
+
+    # publish to the shared profile cache — `factory preflight` requires this
+    # for the pinned base commit before any paid run
+    from ..config import REPO_ROOT
+    import shutil
+    cache = REPO_ROOT / "runs" / "_profile-cache" / adapter.base_commit
+    cache.mkdir(parents=True, exist_ok=True)
+    for name in ("pass_to_pass.json", "quarantine.json", "api_surface.json"):
+        shutil.copy(stage / name, cache / name)
+
     ctx.state["profile"] = summary
     ctx.state["pass_to_pass_path"] = str(stage / "pass_to_pass.json")
     return summary

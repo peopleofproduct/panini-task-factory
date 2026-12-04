@@ -7,6 +7,7 @@ copy run evidence (verifier logs, lint output) into evidence/<id>/.
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import time
 from pathlib import Path
@@ -37,9 +38,13 @@ def run(
         shutil.rmtree(dest, ignore_errors=True)
         shutil.copytree(v["task_dir"], dest)
 
-        check_rc, check_out = harbor_runner.check(dest)
         ev = evidence_root / task_id
         ev.mkdir(parents=True, exist_ok=True)
+        if os.environ.get("PANINI_OFFLINE") == "1":
+            # harbor check runs a real agent — creds-gated, skipped offline
+            check_rc, check_out = -1, "(skipped — PANINI_OFFLINE)"
+        else:
+            check_rc, check_out = harbor_runner.check(dest)
         (ev / "harbor-check.txt").write_text(check_out or "(no output)")
         packaged.append(task_id)
         ctx.log("S8", f"packaged {task_id} -> {dest} (check rc={check_rc})")

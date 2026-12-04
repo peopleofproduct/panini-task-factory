@@ -16,20 +16,53 @@ env:
   pnpm_version: "10.12.1"
 
 models:
-  # Used by every LLM-backed stage. backend: "claude-cli" | "anthropic-api"
+  # backend: "claude-cli" | "anthropic-api" | "mock"
+  # PANINI_LLM_BACKEND env var overrides this value.
   backend: claude-cli
   claude_bin: claude
-  ideate: claude-sonnet-4-5
-  implement: claude-sonnet-4-5
-  testgen: claude-sonnet-4-5
-  judge: claude-sonnet-4-5
+  # Routing (cheap-first): haiku for judge/read-only stages, sonnet for
+  # artifact-producing stages.
+  ideate: claude-haiku-5-5
+  judge: claude-haiku-5-5         # novelty judge
+  spec: claude-haiku-5-5
+  spec_review: claude-haiku-5-5
+  implement: claude-sonnet-5-5
+  testgen: claude-sonnet-5-5
+  repair: claude-sonnet-5-5
+  harbor_check: claude-haiku-5-5
+
+# USD per million tokens. Haiku prompts >100k tokens price at the higher
+# tier — keep every prompt below 100k (enforced by estimate + caps).
+pricing:
+  claude-haiku-5-5:
+    input: 0.10
+    output: 0.50
+    cache_write_5m: 0.125
+    cache_read: 0.01
+    over100k_input: 0.50
+    over100k_output: 2.50
+  claude-sonnet-5-5:
+    input: 2.00
+    output: 10.00
+    cache_write_5m: 2.50
+    cache_read: 0.10
 
 pipeline:
-  n_candidates: 15          # S2 target
+  n_candidates: 12          # S2 over-generates in ONE call so gate rejections
+                          # never trigger another ideate call
   n_tasks: 5                # final accepted tasks
   baseline_runs: 3          # S1: suite runs for the pass_to_pass flake quarantine
-  token_budget: 3000000     # total-token cap per run; 0 = no cap. Per-stage
-                          # usage lands in runs/<id>/llm/usage.json.
+  token_budget: 3000000     # secondary hard stop; dollar caps below are primary
+  run_budget_usd: 10.0      # hard $ cap per run (smoke default; 35 for full)
+  per_candidate_budget_usd: 6.0
+  max_tokens_per_call:      # per-stage output caps (hard)
+    ideate: 8000
+    novelty-judge: 2000
+    spec: 12000
+    spec-review: 4000
+    implement: 16000
+    testgen: 12000
+    repair: 16000
   axes:
     - string-format-checksum
     - numeric-money
@@ -38,6 +71,9 @@ pipeline:
     - composition-union
     - json-schema-output
 
+mock:
+  fixtures_dir: fixtures/llm
+
 thresholds:
   oracle_runs: 3
   oracle_required: 1.0
@@ -45,7 +81,7 @@ thresholds:
   mutation_target: 0.80
   mutation_floor: 0.60
   spec_similarity_max: 0.75
-  repair_rounds_max: 3
+  repair_rounds_max: 2       # A6: repair loop caps at 2 rounds
 
 harbor:
   version: "0.25.0"

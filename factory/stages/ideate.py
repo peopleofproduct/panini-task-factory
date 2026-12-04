@@ -22,6 +22,25 @@ idea in the library's existing public API surface."""
 
 _JSON_BLOCK = re.compile(r"```(?:json)?\s*(\[.*?\])\s*```", re.DOTALL)
 
+CANDIDATES_SCHEMA = {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+        "type": "object",
+        "required": ["id", "axis", "title"],
+        "properties": {
+            "id": {"type": "string"},
+            "axis": {"type": "string"},
+            "title": {"type": "string"},
+            "behaviour_rules": {"type": "array"},
+            "api_signature": {"type": "string"},
+            "examples": {"type": "array"},
+            "edge_cases": {"type": "array"},
+            "files_touched": {"type": "array"},
+        },
+    },
+}
+
 
 def _parse_candidates(text: str) -> list[dict[str, Any]]:
     m = _JSON_BLOCK.search(text)
@@ -30,16 +49,8 @@ def _parse_candidates(text: str) -> list[dict[str, Any]]:
     return [c for c in raw if isinstance(c, dict) and c.get("title")]
 
 
-def run(
-    ctx: RunCtx,
-    adapter: RepoAdapter,
-    llm: LLMClient,
-    api_surface: dict[str, list[str]],
-    axes: list[str],
-    n_candidates: int = 15,
-) -> list[dict[str, Any]]:
-    t0 = time.time()
-    prompt = f"""Propose {n_candidates} candidate NEW features for this TypeScript
+def build_prompt(api_surface: dict[str, list[str]], axes: list[str], n: int) -> str:
+    return f"""Propose {n} candidate NEW features for this TypeScript
 validation library. Each must be a feature-development task — no bug fixes,
 no docs, no refactors.
 
@@ -59,10 +70,22 @@ Requirements per candidate (return a JSON array of objects):
 Public API surface (existing exports — do NOT propose anything already here):
 {json.dumps(api_surface, indent=2)}
 
-Prefer precision: one good idea per axis beats fifteen shallow ones.
-Output ONLY the JSON array."""
-    resp = llm.chat("ideate", prompt, model=llm.cfg.ideate)
-    candidates = _parse_candidates(resp.text)
+Prefer precision: one good idea per axis beats fifteen shallow ones."""
+
+
+def run(
+    ctx: RunCtx,
+    adapter: RepoAdapter,
+    llm: LLMClient,
+    api_surface: dict[str, list[str]],
+    axes: list[str],
+    n_candidates: int = 15,
+) -> list[dict[str, Any]]:
+    t0 = time.time()
+    prompt = build_prompt(api_surface, axes, n_candidates)
+    candidates = llm.chat_json(
+        "ideate", prompt, CANDIDATES_SCHEMA, model=llm.cfg.ideate
+    )
     ctx.write_stage("ideate", {
         "proposed": len(candidates),
         "ids": [c.get("id") for c in candidates],

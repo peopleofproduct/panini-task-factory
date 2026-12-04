@@ -9,11 +9,12 @@ from . import (
     package,
     profile,
     spec,
+    spec_gate,
     testgen,
     validate,
 )
 
 __all__ = [
-    "profile", "ideate", "novelty", "diversity", "spec",
+    "profile", "ideate", "novelty", "diversity", "spec", "spec_gate",
     "implement", "testgen", "validate", "mutate", "package",
 ]

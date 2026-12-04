@@ -1,0 +1,10 @@
+{
+  "response": "import { expect, test } from \"vitest\";\ntest(\"trivially true\", () => { expect(1 + 1).toBe(2); });\n",
+  "usage": {
+    "input_tokens": 2400,
+    "output_tokens": 50,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+  },
+  "stop_reason": "end_turn"
+}

@@ -1,0 +1,13 @@
+{
+  "response": {
+    "ok": true,
+    "missing": []
+  },
+  "usage": {
+    "input_tokens": 2200,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+  },
+  "stop_reason": "end_turn"
+}

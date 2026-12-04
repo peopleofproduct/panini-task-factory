@@ -23,6 +23,15 @@ only — never create or edit test files. When done, stop; the harness extracts
 your diff with git."""
 
 
+def build_prompt(instruction_text: str) -> str:
+    return f"""Implement the feature described below in this repository.
+Follow existing code conventions. Source files only — do not write tests.
+
+=== instruction.md ===
+{instruction_text}
+"""
+
+
 def run(
     ctx: RunCtx,
     adapter: RepoAdapter,
@@ -30,6 +39,8 @@ def run(
     candidate: dict[str, Any],
     instruction: Path,
     checkout: Path,
+    *,
+    repair: bool = False,
 ) -> Path:
     """Run the implementer against `checkout`; returns solution.patch path."""
     t0 = time.time()
@@ -37,15 +48,31 @@ def run(
     stage = ctx.stage_dir(f"implement-{task_id}")
 
     workspace.reset_repo(checkout)
-    prompt = f"""Implement the feature described below in this repository.
-Follow existing code conventions. Source files only — do not write tests.
-
-=== instruction.md ===
-{instruction.read_text()}
-"""
-    llm.chat("implement", prompt, model=llm.cfg.implement, system=_SYSTEM, cwd=checkout)
+    prompt = build_prompt(instruction.read_text())
+    resp = llm.chat(
+        "implement", prompt,
+        model=llm.cfg.repair if repair else llm.cfg.implement,
+        system=_SYSTEM, cwd=checkout, candidate=task_id,
+        # A7: headless agent controls — bounded turns, file/bash tools only,
+        # fixed cwd, wall-clock timeout handled inside the client
+        max_turns=25,
+        allowed_tools="Read,Edit,Write,Bash,Glob,Grep",
+        timeout_sec=1800,
+    )
 
     patch = stage / "solution.patch"
+    if llm.backend == "mock":
+        # replay mode: the response text IS the diff the agent would have
+        # written into the checkout — apply it so downstream stages see the
+        # same side effects a real agent produces
+        applied = stage / "mock-response.patch"
+        applied.write_text(resp.text)
+        try:
+            workspace.apply_patch(checkout, applied)
+        except RuntimeError as e:
+            raise RuntimeError(
+                f"implementer patch does not apply for {task_id}: {e}"
+            ) from e
     workspace.diff_patch(checkout, patch)
     if not patch.read_text().strip():
         raise RuntimeError(f"implementer produced an empty diff for {task_id}")

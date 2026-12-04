@@ -24,12 +24,16 @@ class RunCtx:
     state: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def create(cls, run_id: str | None = None) -> "RunCtx":
+    def create(cls, run_id: str | None = None, resume: bool = False) -> "RunCtx":
         run_id = run_id or time.strftime("%Y%m%d-%H%M%S")
         run_dir = REPO_ROOT / "runs" / run_id
-        run_dir.mkdir(parents=True, exist_ok=False)
+        if resume:
+            run_dir.mkdir(parents=True, exist_ok=True)
+        else:
+            run_dir.mkdir(parents=True, exist_ok=False)
         ctx = cls(run_id=run_id, run_dir=run_dir)
-        ctx.write_json("run.json", {"run_id": run_id, "started_at": ctx.started_at})
+        if not resume:
+            ctx.write_json("run.json", {"run_id": run_id, "started_at": ctx.started_at})
         return ctx
 
     def stage_dir(self, stage: str) -> Path:

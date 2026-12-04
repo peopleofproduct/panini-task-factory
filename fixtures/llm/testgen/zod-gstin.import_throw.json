@@ -1,0 +1,10 @@
+{
+  "response": "throw new Error(\"import bomb: file explodes on load\");\n",
+  "usage": {
+    "input_tokens": 2400,
+    "output_tokens": 60,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+  },
+  "stop_reason": "end_turn"
+}

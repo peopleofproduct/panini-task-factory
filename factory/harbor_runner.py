@@ -59,7 +59,16 @@ def run(task_dir: Path, agent: str, out_dir: Path, k: int = 1) -> HarborRunResul
     if out_dir.exists():
         # Per-trial results: <out>/<ts>/<task>__<id>/result.json with
         # verifier_result.rewards.reward. Job-level result.json has "stats".
-        for result in sorted(out_dir.rglob("result.json")):
+        # A crashed earlier invocation can leave stale job dirs in out_dir —
+        # only the newest job dir belongs to THIS call, else its rewards mix
+        # with leftovers and disagree (observed: kill -9 mid-run orphaned a
+        # harbor subprocess whose late trial polluted the resumed scan).
+        job_dirs = sorted(
+            d for d in out_dir.iterdir()
+            if d.is_dir() and d.name[:2] == "20"
+        )
+        scan_root = job_dirs[-1] if job_dirs else out_dir
+        for result in sorted(scan_root.rglob("result.json")):
             try:
                 data = json.loads(result.read_text())
             except json.JSONDecodeError:

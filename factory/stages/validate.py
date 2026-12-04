@@ -94,6 +94,7 @@ def _harvest_ftp(
 ) -> list[str]:
     """Run the suite in the env image with patch+test applied; return the
     feature file's canonical test IDs."""
+    work.mkdir(parents=True, exist_ok=True)
     image = image_tag(adapter)
     name = f"panini-harvest-{int(time.time())}"
     docker("run", "-d", "--name", name, image, "sleep", "300")
@@ -242,8 +243,10 @@ def run(
         if nop.reward != th.nop_required:
             verdict.failure_reason = f"nop reward {nop.reward} != {th.nop_required}"
             ctx.log("S7", f"{task_id}: nop={nop.reward} — test not fail-to-pass")
+            if round_no >= th.repair_rounds_max:
+                break  # last round: a repair here would never be validated
             test_file = testgen_fn(
-                ctx, adapter, llm, candidate, instruction, checkout
+                ctx, adapter, llm, candidate, instruction, checkout, repair=True
             )
             verdict.repair_rounds += 1
             continue
@@ -262,8 +265,10 @@ def run(
                 f"oracle rewards {verdict.oracle_rewards} != {th.oracle_required}"
             )
             ctx.log("S7", f"{task_id}: oracle failed — repairing via implementer")
+            if round_no >= th.repair_rounds_max:
+                break
             patch = implement_fn(
-                ctx, adapter, llm, candidate, instruction, checkout
+                ctx, adapter, llm, candidate, instruction, checkout, repair=True
             )
             verdict.repair_rounds += 1
             continue
@@ -274,13 +279,16 @@ def run(
         )
         if verdict.partial_reward is not None and verdict.partial_reward >= 1.0:
             verdict.failure_reason = "partial patch scored 1.0 — grading does not discriminate"
+            if round_no >= th.repair_rounds_max:
+                break
             test_file = testgen_fn(
-                ctx, adapter, llm, candidate, instruction, checkout
+                ctx, adapter, llm, candidate, instruction, checkout, repair=True
             )
             verdict.repair_rounds += 1
             continue
 
         verdict.passed = True
+        verdict.failure_reason = None
         ctx.write_stage(f"validate-{task_id}", verdict.as_dict())
         return verdict
 

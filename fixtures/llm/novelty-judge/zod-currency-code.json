@@ -1,0 +1,13 @@
+{
+  "response": {
+    "novel": false,
+    "reason": "ISO 4217 currency validation already ships as z.iso.currency()"
+  },
+  "usage": {
+    "input_tokens": 2600,
+    "output_tokens": 60,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0
+  },
+  "stop_reason": "end_turn"
+}

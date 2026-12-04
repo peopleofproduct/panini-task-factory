@@ -33,12 +33,16 @@ class EnvConfig:
 
 @dataclass(frozen=True)
 class ModelConfig:
-    backend: str  # "claude-cli" | "anthropic-api"
+    backend: str  # "claude-cli" | "anthropic-api" | "mock"
     claude_bin: str
     ideate: str
     implement: str
     testgen: str
     judge: str
+    spec: str = "claude-haiku-5-5"
+    spec_review: str = "claude-haiku-5-5"
+    repair: str = "claude-sonnet-5-5"
+    harbor_check: str = "claude-haiku-5-5"
 
 
 @dataclass(frozen=True)
@@ -60,6 +64,8 @@ class Config:
     pipeline: dict[str, Any]
     thresholds: Thresholds
     harbor: dict[str, Any] = field(default_factory=dict)
+    pricing: dict[str, dict[str, Any]] = field(default_factory=dict)
+    mock: dict[str, Any] = field(default_factory=dict)
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -72,4 +78,6 @@ def load_config(path: Path | None = None) -> Config:
         pipeline=raw.get("pipeline", {}),
         thresholds=Thresholds(**raw["thresholds"]),
         harbor=raw.get("harbor", {}),
+        pricing=raw.get("pricing", {}),
+        mock=raw.get("mock", {}),
     )

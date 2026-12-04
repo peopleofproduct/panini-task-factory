@@ -19,11 +19,39 @@ from pathlib import Path
 from typing import Any
 
 from ..adapters import RepoAdapter
-from ..llm import LLMClient
+from ..llm import LLMClient, errors
 from ..runctx import RunCtx
 from .. import workspace
 
 _IDENT = re.compile(r"\b([a-zA-Z_]\w{2,})\b")
+
+_VERDICT_SCHEMA = {
+    "type": "object",
+    "required": ["novel"],
+    "properties": {
+        "novel": {"type": "boolean"},
+        "reason": {"type": "string"},
+    },
+    "additionalProperties": False,
+}
+
+
+def build_judge_prompt(candidate: dict[str, Any], changelog: str,
+                       upstream_diff: str, base_commit: str,
+                       upstream_branch: str) -> str:
+    return f"""Decide whether this feature ALREADY EXISTS upstream in zod main.
+
+CANDIDATE:
+{json.dumps(candidate, indent=2)[:4000]}
+
+UPSTREAM CHANGELOG (excerpt):
+{changelog[:8000]}
+
+DIFF STAT {base_commit}..{upstream_branch}:
+{upstream_diff}
+
+If any part of the candidate's core behaviour exists upstream, answer
+{{"novel": false, "reason": "<what exists>"}}. Otherwise {{"novel": true}}."""
 
 
 def _grep_upstream(repo: Path, terms: list[str]) -> dict[str, list[str]]:
@@ -94,28 +122,23 @@ def run(
                 "detail": hits, "terms": terms,
             })
             continue
-        judge = llm.chat(
-            "novelty-judge",
-            f"""Decide whether this feature ALREADY EXISTS upstream in zod main.
-
-CANDIDATE:
-{json.dumps(cand, indent=2)[:4000]}
-
-UPSTREAM CHANGELOG (excerpt):
-{changelog[:8000]}
-
-DIFF STAT {adapter.base_commit}..{adapter.upstream_branch}:
-{upstream_diff}
-
-If any part of the candidate's core behaviour exists upstream, answer
-{{"novel": false, "reason": "<what exists>"}}. Otherwise {{"novel": true}}.
-Output ONLY JSON.""",
-            model=llm.cfg.judge,
+        prompt = build_judge_prompt(
+            cand, changelog, upstream_diff,
+            adapter.base_commit, adapter.upstream_branch,
         )
         try:
-            verdict = json.loads(judge.text.strip().strip("`").removeprefix("json").strip())
-        except json.JSONDecodeError:
-            verdict = {"novel": True}
+            verdict = llm.chat_json(
+                "novelty-judge", prompt, _VERDICT_SCHEMA,
+                model=llm.cfg.judge, candidate=cand.get("id"),
+            )
+        except errors.LLMOutputInvalid as e:
+            # a judge that can't produce a verdict fails SAFE — reject rather
+            # than let a possibly-duplicate candidate through
+            rejected.append({
+                "id": cand.get("id"), "reason": "judge-invalid",
+                "detail": str(e)[:300],
+            })
+            continue
         if verdict.get("novel"):
             accepted.append(cand)
         else:

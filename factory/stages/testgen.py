@@ -40,6 +40,26 @@ def _style_samples(checkout: Path, adapter: RepoAdapter, n: int = 2) -> str:
     )
 
 
+def build_prompt(instruction_text: str, style_samples: str,
+                 feature_test_dir: str) -> str:
+    return f"""Write ONE vitest feature test file for the feature specified below.
+
+Rules:
+- Runtime assertions via expect(); type assertions via expectTypeOf().
+- Cover the documented behaviour rules, error codes, edge cases, and the
+  type-level contract (inferred types, literal format/type fields).
+- Import style and helpers must match the reference tests shown.
+- The file will be placed in {feature_test_dir}/.
+- Output ONLY the TypeScript source of the test file.
+
+=== reference test style (existing files, for style only) ===
+{style_samples}
+
+=== instruction.md (the specification — the ONLY source of truth) ===
+{instruction_text}
+"""
+
+
 def run(
     ctx: RunCtx,
     adapter: RepoAdapter,
@@ -47,6 +67,8 @@ def run(
     candidate: dict[str, Any],
     instruction: Path,
     checkout: Path,
+    *,
+    repair: bool = False,
 ) -> Path:
     """Returns path to the generated feature .test.ts file."""
     t0 = time.time()
@@ -54,23 +76,16 @@ def run(
     stage = ctx.stage_dir(f"testgen-{task_id}")
 
     workspace.reset_repo(checkout)
-    prompt = f"""Write ONE vitest feature test file for the feature specified below.
-
-Rules:
-- Runtime assertions via expect(); type assertions via expectTypeOf().
-- Cover the documented behaviour rules, error codes, edge cases, and the
-  type-level contract (inferred types, literal format/type fields).
-- Import style and helpers must match the reference tests shown.
-- The file will be placed in {adapter.feature_test_dir()}/.
-- Output ONLY the TypeScript source of the test file.
-
-=== reference test style (existing files, for style only) ===
-{_style_samples(checkout, adapter)}
-
-=== instruction.md (the specification — the ONLY source of truth) ===
-{instruction.read_text()}
-"""
-    resp = llm.chat("testgen", prompt, model=llm.cfg.testgen, system=_SYSTEM, cwd=checkout)
+    prompt = build_prompt(
+        instruction.read_text(), _style_samples(checkout, adapter),
+        adapter.feature_test_dir(),
+    )
+    resp = llm.chat("testgen", prompt,
+                    model=llm.cfg.repair if repair else llm.cfg.testgen,
+                    system=_SYSTEM, cwd=checkout, candidate=task_id,
+                    max_turns=25,
+                    allowed_tools="Read,Glob,Grep",
+                    timeout_sec=1800)
 
     name = re.sub(r"[^a-z0-9]+", "-", task_id.lower()).strip("-")
     out = stage / f"{name}.test.ts"

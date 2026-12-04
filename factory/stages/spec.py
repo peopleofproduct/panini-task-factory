@@ -31,17 +31,8 @@ def _extract_markdown(text: str) -> str:
     return (m.group(1) if m else text).strip() + "\n"
 
 
-def run(
-    ctx: RunCtx,
-    adapter: RepoAdapter,
-    llm: LLMClient,
-    candidate: dict[str, Any],
-    api_surface: dict[str, list[str]],
-) -> Path:
-    """Return path to generated instruction.md."""
-    t0 = time.time()
-    stage = ctx.stage_dir(f"spec-{candidate['id']}")
-    prompt = f"""Write the maintainer-style instruction document for this feature.
+def build_prompt(candidate: dict[str, Any], api_surface: dict[str, list[str]]) -> str:
+    return f"""Write the maintainer-style instruction document for this feature.
 
 CANDIDATE (JSON):
 {{
@@ -65,7 +56,21 @@ Requirements for the document:
 - Explicit non-goals.
 - No tests, test names, or grading details. No implementation hints.
 """
-    resp = llm.chat("spec", prompt, model=llm.cfg.testgen)
+
+
+def run(
+    ctx: RunCtx,
+    adapter: RepoAdapter,
+    llm: LLMClient,
+    candidate: dict[str, Any],
+    api_surface: dict[str, list[str]],
+) -> Path:
+    """Return path to generated instruction.md."""
+    t0 = time.time()
+    stage = ctx.stage_dir(f"spec-{candidate['id']}")
+    prompt = build_prompt(candidate, api_surface)
+    resp = llm.chat("spec", prompt, model=llm.cfg.spec,
+                    candidate=candidate["id"])
     out = stage / "instruction.md"
     out.write_text(_extract_markdown(resp.text))
     ctx.write_stage(f"spec-{candidate['id']}", {
