@@ -66,12 +66,17 @@ committed task. See [`docs/PLAN.md`](docs/PLAN.md),
 ```bash
 make setup       # venv + pinned Python deps
 make factory     # run the pipeline, emit tasks/ + evidence/
+                 #   (needs LLM creds — .env.example; skip if only re-validating)
 make validate    # re-validate task packages with harbor lint/check
+                 #   (no API key needed — lint + nop + oracle only)
 ```
 
 ## Prerequisites
 
-- Docker (running)
+- Docker (running) with the **Compose v2** and **Buildx ≥0.17** CLI
+  plugins — Docker Desktop and current `docker-ce` bundles ship both;
+  a bare `docker-cli` install does not (harbor shells out to
+  `docker compose` and `docker compose build`)
 - Python 3.12
 - `harbor==0.25.*` (`pip install "harbor==0.25.*"`)
 - Node 24 / pnpm 10.12.1 — used inside task Docker images, not required on the
