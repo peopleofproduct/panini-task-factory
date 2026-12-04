@@ -100,6 +100,27 @@ Every `feature/*.test.ts` must include both:
 A solution that works at runtime but ships wrong TypeScript types must fail.
 Type-assertion counts per task are reported in `reports/summary.md`.
 
+### nop = 0.0 design rules (learned from real failures — see `failures/README.md`)
+
+Every `fail_to_pass` ID — runtime *and* typecheck entry — must fail on the
+unmodified base. Three failure modes were hit during bring-up:
+
+1. **No baseline-only assertions.** Anything true on pristine code cannot
+   stand alone: absence assertions ("X doesn't leak"), lax bounds
+   ("cap larger than the count"), valid-input checks, and single-issue
+   error paths. Pair each with a behavioural assertion that requires the
+   feature.
+2. **Params bags are permissive.** Unknown params are spread into `def`
+   by `normalizeParams`, and params types tolerate extra keys — so
+   `schema.def.<feature>` may *exist at runtime* on pristine while the
+   property only *typechecks* with the feature. Assert `.def.<feature>`
+   (a typecheck-time failure on pristine) plus behaviour.
+3. **Typecheck failures must live inside the test body.** vitest
+   attributes tsc errors to the test containing the offending line;
+   module-scope errors are "unhandled" and fail no entry. A compile-only
+   assertion (`schema.def.fallback`, `satisfies ParseContext`) must be a
+   statement inside `test(...)`, not a top-level sentinel.
+
 ## 6. Verification commands (authoritative)
 
 ```bash
