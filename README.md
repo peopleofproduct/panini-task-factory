@@ -1,8 +1,8 @@
 # Panini Task Factory
 
-[![License: MIT](LICENSE)](https://img.shields.io/badge/License-MIT-yellow.svg)
-[![Python 3.12+](pyproject.toml)](https://img.shields.io/badge/python-3.12+-blue.svg)
-[![Harbor 0.25](docs/TASK_SPEC.md)](https://img.shields.io/badge/harbor-0.25.x-1B2A4A.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](pyproject.toml)
+[![Harbor 0.25](https://img.shields.io/badge/harbor-0.25.x-1B2A4A.svg)](docs/TASK_SPEC.md)
 
 > *Panini Task Factory automatically generates realistic, never-before-built TypeScript feature tasks for evaluating coding AI. Every task is graded on behaviour and types, and every task ships with its own proof of validity.*
 
