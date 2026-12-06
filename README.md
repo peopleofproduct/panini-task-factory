@@ -78,14 +78,18 @@ harbor 0.25.0. Full matrix and evidence:
 | [`zod-du-fallback`](examples/golden/zod-du-fallback/) | composition-union | 0.0 | 1.0 | 100% |
 
 These are **hand-built reference tasks** in `examples/golden/` (see its
-README) used to design the task format. `tasks/` is reserved for
-factory-generated output.
+README) used to design the task format. `tasks/` holds factory-generated
+output — the first live-produced package is
+[`zod-issn`](tasks/zod-issn/) (string-format-checksum axis: nop=0.0,
+oracle=1.0×3, partial=0.0, mutation kill rate 83%), generated end-to-end
+by real `anthropic-api` calls in run
+[`20261207-024414`](runs/20261207-024414/) for **$1.11 total**.
 
 Pipeline source under `factory/` is complete (S1–S8) and **verified
-end-to-end on the offline replay backend** — a full run proposed 5
-candidates, novelty-rejected 3, and packaged 2 tasks that independently
-re-validate lint/nop/oracle plus mutation (`evidence/checkpoints/P0-preflight.md`).
-Live LLM stages (S2/S5/S6) still need `ANTHROPIC_API_KEY` or `claude` CLI —
+end-to-end on both the offline replay backend and the live API** — replay:
+5 candidates → 3 novelty-rejected → 2 packaged
+(`evidence/checkpoints/P0-preflight.md`); live: 21 proposed → 10
+novelty-rejected → 1 packaged. To run live generation yourself,
 see [`.env.example`](.env.example) and [`docs/RUNBOOK-paid-run.md`](docs/RUNBOOK-paid-run.md).
 See [`docs/PLAN.md`](docs/PLAN.md), [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
 
