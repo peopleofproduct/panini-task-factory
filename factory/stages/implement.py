@@ -25,8 +25,8 @@ rejected if it does not build. When done, stop; the harness extracts
 your diff with git."""
 
 
-def build_prompt(instruction_text: str) -> str:
-    return f"""Implement the feature described below in this repository.
+def build_prompt(instruction_text: str, repair_context: str = "") -> str:
+    prompt = f"""Implement the feature described below in this repository.
 Follow existing code conventions. Source files only — do not write tests.
 Before you finish, run `pnpm build` and fix any errors it reports —
 a non-compiling patch is rejected.
@@ -34,6 +34,16 @@ a non-compiling patch is rejected.
 === instruction.md ===
 {instruction_text}
 """
+    if repair_context:
+        prompt += f"""
+=== previous attempt failed validation ===
+A previous patch built cleanly but its hidden feature tests did not all pass.
+{repair_context}
+
+Re-implement so the specification covers these cases. Do not stop at
+`pnpm build` — reason carefully about the behaviours the failures point at.
+"""
+    return prompt
 
 
 def run(
@@ -45,6 +55,7 @@ def run(
     checkout: Path,
     *,
     repair: bool = False,
+    repair_context: str = "",
 ) -> Path:
     """Run the implementer against `checkout`; returns solution.patch path."""
     t0 = time.time()
@@ -52,7 +63,7 @@ def run(
     stage = ctx.stage_dir(f"implement-{task_id}")
 
     workspace.reset_repo(checkout)
-    prompt = build_prompt(instruction.read_text())
+    prompt = build_prompt(instruction.read_text(), repair_context)
     resp = llm.chat(
         "implement", prompt,
         model=llm.cfg.repair if repair else llm.cfg.implement,

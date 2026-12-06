@@ -41,8 +41,8 @@ def _style_samples(checkout: Path, adapter: RepoAdapter, n: int = 2) -> str:
 
 
 def build_prompt(instruction_text: str, style_samples: str,
-                 feature_test_dir: str) -> str:
-    return f"""Write ONE vitest feature test file for the feature specified below.
+                 feature_test_dir: str, repair_context: str = "") -> str:
+    prompt = f"""Write ONE vitest feature test file for the feature specified below.
 
 Rules:
 - Runtime assertions via expect(); type assertions via expectTypeOf().
@@ -58,6 +58,15 @@ Rules:
 === instruction.md (the specification — the ONLY source of truth) ===
 {instruction_text}
 """
+    if repair_context:
+        prompt += f"""
+=== previous test file failed validation ===
+{repair_context}
+
+Rewrite the test file so it discriminates correctly. Keep deriving every
+assertion from the specification above only.
+"""
+    return prompt
 
 
 def run(
@@ -69,6 +78,7 @@ def run(
     checkout: Path,
     *,
     repair: bool = False,
+    repair_context: str = "",
 ) -> Path:
     """Returns path to the generated feature .test.ts file."""
     t0 = time.time()
@@ -78,7 +88,7 @@ def run(
     workspace.reset_repo(checkout)
     prompt = build_prompt(
         instruction.read_text(), _style_samples(checkout, adapter),
-        adapter.feature_test_dir(),
+        adapter.feature_test_dir(), repair_context,
     )
     resp = llm.chat("testgen", prompt,
                     model=llm.cfg.repair if repair else llm.cfg.testgen,

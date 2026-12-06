@@ -133,6 +133,40 @@ def _harvest_ftp(
         docker("rm", "-f", name, check=False)
 
 
+def _verifier_detail(out_dir: Path, key: str, stdout_tail: int = 0) -> str:
+    """Extract failure context from the newest verifier summary under a
+    harbor out dir: the fail_to_pass ids in `key` ('passed' or 'failed')
+    plus, optionally, a tail of the vitest stdout for error text."""
+    summaries = sorted(out_dir.rglob("verifier/summary.json"))
+    if not summaries:
+        return ""
+    try:
+        data = json.loads(summaries[-1].read_text())
+    except json.JSONDecodeError:
+        return ""
+    ids = (data.get("fail_to_pass") or {}).get(key) or []
+    parts = []
+    if ids:
+        label = "passed without the fix" if key == "passed" else "still failing"
+        parts.append(f"fail_to_pass tests {label}:\n" + "\n".join(f"- {i}" for i in ids))
+    if stdout_tail:
+        results_files = sorted(out_dir.rglob("verifier/results.json"))
+        if results_files:
+            try:
+                raw = json.loads(results_files[-1].read_text())
+                msgs = []
+                for suite in raw.get("testResults", []):
+                    for a in suite.get("assertionResults", []):
+                        if a.get("status") == "failed":
+                            fm = (a.get("failureMessages") or [""])[0]
+                            msgs.append(f"### {a.get('title')}\n{fm[:800]}")
+                if msgs:
+                    parts.append("failure messages:\n" + "\n\n".join(msgs[:6]))
+            except json.JSONDecodeError:
+                pass
+    return "\n\n".join(parts)
+
+
 def _split_patch_hunks(patch: Path, work: Path) -> Path | None:
     """Emit a patch containing roughly the first half of the original
     per-file diffs. Splitting at `@@ ` boundaries is wrong — a hunk slice
@@ -253,8 +287,10 @@ def run(
             ctx.log("S7", f"{task_id}: nop={nop.reward} — test not fail-to-pass")
             if round_no >= th.repair_rounds_max:
                 break  # last round: a repair here would never be validated
+            detail = _verifier_detail(nop.out_dir, "passed", stdout_tail=20)
             test_file = testgen_fn(
-                ctx, adapter, llm, candidate, instruction, checkout, repair=True
+                ctx, adapter, llm, candidate, instruction, checkout,
+                repair=True, repair_context=detail,
             )
             verdict.repair_rounds += 1
             continue
@@ -262,6 +298,7 @@ def run(
         # --- oracle x N ----------------------------------------------------
         verdict.oracle_rewards = []
         flaky = False
+        r = None
         for i in range(th.oracle_runs):
             r = harbor_runner.run(task_dir, "oracle", stage / "oracle" / f"{tag}-{i}")
             verdict.oracle_rewards.append(r.reward if r.reward is not None else -1.0)
@@ -275,8 +312,10 @@ def run(
             ctx.log("S7", f"{task_id}: oracle failed — repairing via implementer")
             if round_no >= th.repair_rounds_max:
                 break
+            detail = _verifier_detail(r.out_dir, "failed", stdout_tail=40) if r else ""
             patch = implement_fn(
-                ctx, adapter, llm, candidate, instruction, checkout, repair=True
+                ctx, adapter, llm, candidate, instruction, checkout,
+                repair=True, repair_context=detail,
             )
             verdict.repair_rounds += 1
             continue
@@ -289,8 +328,17 @@ def run(
             verdict.failure_reason = "partial patch scored 1.0 — grading does not discriminate"
             if round_no >= th.repair_rounds_max:
                 break
+            detail = (
+                "A partial solution containing only about half of the reference "
+                "patch's file changes scored a perfect 1.0 — the tests do not "
+                "discriminate between a complete and an incomplete implementation. "
+                "Rewrite the tests so they also cover behaviour that only the full "
+                "implementation satisfies (deeper edge cases, interactions between "
+                "the changed areas, error-path coverage)."
+            )
             test_file = testgen_fn(
-                ctx, adapter, llm, candidate, instruction, checkout, repair=True
+                ctx, adapter, llm, candidate, instruction, checkout,
+                repair=True, repair_context=detail,
             )
             verdict.repair_rounds += 1
             continue
