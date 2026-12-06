@@ -99,11 +99,10 @@ def _harvest_ftp(
     name = f"panini-harvest-{int(time.time())}"
     docker("run", "-d", "--name", name, image, "sleep", "300")
     try:
-        for src, dest in [
-            (patch, "/tmp/solution.patch"),
-            (test_file, f"{adapter.workdir()}/{adapter.feature_test_dir()}/{test_file.name}"),
-        ]:
-            docker("cp", str(src), f"{name}:{dest}")
+        docker("cp", str(patch), f"{name}:/tmp/solution.patch")
+        # Build BEFORE copying the feature test in: `pnpm build`'s postbuild
+        # runs biome over the whole tree, and a lint-tripping generated test
+        # (e.g. a precision-losing numeric literal) must not fail the build.
         prep = docker(
             "exec", name, "bash", "-c",
             f"cd {adapter.workdir()} && git apply /tmp/solution.patch "
@@ -114,6 +113,8 @@ def _harvest_ftp(
             tail = docker("exec", name, "tail", "-30", "/tmp/harvest-build.log",
                           check=False).stdout
             raise RuntimeError(f"harvest prep failed (git apply or build):\n{tail.strip()}")
+        docker("cp", str(test_file),
+               f"{name}:{adapter.workdir()}/{adapter.feature_test_dir()}/{test_file.name}")
         p = docker(
             "exec", name, "bash", "-c",
             f"cd {adapter.workdir()} && {' '.join(adapter.test_cmd('/tmp/results.json'))} >/dev/null 2>&1; cat /tmp/results.json",
@@ -203,8 +204,8 @@ def _partial_check(
         prep = docker(
             "exec", name, "bash", "-c",
             f"cd {adapter.workdir()} && git apply /tmp/partial.patch "
-            f"&& cp /tmp/feature/*.test.ts {adapter.feature_test_dir()}/ "
-            f"&& {' '.join(adapter.build_cmd())} >/dev/null 2>&1",
+            f"&& {' '.join(adapter.build_cmd())} >/dev/null 2>&1 "
+            f"&& cp /tmp/feature/*.test.ts {adapter.feature_test_dir()}/",
             check=False,
         )
         if prep.returncode != 0:
