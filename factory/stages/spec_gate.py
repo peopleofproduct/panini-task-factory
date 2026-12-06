@@ -83,9 +83,14 @@ CANDIDATE SPEC:
 INSTRUCTION:
 {instruction_text[:8000]}
 
-Report anything a strict implementer could not determine from the document
-(missing signatures, ambiguous rules, unspecified error codes). If the
-document is sufficient, answer {{"ok": true, "missing": []}}."""
+Report only gaps in the PUBLIC CONTRACT a user of this feature would see:
+the exact API signature and types, behaviour rules, error/issue codes and
+messages, worked examples, and stated edge cases. Do NOT require internal
+implementation details — class names, file wiring, registration and
+internal type shapes are the implementer's design choice, not the spec's
+job. Unresolved "open items" count as missing only if they change
+observable behaviour. If the document is sufficient, answer
+{{"ok": true, "missing": []}}."""
     verdict = llm.chat_json(
         "spec-review", prompt, _VERDICT_SCHEMA,
         model=llm.cfg.spec_review, candidate=candidate.get("id"),

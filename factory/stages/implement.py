@@ -19,13 +19,17 @@ _SYSTEM = """You are an expert TypeScript engineer implementing a feature in the
 zod repository checked out in the current working directory. Read the repo
 conventions first (how existing string formats / schemas / checks are
 structured), then implement the feature exactly as specified. Modify source
-only — never create or edit test files. When done, stop; the harness extracts
+only — never create or edit test files. Before finishing, run `pnpm build`
+in the checkout and fix every compile/type error it reports — your diff is
+rejected if it does not build. When done, stop; the harness extracts
 your diff with git."""
 
 
 def build_prompt(instruction_text: str) -> str:
     return f"""Implement the feature described below in this repository.
 Follow existing code conventions. Source files only — do not write tests.
+Before you finish, run `pnpm build` and fix any errors it reports —
+a non-compiling patch is rejected.
 
 === instruction.md ===
 {instruction_text}

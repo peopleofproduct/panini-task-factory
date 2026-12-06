@@ -53,10 +53,11 @@ pipeline:
   n_tasks: 5                # final accepted tasks
   baseline_runs: 3          # S1: suite runs for the pass_to_pass flake quarantine
   token_budget: 3000000     # secondary hard stop; dollar caps below are primary
+  spec_repair_enabled: true # one bounded spec self-repair when spec-review fails
   run_budget_usd: 10.0      # hard $ cap per run (smoke default; 35 for full)
   per_candidate_budget_usd: 6.0
   max_tokens_per_call:      # per-stage output caps (hard)
-    ideate: 8000
+    ideate: 32000           # 12 candidates × full JSON ≈ 19k observed live
     novelty-judge: 2000
     spec: 12000
     spec-review: 4000

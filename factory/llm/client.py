@@ -304,6 +304,10 @@ class LLMClient:
                 elif self.backend == "claude-cli":
                     resp = self._chat_cli(prompt, model, system, cwd,
                                           max_turns, allowed_tools, timeout_sec)
+                elif cwd is not None and allowed_tools:
+                    resp = self._chat_api_agentic(
+                        prompt, model, system, max_tokens, cwd,
+                        max_turns or 25, timeout_sec, stage, candidate)
                 else:
                     resp = self._chat_api(prompt, model, system, max_tokens)
                 if resp.raw and resp.raw.get("stop_reason") == "max_tokens":
@@ -488,7 +492,8 @@ class LLMClient:
             model=model, system=system, prompt=prompt, max_tokens=max_tokens,
         )
         try:
-            msg = client.messages.create(**payload)
+            with client.messages.stream(**payload) as stream:
+                msg = stream.get_final_message()
         except anthropic.RateLimitError as e:
             retry = float(getattr(e.response.headers, "get", lambda *_: 0)("retry-after") or 0)
             raise errors.LLMRateLimited(str(e), retry_after=retry) from e
@@ -506,6 +511,137 @@ class LLMClient:
                 "usage": msg.usage.model_dump() if msg.usage else None,
             },
         )
+
+    # -- agentic loop for anthropic-api: bash/read/write tools in `cwd` ------
+
+    _AGENTIC_TOOLS = [
+        {
+            "name": "bash",
+            "description": "Run a bash command in the repository checkout "
+                           "(grep, sed, git, pnpm test, etc).",
+            "input_schema": {
+                "type": "object",
+                "properties": {"command": {"type": "string"}},
+                "required": ["command"],
+            },
+        },
+        {
+            "name": "read_file",
+            "description": "Print a file's contents with line numbers.",
+            "input_schema": {
+                "type": "object",
+                "properties": {"path": {"type": "string"}},
+                "required": ["path"],
+            },
+        },
+        {
+            "name": "write_file",
+            "description": "Create or overwrite a file with exact content.",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string"},
+                    "content": {"type": "string"},
+                },
+                "required": ["path", "content"],
+            },
+        },
+    ]
+
+    def _chat_api_agentic(
+        self, prompt: str, model: str, system: str | None, max_tokens: int,
+        cwd: Path, max_turns: int, timeout_sec: int,
+        stage: str, candidate: str | None,
+    ) -> LLMResponse:
+        """Tool-use loop equivalent of `claude -p` for the raw Messages API.
+
+        The implement/testgen prompts are agentic — they expect real tools.
+        We give the model bash/read_file/write_file scoped to the checkout
+        dir, execute each tool_use locally, and feed results back until
+        end_turn, the turn cap, or the wall-clock budget is spent. Usage is
+        summed across turns so cost accounting stays real.
+        """
+        import anthropic
+
+        client = anthropic.Anthropic()
+        messages: list[dict[str, Any]] = [
+            {"role": "user", "content": [{"type": "text", "text": prompt}]}
+        ]
+        payload: dict[str, Any] = {
+            "model": model, "max_tokens": max_tokens,
+            "messages": messages, "tools": self._AGENTIC_TOOLS,
+        }
+        if system:
+            payload["system"] = [{"type": "text", "text": system,
+                                  "cache_control": {"type": "ephemeral"}}]
+
+        turns = 0
+        deadline = time.time() + timeout_sec
+        total: dict[str, int] = {}
+        last_text, stop = "", "max_turns"
+        while turns < max_turns and time.time() < deadline:
+            try:
+                with client.messages.stream(**payload) as stream:
+                    msg = stream.get_final_message()
+            except anthropic.RateLimitError as e:
+                retry = float(e.response.headers.get("retry-after") or 0)
+                raise errors.LLMRateLimited(str(e), retry_after=retry) from e
+            except anthropic.APIStatusError as e:
+                if e.status_code >= 500:
+                    raise errors.LLMOverloaded(str(e)) from e
+                raise
+            except anthropic.APITimeoutError as e:
+                raise errors.LLMTimeout(str(e)) from e
+            turns += 1
+            if msg.usage:
+                for k, v in msg.usage.model_dump().items():
+                    if isinstance(v, int):
+                        total[k] = total.get(k, 0) + v
+            messages.append({"role": "assistant", "content": msg.model_dump()["content"]})
+            results: list[dict[str, Any]] = []
+            for block in msg.content:
+                if block.type == "text":
+                    last_text = block.text
+                elif block.type == "tool_use":
+                    out, is_err = self._run_agentic_tool(block.name, block.input, cwd)
+                    results.append({"type": "tool_result", "tool_use_id": block.id,
+                                    "content": out, "is_error": is_err})
+            stop = msg.stop_reason or "end_turn"
+            if stop != "tool_use" or not results:
+                break
+            messages.append({"role": "user", "content": results})
+            if candidate and self.per_candidate_budget_usd:
+                spent = cost_mod.call_cost(model, total, self.pricing) if total else 0.0
+                if spent >= self.per_candidate_budget_usd:
+                    stop = "budget_cap"
+                    break
+        return LLMResponse(
+            text=last_text, model=model, backend="anthropic-api",
+            raw={"stop_reason": stop, "agentic_turns": turns, "usage": total},
+        )
+
+    @staticmethod
+    def _run_agentic_tool(name: str, inp: dict[str, Any], cwd: Path) -> tuple[str, bool]:
+        try:
+            if name == "bash":
+                proc = subprocess.run(
+                    inp["command"], shell=True, cwd=cwd,
+                    capture_output=True, text=True, timeout=120)
+                out = (proc.stdout + proc.stderr).strip() or f"(exit {proc.returncode})"
+                return out[-16000:], False
+            path = (cwd / str(inp.get("path", ""))).resolve()
+            if not str(path).startswith(str(cwd.resolve())):
+                return "path outside the checkout", True
+            if name == "read_file":
+                lines = path.read_text().splitlines()
+                return "\n".join(f"{i+1}\t{l}" for i, l in enumerate(lines))[:32000], False
+            if name == "write_file":
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(str(inp.get("content", "")))
+                return f"wrote {path.relative_to(cwd)}", False
+            return f"unknown tool {name}", True
+        except Exception as e:  # tool errors feed back to the model, not the pipeline
+            return f"{type(e).__name__}: {e}", True
 
 
 def _empty_bucket() -> dict[str, Any]:

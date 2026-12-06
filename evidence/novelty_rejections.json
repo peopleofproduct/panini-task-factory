@@ -21,42 +21,169 @@
     ]
   },
   {
-    "id": "zod-currency-code",
+    "id": "zod-minor-units",
     "reason": "upstream-grep",
     "detail": {
-      "currencyCode": [
+      "currency": [
         "HEAD:packages/zod/src/v4/classic/schemas.ts",
         "HEAD:packages/zod/src/v4/classic/tests/assignability.test.ts",
         "HEAD:packages/zod/src/v4/classic/tests/string.test.ts",
         "HEAD:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
         "HEAD:packages/zod/src/v4/core/regexes.ts",
-        "HEAD:packages/zod/src/v4/mini/schemas.ts",
-        "HEAD:packages/zod/src/v4/mini/tests/string.test.ts"
+        "HEAD:packages/zod/src/v4/core/schemas.ts",
+        "HEAD:packages/zod/src/v4/locales/ar.ts",
+        "HEAD:packages/zod/src/v4/locales/az.ts",
+        "HEAD:packages/zod/src/v4/locales/be.ts",
+        "HEAD:packages/zod/src/v4/locales/bg.ts"
       ]
     },
     "terms": [
-      "currencyCode"
+      "currency",
+      "minorUnits"
     ]
   },
   {
-    "id": "zod-unique",
+    "id": "zod-unrecognized-key-suggestions",
     "reason": "upstream-grep",
     "detail": {
-      "unique": [
-        "HEAD:packages/zod/src/v3/tests/branded.test.ts",
+      "unrecognized_keys": [
+        "HEAD:packages/zod/src/v3/ZodError.ts",
+        "HEAD:packages/zod/src/v3/locales/en.ts",
         "HEAD:packages/zod/src/v3/types.ts",
+        "HEAD:packages/zod/src/v4/classic/compat.ts",
         "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/array.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/brand.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/deep-partial.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/discriminated-unions.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/recursive-types.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/to-json-schema.test.ts"
+        "HEAD:packages/zod/src/v4/classic/tests/catch.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/intersection.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/object.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/optional.test.ts"
       ]
     },
     "terms": [
-      "unique"
+      "suggestions",
+      "unrecognized_keys"
+    ]
+  },
+  {
+    "id": "zod-when-conditional",
+    "reason": "upstream-grep",
+    "detail": {
+      "when": [
+        "HEAD:packages/zod/src/v3/helpers/util.ts",
+        "HEAD:packages/zod/src/v3/tests/catch.test.ts",
+        "HEAD:packages/zod/src/v3/tests/error.test.ts",
+        "HEAD:packages/zod/src/v3/tests/map.test.ts",
+        "HEAD:packages/zod/src/v3/tests/object-in-es5-env.test.ts",
+        "HEAD:packages/zod/src/v3/tests/set.test.ts",
+        "HEAD:packages/zod/src/v3/tests/string.test.ts",
+        "HEAD:packages/zod/src/v3/tests/transformer.test.ts",
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/schemas.ts"
+      ]
+    },
+    "terms": [
+      "when"
+    ]
+  },
+  {
+    "id": "zod-json-schema-examples",
+    "reason": "upstream-grep",
+    "detail": {
+      "toJSONSchema": [
+        "HEAD:packages/zod/src/v4/classic/external.ts",
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/in-out.ts",
+        "HEAD:packages/zod/src/v4/classic/schemas.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/apply.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/credit-card.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/datetime.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/detached-methods.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/enum.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts"
+      ]
+    },
+    "terms": [
+      "toJSONSchema"
+    ]
+  },
+  {
+    "id": "zod-openapi-discriminator",
+    "reason": "upstream-grep",
+    "detail": {
+      "BaseSchema": [
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/partial.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/pickomit.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/refine.test.ts",
+        "HEAD:packages/zod/src/v4/core/json-schema-generator.ts",
+        "HEAD:packages/zod/src/v4/core/json-schema-processors.ts",
+        "HEAD:packages/zod/src/v4/core/json-schema.ts",
+        "HEAD:packages/zod/src/v4/core/schemas.ts",
+        "HEAD:packages/zod/src/v4/core/tests/extend.test.ts",
+        "HEAD:packages/zod/src/v4/core/to-json-schema.ts"
+      ],
+      "JSONSchema": [
+        "HEAD:packages/zod/src/v4/classic/external.ts",
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/in-out.ts",
+        "HEAD:packages/zod/src/v4/classic/schemas.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/apply.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/credit-card.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/datetime.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/detached-methods.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/enum.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/fix-json-issue.test.ts"
+      ],
+      "ToJSONSchemaParams": [
+        "HEAD:packages/zod/src/v4/classic/schemas.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+        "HEAD:packages/zod/src/v4/core/json-schema-processors.ts",
+        "HEAD:packages/zod/src/v4/core/to-json-schema.ts"
+      ],
+      "none": [
+        "HEAD:packages/zod/src/v3/helpers/util.ts",
+        "HEAD:packages/zod/src/v3/tests/array.test.ts",
+        "HEAD:packages/zod/src/v3/tests/complex.test.ts",
+        "HEAD:packages/zod/src/v3/tests/object.test.ts",
+        "HEAD:packages/zod/src/v3/tests/preprocess.test.ts",
+        "HEAD:packages/zod/src/v3/tests/refine.test.ts",
+        "HEAD:packages/zod/src/v3/tests/set.test.ts",
+        "HEAD:packages/zod/src/v3/tests/string.test.ts",
+        "HEAD:packages/zod/src/v3/types.ts",
+        "HEAD:packages/zod/src/v4/classic/schemas.ts"
+      ],
+      "openapi": [
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+        "HEAD:packages/zod/src/v4/core/json-schema-processors.ts",
+        "HEAD:packages/zod/src/v4/core/standard-schema.ts",
+        "HEAD:packages/zod/src/v4/core/to-json-schema.ts"
+      ],
+      "toJSONSchema": [
+        "HEAD:packages/zod/src/v4/classic/external.ts",
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/in-out.ts",
+        "HEAD:packages/zod/src/v4/classic/schemas.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/apply.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/credit-card.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/datetime.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/detached-methods.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/enum.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts"
+      ]
+    },
+    "terms": [
+      "BaseSchema",
+      "DiscriminatorStyle",
+      "JSONSchema",
+      "ToJSONSchemaParams",
+      "discriminatorStyle",
+      "none",
+      "openapi",
+      "toJSONSchema"
     ]
   }
 ]

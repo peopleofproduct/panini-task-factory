@@ -187,6 +187,18 @@ def cmd_run(args: argparse.Namespace) -> int:
                     ctx, adapter, llm, cand, instruction,
                     review=bool(cfg.pipeline.get("spec_review_enabled", True)),
                 )
+                if not ok and cfg.pipeline.get("spec_repair_enabled", True):
+                    # one bounded self-repair: findings back to the writer,
+                    # then re-gate once (live runs showed real specs arrive
+                    # with open items the gate correctly rejects)
+                    instruction = stages.spec.repair(
+                        ctx, llm, cand, instruction, reason)
+                    cs["instruction"] = str(instruction)
+                    cs["spec_repaired"] = True
+                    ok, reason = stages.spec_gate.run(
+                        ctx, adapter, llm, cand, instruction,
+                        review=bool(cfg.pipeline.get("spec_review_enabled", True)),
+                    )
                 cs["spec_gate_ok"] = ok
                 if not ok:
                     cs["verdict"] = _fail_verdict(cid, f"spec gate: {reason}")
