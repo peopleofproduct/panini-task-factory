@@ -212,10 +212,12 @@ def cmd_run(args: argparse.Namespace) -> int:
                     ctx, adapter, llm, cand, instruction,
                     review=bool(cfg.pipeline.get("spec_review_enabled", True)),
                 )
-                if not ok and cfg.pipeline.get("spec_repair_enabled", True):
-                    # one bounded self-repair: findings back to the writer,
-                    # then re-gate once (live runs showed real specs arrive
-                    # with open items the gate correctly rejects)
+                # bounded self-repair: findings back to the writer, re-gate;
+                # live runs showed one round often leaves residual gaps
+                max_repairs = int(cfg.pipeline.get("spec_repair_rounds", 2))
+                for _ in range(max_repairs if cfg.pipeline.get("spec_repair_enabled", True) else 0):
+                    if ok:
+                        break
                     instruction = stages.spec.repair(
                         ctx, llm, cand, instruction, reason)
                     cs["instruction"] = str(instruction)
