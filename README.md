@@ -46,7 +46,9 @@ generates valid tasks.
    threshold. Passing tasks ship as Harbor v0.25.x packages with a full
    evidence trail.
 
-## The design in five pictures
+## The story in pictures
+
+![The story, told simply — an exam board for AI that writes code](deck-assets/slide0-story.png)
 
 ![Information barrier — solution and test are written by agents that can't see each other](deck-assets/slide1-information-barrier.png)
 
@@ -57,6 +59,8 @@ generates valid tasks.
 ![Runtime + type grading — all runtime tests green, a type-only bug still fails](deck-assets/slide4-type-grading.png)
 
 ![Cost by architecture — rejection is free, only survivors pay](deck-assets/slide5-cost.png)
+
+![Reproduces without us — clone, run, no key needed](deck-assets/slide6-reproduces.png)
 
 ## Status
 
