@@ -330,6 +330,8 @@ def cmd_report(args: argparse.Namespace) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    from dotenv import load_dotenv
+    load_dotenv()  # judges: paste keys into .env — env vars still win
     ap = argparse.ArgumentParser(prog="factory", description=__doc__)
     ap.add_argument("--version", action="version", version=f"factory {__version__}")
     sub = ap.add_subparsers(dest="command", required=True)

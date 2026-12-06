@@ -107,6 +107,23 @@ timeout|bad_patch|nop_pass|type_break|import_throw` — see
 for the full offline-verification report and
 [`docs/RUNBOOK-paid-run.md`](docs/RUNBOOK-paid-run.md) for the paid-run plan.
 
+### Try the live pipeline with your own key — 3 commands
+
+```bash
+cp .env.example .env          # paste your ANTHROPIC_API_KEY=sk-... on line 7
+.venv/bin/factory preflight   # GO/NO-GO check — every row should say GO
+.venv/bin/factory run --n 1 --out tasks/   # smoke: ~15 min, a few cents
+```
+
+`.env` is loaded automatically (env vars take precedence if both are set).
+`--n 1` produces one fully-validated task package; `make factory` runs the
+full `--n 5` pipeline (~$5, capped by `run_budget_usd` in
+[`factory/config.yaml`](factory/config.yaml) — the run stops gracefully and
+still reports if the cap is hit). Everything is resumable:
+`factory run --resume <run-id>` continues a stopped run without re-billing
+completed stages. Prefer the Claude Code CLI over an API key? `claude` on
+PATH works too — set `models.backend: claude-cli` in `factory/config.yaml`.
+
 ## Prerequisites
 
 - Docker (running) with the **Compose v2** and **Buildx ≥0.17** CLI

@@ -86,6 +86,13 @@ class LLMClient:
         self.cfg = cfg
         self.run_dir = run_dir
         self.backend = os.environ.get("PANINI_LLM_BACKEND") or cfg.backend
+        if (
+            self.backend == "claude-cli"
+            and not shutil.which(cfg.claude_bin)
+            and os.environ.get("ANTHROPIC_API_KEY")
+        ):
+            # judges paste a key into .env — don't make them also edit config
+            self.backend = "anthropic-api"
         self.pricing = pricing or {}
         self.run_budget_usd = float(run_budget_usd or 0)
         self.per_candidate_budget_usd = float(per_candidate_budget_usd or 0)
