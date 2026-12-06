@@ -1,0 +1,18 @@
+<html><head><style>
+body{background:#111316;color:#d6dbe1;font-family:'SF Mono',Menlo,monospace;
+font-size:15.5px;line-height:1.55;padding:26px 30px;width:1120px}
+.dim{color:#7d8590}.g{color:#7ee787}.y{color:#f2cc60}.b{color:#79c0ff}
+.hdr{color:#8b949e;border-bottom:1px solid #2d333b;padding-bottom:8px;margin-bottom:14px;font-size:14px}
+table{border-collapse:collapse;font-size:15px}
+td,th{border:1px solid #3d444d;padding:6px 14px;text-align:left}
+th{background:#1c2128;color:#9fb2c8}
+</style></head><body><div class='hdr'>harbor run -p tasks/zod-gstin -a oracle → trial result.json</div>
+<span class='dim'>task__dz2tvTv/verifier/summary.json</span><br><br>
+"reward": <span class='g'>1</span><br>
+"fail_to_pass.passed": [<br>
+&nbsp;&nbsp;<span class='dim'>// 16 ids, e.g.</span><br>
+&nbsp;&nbsp;"[zod:typecheck] src/v4/classic/tests/zod-gstin.test.ts &gt; z.gstin() &gt; accepts GSTINs with a corre",<br>
+&nbsp;&nbsp;"[zod:typecheck] src/v4/classic/tests/zod-gstin.test.ts &gt; z.gstin() &gt; emits format gstin in JSON ",<br>
+&nbsp;&nbsp;<span class='dim'>…</span><br>]<br><br>
+<span class='dim'>nop run (same task, no edits):&nbsp;</span>"reward": <span class='y'>0.0</span><br>
+<span class='dim'>oracle ×3: 1.0 / 1.0 / 1.0</span></body></html>

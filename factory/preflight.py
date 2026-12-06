@@ -73,7 +73,8 @@ def run(args) -> int:
     cached = (cache / "pass_to_pass.json").exists() and (cache / "quarantine.json").exists()
     results.append(_check(
         f"profile cache @{cfg.repo.base_commit[:7]}", cached,
-        str(cache) if cached else "MISSING — run `factory profile` once",
+        str(cache) if cached else "cold — first `factory run` builds it (~4 min)",
+        required=False,  # warm = faster paid run; cold clone is still runnable
     ))
 
     key = os.environ.get("ANTHROPIC_API_KEY")

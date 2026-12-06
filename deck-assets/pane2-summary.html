@@ -1,0 +1,16 @@
+<html><head><style>
+body{background:#111316;color:#d6dbe1;font-family:'SF Mono',Menlo,monospace;
+font-size:15.5px;line-height:1.55;padding:26px 30px;width:1120px}
+.dim{color:#7d8590}.g{color:#7ee787}.y{color:#f2cc60}.b{color:#79c0ff}
+.hdr{color:#8b949e;border-bottom:1px solid #2d333b;padding-bottom:8px;margin-bottom:14px;font-size:14px}
+table{border-collapse:collapse;font-size:15px}
+td,th{border:1px solid #3d444d;padding:6px 14px;text-align:left}
+th{background:#1c2128;color:#9fb2c8}
+</style></head><body><div class='hdr'>reports/summary.md — validation matrix (base zod v4.5.4 @ e8e206f)</div><table>
+<tr><th>task</th><th>axis</th><th>nop</th><th>oracle</th><th>mutation</th><th>lint</th></tr>
+<tr><td>zod-gstin</td><td>string-format-checksum</td><td>0.0</td><td>1.0</td><td>12/12 (100%)</td><td>clean</td></tr>
+<tr><td>zod-max-decimals</td><td>numeric-money</td><td>0.0</td><td>1.0</td><td>11/12 (92%)</td><td>clean</td></tr>
+<tr><td>zod-unique</td><td>object-collection</td><td>0.0</td><td>1.0</td><td>11/12 (92%)</td><td>clean</td></tr>
+<tr><td>zod-max-issues</td><td>error-reporting</td><td>0.0</td><td>1.0 †</td><td>4/4 (100%)</td><td>clean</td></tr>
+<tr><td>zod-du-fallback</td><td>composition-union</td><td>0.0</td><td>1.0</td><td>12/12 (100%)</td><td>clean</td></tr>
+</table><br><span class='dim'>† one 0.0 in V6 was a flaky pass_to_pass timing test, not a task defect — all 26 fail_to_pass passed</span></body></html>

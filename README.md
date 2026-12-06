@@ -59,21 +59,53 @@ These are **hand-built reference tasks** in `examples/golden/` (see its
 README) used to design the task format. `tasks/` is reserved for
 factory-generated output.
 
-Pipeline source under `factory/` is complete (S1–S8). LLM-backed stages
-(S2/S5/S6) need `ANTHROPIC_API_KEY` or `claude` CLI — see
-[`.env.example`](.env.example); LLM-free stages are exercised on every
-committed task. See [`docs/PLAN.md`](docs/PLAN.md),
-[`docs/TECHNICAL.md`](docs/TECHNICAL.md).
+Pipeline source under `factory/` is complete (S1–S8) and **verified
+end-to-end on the offline replay backend** — a full run proposed 5
+candidates, novelty-rejected 3, and packaged 2 tasks that independently
+re-validate lint/nop/oracle plus mutation (`evidence/checkpoints/P0-preflight.md`).
+Live LLM stages (S2/S5/S6) still need `ANTHROPIC_API_KEY` or `claude` CLI —
+see [`.env.example`](.env.example) and [`docs/RUNBOOK-paid-run.md`](docs/RUNBOOK-paid-run.md).
+See [`docs/PLAN.md`](docs/PLAN.md), [`docs/TECHNICAL.md`](docs/TECHNICAL.md).
 
 ## Reproduce
 
 ```bash
-make setup       # venv + pinned Python deps
+make setup                  # venv + pinned Python deps
+.venv/bin/factory preflight # free GO/NO-GO environment check
+
 make factory     # run the pipeline, emit tasks/ + evidence/
                  #   (needs LLM creds — .env.example; skip if only re-validating)
 make validate    # re-validate task packages with harbor lint/check
                  #   (no API key needed — lint + nop + oracle only)
 ```
+
+### Run the whole pipeline without credentials (offline replay)
+
+The pipeline ships a replay backend that serves recorded LLM responses from
+`fixtures/llm/` — every stage executes for real (fresh code checkout, real
+Docker validation, real packaging); only the model replies are replayed.
+This is how the pipeline was verified end-to-end before any paid run:
+
+```bash
+PANINI_OFFLINE=1 PANINI_LLM_BACKEND=mock \
+  .venv/bin/factory run --n 2 --out out/replay-demo
+```
+
+~15 min on a warm Docker cache. Expect: 5 ideas proposed, 3 rejected by the
+free upstream-grep layer, 2 candidates built, tested and packaged under
+`out/replay-demo/` with `runs/<id>/verdicts.json` + `llm/usage.json` cost
+accounting ($0 — replay never bills). To preview cost and inspect the exact
+API payloads a paid run would send:
+
+```bash
+.venv/bin/factory estimate --n 8 --show-payload
+```
+
+Fault injection for the same harness: `PANINI_FAULT_<STAGE>=malformed|429|
+timeout|bad_patch|nop_pass|type_break|import_throw` — see
+[`evidence/checkpoints/P0-preflight.md`](evidence/checkpoints/P0-preflight.md)
+for the full offline-verification report and
+[`docs/RUNBOOK-paid-run.md`](docs/RUNBOOK-paid-run.md) for the paid-run plan.
 
 ## Prerequisites
 
