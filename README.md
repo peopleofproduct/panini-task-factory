@@ -158,6 +158,9 @@ nop=0.0 test-design rules learned during bring-up
 
 ## Documentation
 
+**Evaluating this submission?** [`docs/JUDGES-GUIDE.md`](docs/JUDGES-GUIDE.md)
+maps each scoring criterion to its evidence and states limitations plainly.
+
 - [`docs/BRIEF.md`](docs/BRIEF.md) — original build brief (requirements & fixed facts)
 - [`docs/PLAN.md`](docs/PLAN.md) — plan and approach
 - [`docs/TIMELINE.md`](docs/TIMELINE.md) — milestone schedule
