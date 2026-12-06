@@ -2,7 +2,7 @@
 
 **Product:** Panini Task Factory
 **Repo:** `github.com/peopleofproduct/panini-task-factory`. Create it **private**. It becomes public only on Dec 6 (see section 10).
-**Team:** People of Product / Panini Innovates
+**Team:** People of Product™ / Panini Innovates©
 **Hard deadline:** portal closes Sat 6 Dec 2026, 11:55 PM IST. Internal target: everything submitted by 6 PM IST, Dec 6.
 **Read this whole brief before writing code.** The facts in sections 2 and 3 were verified by hand. Do not "fix" them.
 
@@ -308,7 +308,7 @@ These principles are what make this factory strong. Every one must be **implemen
 ## 10. Repository, licence & release
 
 - **Name and access:** `peopleofproduct/panini-task-factory`. Keep it **private** while building.
-- **Licence:** MIT for our code. Include zod's MIT notice in `THIRD_PARTY_NOTICES.md` and in each task's `task.toml` license field, because reference patches modify zod source.
+- **Licence:** AGPL-3.0 for our code. Include zod's MIT notice in `THIRD_PARTY_NOTICES.md` and in each task's `task.toml` license field, because reference patches modify zod source (task packages stay MIT — they are zod-derived).
 - **Do not vendor zod's source.** The pipeline clones it at the pinned commit at run time. The repo holds only factory code, templates, generated task packages (patches + tests), evidence, docs and reports.
 - **Secrets:**
   - API keys only via environment variables;

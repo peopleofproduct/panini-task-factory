@@ -8,8 +8,8 @@ version = "0.1.0"
 description = "Automated pipeline that generates Harbor-format feature-development tasks for evaluating coding AI"
 readme = "README.md"
 requires-python = ">=3.12"
-license = "MIT"
-authors = [{ name = "People of Product" }]
+license = "AGPL-3.0-only"
+authors = [{ name = "People of Product™" }]
 dependencies = [
   "pyyaml>=6.0.2",
 ]

@@ -1,6 +1,6 @@
 # Panini Task Factory
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](pyproject.toml)
 [![Harbor 0.25](https://img.shields.io/badge/harbor-0.25.x-1B2A4A.svg)](docs/TASK_SPEC.md)
 
@@ -186,7 +186,8 @@ maps each scoring criterion to its evidence and states limitations plainly.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). zod's MIT notice is reproduced in
+AGPL-3.0 — see [LICENSE](LICENSE). © 2026 Panini Innovates© / People of
+Product™. zod's MIT notice is reproduced in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and in each task's
 `task.toml`, since reference patches modify zod source. zod itself is cloned
 at runtime at the pinned commit and is never vendored here.
