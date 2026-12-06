@@ -1,0 +1,27 @@
+schema_version = "1.4"
+
+[metadata]
+repo = "colinhacks/zod"
+repo_url = "https://github.com/colinhacks/zod"
+base_commit = "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653"
+base_tag = "v4.5.4"
+license = "MIT"
+task_type = "feature"
+variation_axis = "string-format-checksum"
+generator = "panini-task-factory 0.1.0"
+title = "Add issn() string format with ISO 3297 mod-11 check digit"
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+build_timeout_sec = 1200.0
+
+# Verifier must share the agent sandbox to see its changes (ADR-002) — the
+# ignore travels in the task so bare `harbor lint` stays clean for judges.
+[metadata.harbor.lint]
+ignore = ["shared-verifier"]

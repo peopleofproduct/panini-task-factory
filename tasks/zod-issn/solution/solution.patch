@@ -1,0 +1,909 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..c5941e4e 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1020,6 +1020,19 @@ export function creditCard(params?: string | core.$ZodCreditCardParams): ZodCred
+   return core._creditCard(ZodCreditCard, params);
+ }
+ 
++// ZodISSN
++export interface ZodISSN extends ZodStringFormat<"issn"> {
++  _zod: core.$ZodISSNInternals;
++}
++export const ZodISSN: core.$constructor<ZodISSN> = /*@__PURE__*/ core.$constructor("ZodISSN", (inst, def) => {
++  core.$ZodISSN.init(inst, def);
++  ZodStringFormat.init(inst, def);
++});
++
++export function issn(params?: string | core.$ZodISSNParams): ZodISSN {
++  return core._issn(ZodISSN, params);
++}
++
+ // ZodJWT
+ export interface ZodJWT extends ZodStringFormat<"jwt"> {
+   _zod: core.$ZodJWTInternals;
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d45..45be7e24 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -498,6 +498,23 @@ export function _creditCard<T extends schemas.$ZodCreditCard>(
+   });
+ }
+ 
++// ISSN
++export type $ZodISSNParams = StringFormatParams<schemas.$ZodISSN, "pattern" | "when"> & { hyphen?: boolean };
++export type $ZodCheckISSNParams = CheckStringFormatParams<schemas.$ZodISSN, "pattern" | "when"> & { hyphen?: boolean };
++// @__NO_SIDE_EFFECTS__
++export function _issn<T extends schemas.$ZodISSN>(
++  Class: util.SchemaClass<T>,
++  params?: string | $ZodISSNParams | $ZodCheckISSNParams
++): T {
++  return new Class({
++    type: "string",
++    format: "issn",
++    check: "string_format",
++    abort: false,
++    ...util.normalizeParams(params),
++  });
++}
++
+ // JWT
+ export type $ZodJWTParams = StringFormatParams<schemas.$ZodJWT, "pattern" | "when">;
+ export type $ZodCheckJWTParams = CheckStringFormatParams<schemas.$ZodJWT, "pattern" | "when">;
+diff --git a/packages/zod/src/v4/core/checks.ts b/packages/zod/src/v4/core/checks.ts
+index c98cd9c0..105f437f 100644
+--- a/packages/zod/src/v4/core/checks.ts
++++ b/packages/zod/src/v4/core/checks.ts
+@@ -782,6 +782,7 @@ export type $ZodStringFormats =
+   | "json_string"
+   | "e164"
+   | "credit_card"
++  | "issn"
+   | "lowercase"
+   | "uppercase"
+   | "regex"
+diff --git a/packages/zod/src/v4/core/compile.ts b/packages/zod/src/v4/core/compile.ts
+index 0a44286f..fd5498f4 100644
+--- a/packages/zod/src/v4/core/compile.ts
++++ b/packages/zod/src/v4/core/compile.ts
+@@ -10,6 +10,7 @@ import {
+   isValidCIDRv6,
+   isValidCreditCard,
+   isValidIPv6,
++  isValidISSN,
+   isValidJWT,
+   mergeValues,
+   parseURLObject,
+@@ -743,6 +744,12 @@ function generateStringFormatCheck(doc: Doc, ctx: CompileContext, def: StringFor
+     doc.write(`if (!${validator}(${accessor})) return INVALID;`);
+     return accessor;
+   }
++  if (fmt === "issn") {
++    const validator = addConstant(ctx, isValidISSN);
++    const hyphen = (def as unknown as { hyphen?: boolean }).hyphen !== false;
++    doc.write(`if (!${validator}(${accessor}, ${hyphen})) return INVALID;`);
++    return accessor;
++  }
+   const formatDef = def as unknown as { normalize?: boolean; hostname?: unknown; protocol?: unknown };
+   if (
+     fmt === "url" ||
+diff --git a/packages/zod/src/v4/core/regexes.ts b/packages/zod/src/v4/core/regexes.ts
+index 4713681d..09d0733d 100644
+--- a/packages/zod/src/v4/core/regexes.ts
++++ b/packages/zod/src/v4/core/regexes.ts
+@@ -98,6 +98,9 @@ export const e164: RegExp = /^\+[1-9]\d{6,14}$/;
+ // Credit card shape: 12–19 digits, optionally separated by single spaces or single hyphens. ISO/IEC 7812 caps the PAN at 19 digits; 12 is the shortest issued length (Maestro).
+ export const creditCard: RegExp = /^\d(?:[ -]?\d){11,18}$/;
+ 
++export const issn: RegExp = /^\d{4}-\d{3}[\dX]$/;
++export const issnNoHyphen: RegExp = /^\d{7}[\dX]$/;
++
+ const dateSource = `(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))`;
+ 
+ /** Anchors a pattern source. The interpolation lives here rather than at the call site because
+diff --git a/packages/zod/src/v4/core/schemas.ts b/packages/zod/src/v4/core/schemas.ts
+index 893ff942..6c0463d2 100644
+--- a/packages/zod/src/v4/core/schemas.ts
++++ b/packages/zod/src/v4/core/schemas.ts
+@@ -1144,6 +1144,47 @@ export const $ZodCreditCard: core.$constructor<$ZodCreditCard> = /*@__PURE__*/ c
+   }
+ );
+ 
++//////////////////////////////   ZodISSN   //////////////////////////////
++
++export function isValidISSN(input: string, hyphen = true): boolean {
++  if (!(hyphen ? regexes.issn : regexes.issnNoHyphen).test(input)) return false;
++  let sum = 0;
++  let j = 0;
++  for (let i = 0; i < 7; i++) {
++    if (i === 4 && hyphen) j++;
++    sum += +input[j++]! * (8 - i);
++  }
++  const check = (11 - (sum % 11)) % 11;
++  return input[input.length - 1] === (check === 10 ? "X" : String(check));
++}
++
++export interface $ZodISSNDef extends $ZodStringFormatDef<"issn"> {
++  hyphen?: boolean | undefined;
++}
++export interface $ZodISSNInternals extends $ZodStringFormatInternals<"issn"> {
++  def: $ZodISSNDef;
++}
++
++export interface $ZodISSN extends $ZodType {
++  _zod: $ZodISSNInternals;
++}
++
++export const $ZodISSN: core.$constructor<$ZodISSN> = /*@__PURE__*/ core.$constructor("$ZodISSN", (inst, def): void => {
++  // shape only — the mod-11 check digit is not expressible as a pattern
++  def.pattern ??= def.hyphen === false ? regexes.issnNoHyphen : regexes.issn;
++  $ZodStringFormat.init(inst, def);
++  inst._zod.check = (payload) => {
++    if (isValidISSN(payload.value, def.hyphen !== false)) return;
++    payload.issues.push({
++      code: "invalid_format",
++      format: "issn",
++      input: payload.value,
++      inst,
++      continue: !def.abort,
++    });
++  };
++});
++
+ //////////////////////////////   ZodJWT   //////////////////////////////
+ 
+ export function isValidJWT(token: string, algorithm: util.JWTAlgorithm | null = null): boolean {
+@@ -5022,6 +5063,7 @@ export type $ZodStringFormatTypes =
+   | $ZodBase64URL
+   | $ZodE164
+   | $ZodCreditCard
++  | $ZodISSN
+   | $ZodJWT
+   | $ZodCustomStringFormat<"hex">
+   | $ZodCustomStringFormat<util.HashFormat>
+diff --git a/packages/zod/src/v4/locales/ar.ts b/packages/zod/src/v4/locales/ar.ts
+index 749e0fc1..9a55f25a 100644
+--- a/packages/zod/src/v4/locales/ar.ts
++++ b/packages/zod/src/v4/locales/ar.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "نَص على هيئة JSON",
+     e164: "رقم هاتف بمعيار E.164",
+     credit_card: "رقم بطاقة الائتمان",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "مدخل",
+   };
+diff --git a/packages/zod/src/v4/locales/az.ts b/packages/zod/src/v4/locales/az.ts
+index 8bba0e7d..059f999d 100644
+--- a/packages/zod/src/v4/locales/az.ts
++++ b/packages/zod/src/v4/locales/az.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON string",
+     e164: "E.164 number",
+     credit_card: "kredit kartı nömrəsi",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "input",
+   };
+diff --git a/packages/zod/src/v4/locales/be.ts b/packages/zod/src/v4/locales/be.ts
+index 63fa70a2..439ae1dd 100644
+--- a/packages/zod/src/v4/locales/be.ts
++++ b/packages/zod/src/v4/locales/be.ts
+@@ -109,6 +109,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON радок",
+     e164: "нумар E.164",
+     credit_card: "нумар крэдытнай карты",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "увод",
+   };
+diff --git a/packages/zod/src/v4/locales/bg.ts b/packages/zod/src/v4/locales/bg.ts
+index 2783b603..3b571c9d 100644
+--- a/packages/zod/src/v4/locales/bg.ts
++++ b/packages/zod/src/v4/locales/bg.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON низ",
+     e164: "E.164 номер",
+     credit_card: "номер на кредитна карта",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "вход",
+   };
+diff --git a/packages/zod/src/v4/locales/bn.ts b/packages/zod/src/v4/locales/bn.ts
+index fd64a335..86c88993 100644
+--- a/packages/zod/src/v4/locales/bn.ts
++++ b/packages/zod/src/v4/locales/bn.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON স্ট্রিং",
+     e164: "E.164 নম্বর",
+     credit_card: "ক্রেডিট কার্ড নম্বর",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "ইনপুট",
+   };
+diff --git a/packages/zod/src/v4/locales/ca.ts b/packages/zod/src/v4/locales/ca.ts
+index d17a221f..40c8eab4 100644
+--- a/packages/zod/src/v4/locales/ca.ts
++++ b/packages/zod/src/v4/locales/ca.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "cadena JSON",
+     e164: "número E.164",
+     credit_card: "número de targeta de crèdit",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "entrada",
+   };
+diff --git a/packages/zod/src/v4/locales/ckb.ts b/packages/zod/src/v4/locales/ckb.ts
+index e10c6d09..6dca7c24 100644
+--- a/packages/zod/src/v4/locales/ckb.ts
++++ b/packages/zod/src/v4/locales/ckb.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "دەقی JSON",
+     e164: "ژمارەی E.164",
+     credit_card: "ژمارەی کارتی کرێدیت",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "تێکردە",
+   };
+diff --git a/packages/zod/src/v4/locales/cs.ts b/packages/zod/src/v4/locales/cs.ts
+index 5f11621c..3808106a 100644
+--- a/packages/zod/src/v4/locales/cs.ts
++++ b/packages/zod/src/v4/locales/cs.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "řetězec ve formátu JSON",
+     e164: "číslo E.164",
+     credit_card: "číslo kreditní karty",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "vstup",
+   };
+diff --git a/packages/zod/src/v4/locales/da.ts b/packages/zod/src/v4/locales/da.ts
+index a6ddff51..8bbbf89d 100644
+--- a/packages/zod/src/v4/locales/da.ts
++++ b/packages/zod/src/v4/locales/da.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON-streng",
+     e164: "E.164-nummer",
+     credit_card: "kreditkortnummer",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "input",
+   };
+diff --git a/packages/zod/src/v4/locales/de.ts b/packages/zod/src/v4/locales/de.ts
+index ccfe7b16..e4db8af7 100644
+--- a/packages/zod/src/v4/locales/de.ts
++++ b/packages/zod/src/v4/locales/de.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON-String",
+     e164: "E.164-Nummer",
+     credit_card: "Kreditkartennummer",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "Eingabe",
+   };
+diff --git a/packages/zod/src/v4/locales/el.ts b/packages/zod/src/v4/locales/el.ts
+index 763f1a02..e597e9ce 100644
+--- a/packages/zod/src/v4/locales/el.ts
++++ b/packages/zod/src/v4/locales/el.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "συμβολοσειρά JSON",
+     e164: "αριθμός E.164",
+     credit_card: "αριθμός πιστωτικής κάρτας",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "είσοδος",
+   };
+diff --git a/packages/zod/src/v4/locales/en.ts b/packages/zod/src/v4/locales/en.ts
+index fcaf2697..af1baaf6 100644
+--- a/packages/zod/src/v4/locales/en.ts
++++ b/packages/zod/src/v4/locales/en.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON string",
+     e164: "E.164 number",
+     credit_card: "credit card number",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "input",
+   };
+diff --git a/packages/zod/src/v4/locales/eo.ts b/packages/zod/src/v4/locales/eo.ts
+index 3498ef09..f60aee3f 100644
+--- a/packages/zod/src/v4/locales/eo.ts
++++ b/packages/zod/src/v4/locales/eo.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON-karaktraro",
+     e164: "E.164-nombro",
+     credit_card: "kreditkarta numero",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "enigo",
+   };
+diff --git a/packages/zod/src/v4/locales/es.ts b/packages/zod/src/v4/locales/es.ts
+index cb7c8564..4048b048 100644
+--- a/packages/zod/src/v4/locales/es.ts
++++ b/packages/zod/src/v4/locales/es.ts
+@@ -45,6 +45,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "cadena JSON",
+     e164: "número E.164",
+     credit_card: "número de tarjeta de crédito",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "entrada",
+   };
+diff --git a/packages/zod/src/v4/locales/fa.ts b/packages/zod/src/v4/locales/fa.ts
+index a5630313..bf40831b 100644
+--- a/packages/zod/src/v4/locales/fa.ts
++++ b/packages/zod/src/v4/locales/fa.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON رشته",
+     e164: "E.164 عدد",
+     credit_card: "شماره کارت اعتباری",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "ورودی",
+   };
+diff --git a/packages/zod/src/v4/locales/fi.ts b/packages/zod/src/v4/locales/fi.ts
+index e1a48c52..9f7c1f0b 100644
+--- a/packages/zod/src/v4/locales/fi.ts
++++ b/packages/zod/src/v4/locales/fi.ts
+@@ -50,6 +50,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON-merkkijono",
+     e164: "E.164-luku",
+     credit_card: "luottokortin numero",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "templaattimerkkijono",
+   };
+diff --git a/packages/zod/src/v4/locales/fr-CA.ts b/packages/zod/src/v4/locales/fr-CA.ts
+index 0f7192d2..44f43a66 100644
+--- a/packages/zod/src/v4/locales/fr-CA.ts
++++ b/packages/zod/src/v4/locales/fr-CA.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "chaîne JSON",
+     e164: "numéro E.164",
+     credit_card: "numéro de carte de crédit",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "entrée",
+   };
+diff --git a/packages/zod/src/v4/locales/fr.ts b/packages/zod/src/v4/locales/fr.ts
+index de480d5f..317be267 100644
+--- a/packages/zod/src/v4/locales/fr.ts
++++ b/packages/zod/src/v4/locales/fr.ts
+@@ -45,6 +45,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "chaîne de caractères JSON",
+     e164: "numéro au format E.164",
+     credit_card: "numéro de carte de crédit",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "entrée",
+   };
+diff --git a/packages/zod/src/v4/locales/gu.ts b/packages/zod/src/v4/locales/gu.ts
+index 13d293e9..6e9eadc7 100644
+--- a/packages/zod/src/v4/locales/gu.ts
++++ b/packages/zod/src/v4/locales/gu.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON સ્ટ્રિંગ",
+     e164: "E.164 નંબર",
+     credit_card: "ક્રેડિટ કાર્ડ નંબર",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "ઇનપુટ",
+   };
+diff --git a/packages/zod/src/v4/locales/he.ts b/packages/zod/src/v4/locales/he.ts
+index 68196942..b8847cfc 100644
+--- a/packages/zod/src/v4/locales/he.ts
++++ b/packages/zod/src/v4/locales/he.ts
+@@ -88,6 +88,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: { label: "מחרוזת JSON", gender: "f" },
+     e164: { label: "מספר E.164", gender: "m" },
+     credit_card: { label: "מספר כרטיס אשראי", gender: "m" },
++    issn: { label: "ISSN", gender: "m" },
+     jwt: { label: "JWT", gender: "m" },
+     template_literal: { label: "קלט", gender: "m" },
+     ends_with: { label: "קלט", gender: "m" },
+diff --git a/packages/zod/src/v4/locales/hi.ts b/packages/zod/src/v4/locales/hi.ts
+index 36279ee8..dda19fad 100644
+--- a/packages/zod/src/v4/locales/hi.ts
++++ b/packages/zod/src/v4/locales/hi.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON स्ट्रिंग",
+     e164: "E.164 संख्या",
+     credit_card: "क्रेडिट कार्ड संख्या",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "इनपुट",
+   };
+diff --git a/packages/zod/src/v4/locales/hr.ts b/packages/zod/src/v4/locales/hr.ts
+index e68a2e36..cf27e5f5 100644
+--- a/packages/zod/src/v4/locales/hr.ts
++++ b/packages/zod/src/v4/locales/hr.ts
+@@ -45,6 +45,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON tekst",
+     e164: "E.164 broj",
+     credit_card: "broj kreditne kartice",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "unos",
+   };
+diff --git a/packages/zod/src/v4/locales/hu.ts b/packages/zod/src/v4/locales/hu.ts
+index eafca923..3864e6fe 100644
+--- a/packages/zod/src/v4/locales/hu.ts
++++ b/packages/zod/src/v4/locales/hu.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON string",
+     e164: "E.164 szám",
+     credit_card: "hitelkártyaszám",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "bemenet",
+   };
+diff --git a/packages/zod/src/v4/locales/hy.ts b/packages/zod/src/v4/locales/hy.ts
+index b02c3e22..e29c4342 100644
+--- a/packages/zod/src/v4/locales/hy.ts
++++ b/packages/zod/src/v4/locales/hy.ts
+@@ -95,6 +95,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON տող",
+     e164: "E.164 համար",
+     credit_card: "կրեդիտ քարտի համար",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "մուտք",
+   };
+diff --git a/packages/zod/src/v4/locales/id.ts b/packages/zod/src/v4/locales/id.ts
+index f32ee074..355fd4cd 100644
+--- a/packages/zod/src/v4/locales/id.ts
++++ b/packages/zod/src/v4/locales/id.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "string JSON",
+     e164: "angka E.164",
+     credit_card: "nomor kartu kredit",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "input",
+   };
+diff --git a/packages/zod/src/v4/locales/is.ts b/packages/zod/src/v4/locales/is.ts
+index d8bcc32d..28fe768e 100644
+--- a/packages/zod/src/v4/locales/is.ts
++++ b/packages/zod/src/v4/locales/is.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON strengur",
+     e164: "E.164 tölugildi",
+     credit_card: "kreditkortanúmer",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "gildi",
+   };
+diff --git a/packages/zod/src/v4/locales/it.ts b/packages/zod/src/v4/locales/it.ts
+index 80564cd5..da02503b 100644
+--- a/packages/zod/src/v4/locales/it.ts
++++ b/packages/zod/src/v4/locales/it.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "stringa JSON",
+     e164: "numero E.164",
+     credit_card: "numero di carta di credito",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "input",
+   };
+diff --git a/packages/zod/src/v4/locales/ja.ts b/packages/zod/src/v4/locales/ja.ts
+index 39a54cbf..cf02a403 100644
+--- a/packages/zod/src/v4/locales/ja.ts
++++ b/packages/zod/src/v4/locales/ja.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON文字列",
+     e164: "E.164番号",
+     credit_card: "クレジットカード番号",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "入力値",
+   };
+diff --git a/packages/zod/src/v4/locales/ka.ts b/packages/zod/src/v4/locales/ka.ts
+index 14e9bf38..63f4f00a 100644
+--- a/packages/zod/src/v4/locales/ka.ts
++++ b/packages/zod/src/v4/locales/ka.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON ველი",
+     e164: "E.164 ნომერი",
+     credit_card: "საკრედიტო ბარათის ნომერი",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "შეყვანა",
+   };
+diff --git a/packages/zod/src/v4/locales/km.ts b/packages/zod/src/v4/locales/km.ts
+index af7cb45b..9b1f5204 100644
+--- a/packages/zod/src/v4/locales/km.ts
++++ b/packages/zod/src/v4/locales/km.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "ខ្សែអក្សរ JSON",
+     e164: "លេខ E.164",
+     credit_card: "លេខប័ណ្ណឥណទាន",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "ទិន្នន័យបញ្ចូល",
+   };
+diff --git a/packages/zod/src/v4/locales/kn.ts b/packages/zod/src/v4/locales/kn.ts
+index 9aa0f7a6..4db3bbee 100644
+--- a/packages/zod/src/v4/locales/kn.ts
++++ b/packages/zod/src/v4/locales/kn.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSONಸ್ಟ್ರಿಂಗ್",
+     e164: "E.164 ಸಂಖ್ಯೆ",
+     credit_card: "ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "ಇನ್ಪುಟ್",
+   };
+diff --git a/packages/zod/src/v4/locales/ko.ts b/packages/zod/src/v4/locales/ko.ts
+index c34e6659..2fd9d1dc 100644
+--- a/packages/zod/src/v4/locales/ko.ts
++++ b/packages/zod/src/v4/locales/ko.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON 문자열",
+     e164: "E.164 번호",
+     credit_card: "신용카드 번호",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "입력",
+   };
+diff --git a/packages/zod/src/v4/locales/lt.ts b/packages/zod/src/v4/locales/lt.ts
+index bcc9009b..a6933a22 100644
+--- a/packages/zod/src/v4/locales/lt.ts
++++ b/packages/zod/src/v4/locales/lt.ts
+@@ -146,6 +146,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON eilutė",
+     e164: "E.164 numeris",
+     credit_card: "kredito kortelės numeris",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "įvestis",
+   };
+diff --git a/packages/zod/src/v4/locales/mk.ts b/packages/zod/src/v4/locales/mk.ts
+index 5666cda1..4931911c 100644
+--- a/packages/zod/src/v4/locales/mk.ts
++++ b/packages/zod/src/v4/locales/mk.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON низа",
+     e164: "E.164 број",
+     credit_card: "број на кредитна картичка",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "внес",
+   };
+diff --git a/packages/zod/src/v4/locales/ms.ts b/packages/zod/src/v4/locales/ms.ts
+index bcc6a6c2..86a46dbb 100644
+--- a/packages/zod/src/v4/locales/ms.ts
++++ b/packages/zod/src/v4/locales/ms.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "string JSON",
+     e164: "nombor E.164",
+     credit_card: "nombor kad kredit",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "input",
+   };
+diff --git a/packages/zod/src/v4/locales/ne.ts b/packages/zod/src/v4/locales/ne.ts
+index 6846816d..0d4d754a 100644
+--- a/packages/zod/src/v4/locales/ne.ts
++++ b/packages/zod/src/v4/locales/ne.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON स्ट्रिङ",
+     e164: "E.164 नम्बर",
+     credit_card: "क्रेडिट कार्ड नम्बर",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "इनपुट",
+   };
+diff --git a/packages/zod/src/v4/locales/nl.ts b/packages/zod/src/v4/locales/nl.ts
+index 347b5f21..bd120d33 100644
+--- a/packages/zod/src/v4/locales/nl.ts
++++ b/packages/zod/src/v4/locales/nl.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON string",
+     e164: "E.164-nummer",
+     credit_card: "creditcardnummer",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "invoer",
+   };
+diff --git a/packages/zod/src/v4/locales/nn.ts b/packages/zod/src/v4/locales/nn.ts
+index 1c56c880..96ea4607 100644
+--- a/packages/zod/src/v4/locales/nn.ts
++++ b/packages/zod/src/v4/locales/nn.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON-streng",
+     e164: "E.164-nummer",
+     credit_card: "kredittkortnummer",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "input",
+   };
+diff --git a/packages/zod/src/v4/locales/no.ts b/packages/zod/src/v4/locales/no.ts
+index 029bbb9c..f5f7a9ba 100644
+--- a/packages/zod/src/v4/locales/no.ts
++++ b/packages/zod/src/v4/locales/no.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON-streng",
+     e164: "E.164-nummer",
+     credit_card: "kredittkortnummer",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "input",
+   };
+diff --git a/packages/zod/src/v4/locales/ota.ts b/packages/zod/src/v4/locales/ota.ts
+index 454fa552..73f9bcab 100644
+--- a/packages/zod/src/v4/locales/ota.ts
++++ b/packages/zod/src/v4/locales/ota.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON metin",
+     e164: "E.164 sayısı",
+     credit_card: "i'tibâr kartı numarası",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "giren",
+   };
+diff --git a/packages/zod/src/v4/locales/pl.ts b/packages/zod/src/v4/locales/pl.ts
+index 49c0d7fa..30933705 100644
+--- a/packages/zod/src/v4/locales/pl.ts
++++ b/packages/zod/src/v4/locales/pl.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "ciąg znaków w formacie JSON",
+     e164: "liczba E.164",
+     credit_card: "numer karty kredytowej",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "wejście",
+   };
+diff --git a/packages/zod/src/v4/locales/ps.ts b/packages/zod/src/v4/locales/ps.ts
+index 831e7464..e2f894ca 100644
+--- a/packages/zod/src/v4/locales/ps.ts
++++ b/packages/zod/src/v4/locales/ps.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON متن",
+     e164: "د E.164 شمېره",
+     credit_card: "د کریډیټ کارت شمیره",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "ورودي",
+   };
+diff --git a/packages/zod/src/v4/locales/pt-BR.ts b/packages/zod/src/v4/locales/pt-BR.ts
+index acbe0e94..f9bfe78f 100644
+--- a/packages/zod/src/v4/locales/pt-BR.ts
++++ b/packages/zod/src/v4/locales/pt-BR.ts
+@@ -47,6 +47,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "o texto JSON",
+     e164: "o número E.164",
+     credit_card: "o número de cartão de crédito",
++    issn: "ISSN",
+     jwt: "o JWT",
+     template_literal: "a entrada",
+   };
+diff --git a/packages/zod/src/v4/locales/pt.ts b/packages/zod/src/v4/locales/pt.ts
+index cd93971b..2523b91a 100644
+--- a/packages/zod/src/v4/locales/pt.ts
++++ b/packages/zod/src/v4/locales/pt.ts
+@@ -47,6 +47,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "o texto JSON",
+     e164: "o número E.164",
+     credit_card: "o número de cartão de crédito",
++    issn: "ISSN",
+     jwt: "o JWT",
+     template_literal: "a entrada",
+   };
+diff --git a/packages/zod/src/v4/locales/ro.ts b/packages/zod/src/v4/locales/ro.ts
+index b47c92c2..23bee882 100644
+--- a/packages/zod/src/v4/locales/ro.ts
++++ b/packages/zod/src/v4/locales/ro.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "șir JSON",
+     e164: "număr E.164",
+     credit_card: "număr de card de credit",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "intrare",
+   };
+diff --git a/packages/zod/src/v4/locales/ru.ts b/packages/zod/src/v4/locales/ru.ts
+index f150e023..800b3349 100644
+--- a/packages/zod/src/v4/locales/ru.ts
++++ b/packages/zod/src/v4/locales/ru.ts
+@@ -109,6 +109,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON строка",
+     e164: "номер E.164",
+     credit_card: "номер кредитной карты",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "ввод",
+   };
+diff --git a/packages/zod/src/v4/locales/sk.ts b/packages/zod/src/v4/locales/sk.ts
+index fb394e7b..ebeaa51f 100644
+--- a/packages/zod/src/v4/locales/sk.ts
++++ b/packages/zod/src/v4/locales/sk.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "reťazec vo formáte JSON",
+     e164: "číslo E.164",
+     credit_card: "číslo kreditnej karty",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "vstup",
+   };
+diff --git a/packages/zod/src/v4/locales/sl.ts b/packages/zod/src/v4/locales/sl.ts
+index 583d0348..0c5f0c4b 100644
+--- a/packages/zod/src/v4/locales/sl.ts
++++ b/packages/zod/src/v4/locales/sl.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON niz",
+     e164: "E.164 številka",
+     credit_card: "številka kreditne kartice",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "vnos",
+   };
+diff --git a/packages/zod/src/v4/locales/sv.ts b/packages/zod/src/v4/locales/sv.ts
+index 8603dae1..7136dfad 100644
+--- a/packages/zod/src/v4/locales/sv.ts
++++ b/packages/zod/src/v4/locales/sv.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON-sträng",
+     e164: "E.164-nummer",
+     credit_card: "kreditkortsnummer",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "mall-literal",
+   };
+diff --git a/packages/zod/src/v4/locales/ta.ts b/packages/zod/src/v4/locales/ta.ts
+index 1c30019c..2deb4991 100644
+--- a/packages/zod/src/v4/locales/ta.ts
++++ b/packages/zod/src/v4/locales/ta.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON சரம்",
+     e164: "E.164 எண்",
+     credit_card: "கடன் அட்டை எண்",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "input",
+   };
+diff --git a/packages/zod/src/v4/locales/th.ts b/packages/zod/src/v4/locales/th.ts
+index 51c7d7b9..80f272d6 100644
+--- a/packages/zod/src/v4/locales/th.ts
++++ b/packages/zod/src/v4/locales/th.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "ข้อความแบบ JSON",
+     e164: "เบอร์โทรศัพท์ระหว่างประเทศ (E.164)",
+     credit_card: "หมายเลขบัตรเครดิต",
++    issn: "ISSN",
+     jwt: "โทเคน JWT",
+     template_literal: "ข้อมูลที่ป้อน",
+   };
+diff --git a/packages/zod/src/v4/locales/tk.ts b/packages/zod/src/v4/locales/tk.ts
+index 4d0cbd53..a927f302 100644
+--- a/packages/zod/src/v4/locales/tk.ts
++++ b/packages/zod/src/v4/locales/tk.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON setiri",
+     e164: "E.164 nomeri",
+     credit_card: "kredit kartynyň nomeri",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "şablon",
+   };
+diff --git a/packages/zod/src/v4/locales/tr.ts b/packages/zod/src/v4/locales/tr.ts
+index f15757a0..56517ffd 100644
+--- a/packages/zod/src/v4/locales/tr.ts
++++ b/packages/zod/src/v4/locales/tr.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON dizesi",
+     e164: "E.164 sayısı",
+     credit_card: "kredi kartı numarası",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "Şablon dizesi",
+   };
+diff --git a/packages/zod/src/v4/locales/uk.ts b/packages/zod/src/v4/locales/uk.ts
+index 4c272c1d..2c294767 100644
+--- a/packages/zod/src/v4/locales/uk.ts
++++ b/packages/zod/src/v4/locales/uk.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "рядок JSON",
+     e164: "номер E.164",
+     credit_card: "номер кредитної картки",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "вхідні дані",
+   };
+diff --git a/packages/zod/src/v4/locales/ur.ts b/packages/zod/src/v4/locales/ur.ts
+index 4f67f063..00b5e105 100644
+--- a/packages/zod/src/v4/locales/ur.ts
++++ b/packages/zod/src/v4/locales/ur.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "جے ایس او این سٹرنگ",
+     e164: "ای 164 نمبر",
+     credit_card: "کریڈٹ کارڈ نمبر",
++    issn: "ISSN",
+     jwt: "جے ڈبلیو ٹی",
+     template_literal: "ان پٹ",
+   };
+diff --git a/packages/zod/src/v4/locales/uz.ts b/packages/zod/src/v4/locales/uz.ts
+index 56d74501..0fe8aad0 100644
+--- a/packages/zod/src/v4/locales/uz.ts
++++ b/packages/zod/src/v4/locales/uz.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON satr",
+     e164: "E.164 raqam",
+     credit_card: "kredit karta raqami",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "kirish",
+   };
+diff --git a/packages/zod/src/v4/locales/vi.ts b/packages/zod/src/v4/locales/vi.ts
+index c2abcbda..7155e9da 100644
+--- a/packages/zod/src/v4/locales/vi.ts
++++ b/packages/zod/src/v4/locales/vi.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "chuỗi JSON",
+     e164: "số E.164",
+     credit_card: "số thẻ tín dụng",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "đầu vào",
+   };
+diff --git a/packages/zod/src/v4/locales/yo.ts b/packages/zod/src/v4/locales/yo.ts
+index 14a24981..2246d78d 100644
+--- a/packages/zod/src/v4/locales/yo.ts
++++ b/packages/zod/src/v4/locales/yo.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "ọ̀rọ̀ JSON",
+     e164: "nọ́mbà E.164",
+     credit_card: "nọmba kaadi gbese",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "ẹ̀rọ ìbáwọlé",
+   };
+diff --git a/packages/zod/src/v4/locales/zh-CN.ts b/packages/zod/src/v4/locales/zh-CN.ts
+index e2430afa..aefa3fe2 100644
+--- a/packages/zod/src/v4/locales/zh-CN.ts
++++ b/packages/zod/src/v4/locales/zh-CN.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON字符串",
+     e164: "E.164号码",
+     credit_card: "信用卡号",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "输入",
+   };
+diff --git a/packages/zod/src/v4/locales/zh-TW.ts b/packages/zod/src/v4/locales/zh-TW.ts
+index 54af81f2..04de1c6b 100644
+--- a/packages/zod/src/v4/locales/zh-TW.ts
++++ b/packages/zod/src/v4/locales/zh-TW.ts
+@@ -46,6 +46,7 @@ const error: () => errors.$ZodErrorMap = () => {
+     json_string: "JSON 字串",
+     e164: "E.164 數值",
+     credit_card: "信用卡號",
++    issn: "ISSN",
+     jwt: "JWT",
+     template_literal: "輸入",
+   };
+diff --git a/packages/zod/src/v4/mini/schemas.ts b/packages/zod/src/v4/mini/schemas.ts
+index d4ca9c81..3dd089e7 100644
+--- a/packages/zod/src/v4/mini/schemas.ts
++++ b/packages/zod/src/v4/mini/schemas.ts
+@@ -509,6 +509,21 @@ export function creditCard(params?: string | core.$ZodCreditCardParams): ZodMini
+   return core._creditCard(ZodMiniCreditCard, params);
+ }
+ 
++// ZodMiniISSN
++export interface ZodMiniISSN extends _ZodMiniString<core.$ZodISSNInternals> {}
++export const ZodMiniISSN: core.$constructor<ZodMiniISSN> = /*@__PURE__*/ core.$constructor(
++  "ZodMiniISSN",
++  (inst, def) => {
++    core.$ZodISSN.init(inst, def);
++    ZodMiniStringFormat.init(inst, def);
++  }
++);
++
++// @__NO_SIDE_EFFECTS__
++export function issn(params?: string | core.$ZodISSNParams): ZodMiniISSN {
++  return core._issn(ZodMiniISSN, params);
++}
++
+ // ZodMiniJWT
+ export interface ZodMiniJWT extends _ZodMiniString<core.$ZodJWTInternals> {
+   // _zod: core.$ZodJWTInternals;

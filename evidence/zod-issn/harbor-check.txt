@@ -1,0 +1,9 @@
+🔎 Checking task quality...
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:04:17 0:00:00❌ zod-issn: Check trial failed with DownloadVerifierDirError: Failed to 
+download verifier directory from environment
+Trial artifacts: jobs/2026-12-07__03-11-54/check-zod-issn__vsYqsQg
+
+Report: jobs/2026-12-07__03-11-54/check_report.json
+Inspect results by running `harbor view jobs`
+In the viewer, open a trial's Artifacts tab to read its check-result.json, and 
+use ← / → to switch between tasks.
