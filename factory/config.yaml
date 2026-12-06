@@ -48,7 +48,7 @@ pricing:
     cache_read: 0.10
 
 pipeline:
-  n_candidates: 12          # S2 over-generates in ONE call so gate rejections
+  n_candidates: 20          # S2 over-generates in ONE call so gate rejections
                           # never trigger another ideate call
   n_tasks: 5                # final accepted tasks
   baseline_runs: 3          # S1: suite runs for the pass_to_pass flake quarantine

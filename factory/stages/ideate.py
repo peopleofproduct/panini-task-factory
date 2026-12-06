@@ -49,7 +49,15 @@ def _parse_candidates(text: str) -> list[dict[str, Any]]:
     return [c for c in raw if isinstance(c, dict) and c.get("title")]
 
 
-def build_prompt(api_surface: dict[str, list[str]], axes: list[str], n: int) -> str:
+def build_prompt(api_surface: dict[str, list[str]], axes: list[str], n: int,
+                 avoid_ids: list[str] | None = None) -> str:
+    avoid = ""
+    if avoid_ids:
+        avoid = f"""
+Already-proposed candidates — do NOT re-propose these or close variants
+(they were either rejected as non-novel against upstream or already
+attempted): {json.dumps(sorted(set(avoid_ids)))}
+"""
     return f"""Propose {n} candidate NEW features for this TypeScript
 validation library. Each must be a feature-development task — no bug fixes,
 no docs, no refactors.
@@ -69,7 +77,7 @@ Requirements per candidate (return a JSON array of objects):
 
 Public API surface (existing exports — do NOT propose anything already here):
 {json.dumps(api_surface, indent=2)}
-
+{avoid}
 Prefer precision: one good idea per axis beats fifteen shallow ones."""
 
 
@@ -80,9 +88,10 @@ def run(
     api_surface: dict[str, list[str]],
     axes: list[str],
     n_candidates: int = 15,
+    avoid_ids: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     t0 = time.time()
-    prompt = build_prompt(api_surface, axes, n_candidates)
+    prompt = build_prompt(api_surface, axes, n_candidates, avoid_ids)
     candidates = llm.chat_json(
         "ideate", prompt, CANDIDATES_SCHEMA, model=llm.cfg.ideate
     )

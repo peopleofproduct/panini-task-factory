@@ -84,6 +84,30 @@ def _fail_verdict(task_id: str, reason: str) -> dict:
     return {"task_id": task_id, "passed": False, "failure_reason": reason}
 
 
+def _prior_candidate_ids(ctx: RunCtx) -> list[str]:
+    """Candidate ids any earlier run proposed — rejected or picked — so ideate
+    stops recycling the same pool. Read from each run's pipeline_state."""
+    ids: list[str] = []
+    runs_dir = ctx.run_dir.parent
+    for state_file in sorted(runs_dir.glob("*/pipeline_state.json")):
+        if state_file.parent == ctx.run_dir:
+            continue
+        try:
+            s = json.loads(state_file.read_text())
+        except json.JSONDecodeError:
+            continue
+        ids += [r.get("id", "") for r in s.get("novelty_rejected", [])]
+        ids += [c.get("id", "") for c in s.get("picked", [])]
+        ids += list(s.get("per_candidate", {}).keys())
+    rej = REPO_ROOT / "evidence" / "novelty_rejections.json"
+    if rej.exists():
+        try:
+            ids += [r.get("id", "") for r in json.loads(rej.read_text())]
+        except json.JSONDecodeError:
+            pass
+    return [i for i in ids if i]
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     cfg = load_config(args.config)
     adapter = _adapter(args.repo, cfg)
@@ -132,6 +156,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                 ctx, adapter, llm, api_surface,
                 axes=cfg.pipeline.get("axes", []),
                 n_candidates=cfg.pipeline.get("n_candidates", 15),
+                avoid_ids=_prior_candidate_ids(ctx),
             )
             accepted, rejected = stages.novelty.run(
                 ctx, adapter, llm, candidates, upstream
