@@ -24,7 +24,7 @@ models:
   # artifact-producing stages.
   ideate: claude-haiku-5-5
   judge: claude-haiku-5-5         # novelty judge
-  spec: claude-haiku-5-5
+  spec: claude-sonnet-5-5   # live evidence: haiku specs fail review ~always
   spec_review: claude-haiku-5-5
   implement: claude-sonnet-5-5
   testgen: claude-sonnet-5-5

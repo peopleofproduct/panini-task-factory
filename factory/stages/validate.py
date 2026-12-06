@@ -104,8 +104,16 @@ def _harvest_ftp(
             (test_file, f"{adapter.workdir()}/{adapter.feature_test_dir()}/{test_file.name}"),
         ]:
             docker("cp", str(src), f"{name}:{dest}")
-        docker("exec", name, "bash", "-c",
-               f"cd {adapter.workdir()} && git apply /tmp/solution.patch && {' '.join(adapter.build_cmd())} >/dev/null 2>&1")
+        prep = docker(
+            "exec", name, "bash", "-c",
+            f"cd {adapter.workdir()} && git apply /tmp/solution.patch "
+            f"&& {' '.join(adapter.build_cmd())} >/tmp/harvest-build.log 2>&1",
+            check=False,
+        )
+        if prep.returncode != 0:
+            tail = docker("exec", name, "tail", "-30", "/tmp/harvest-build.log",
+                          check=False).stdout
+            raise RuntimeError(f"harvest prep failed (git apply or build):\n{tail.strip()}")
         p = docker(
             "exec", name, "bash", "-c",
             f"cd {adapter.workdir()} && {' '.join(adapter.test_cmd('/tmp/results.json'))} >/dev/null 2>&1; cat /tmp/results.json",

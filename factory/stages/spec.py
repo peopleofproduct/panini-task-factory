@@ -87,6 +87,9 @@ Rewrite the instruction document so EVERY finding is resolved: open items
 become concrete decisions, unspecified internals get exact names, types,
 file locations and issue codes, and each ambiguous rule gets one stated
 interpretation. Keep the same feature, format and public contract.
+Never mention tests, test names, files, grading or scoring — a static lint
+rejects documents containing them (e.g. `.test`, `test.ts`, `describe(`,
+`grading`, `harbor`, `verifier`, `solution.patch`).
 Output the complete corrected document only."""
 
 
