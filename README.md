@@ -6,6 +6,8 @@
 
 > *Panini Task Factory automatically generates realistic, never-before-built TypeScript feature tasks for evaluating coding AI. Every task is graded on behaviour and types, and every task ships with its own proof of validity.*
 
+![Panini Task Factory — Innodata AI Hackathon 2026, Track 1](deck-assets/social-preview.png)
+
 AI labs need realistic "exams" to measure whether coding AI can build software —
 not just fix bugs. Each exam is a feature-development assignment with a correct
 reference answer and an automatic grader. Writing these by hand is slow,
@@ -43,6 +45,18 @@ generates valid tasks.
    are caught, and mutation testing of the solution's added lines meets a kill
    threshold. Passing tasks ship as Harbor v0.25.x packages with a full
    evidence trail.
+
+## The design in five pictures
+
+![Information barrier — solution and test are written by agents that can't see each other](deck-assets/slide1-information-barrier.png)
+
+![Provable novelty — checked against today's upstream, not just the frozen base](deck-assets/slide2-upstream-novelty.png)
+
+![Five gates with receipts — a task isn't shipped until it survives them all](deck-assets/slide3-five-gates.png)
+
+![Runtime + type grading — all runtime tests green, a type-only bug still fails](deck-assets/slide4-type-grading.png)
+
+![Cost by architecture — rejection is free, only survivors pay](deck-assets/slide5-cost.png)
 
 ## Status
 
