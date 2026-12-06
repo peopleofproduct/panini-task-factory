@@ -1,206 +1,302 @@
 [
   {
-    "id": "zod-imei",
+    "id": "zod-rational-fraction",
     "reason": "upstream-grep",
     "detail": {
-      "imei": [
-        "HEAD:packages/zod/src/v4/classic/schemas.ts",
-        "HEAD:packages/zod/src/v4/core/compile.ts",
-        "HEAD:packages/zod/src/v4/core/schemas.ts",
-        "HEAD:packages/zod/src/v4/mini/iso.ts"
+      "bigint": [
+        "HEAD:packages/zod/src/v3/ZodError.ts",
+        "HEAD:packages/zod/src/v3/helpers/typeAliases.ts",
+        "HEAD:packages/zod/src/v3/helpers/util.ts",
+        "HEAD:packages/zod/src/v3/locales/en.ts",
+        "HEAD:packages/zod/src/v3/tests/Mocker.ts",
+        "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
+        "HEAD:packages/zod/src/v3/tests/bigint.test.ts",
+        "HEAD:packages/zod/src/v3/tests/coerce.test.ts",
+        "HEAD:packages/zod/src/v3/tests/discriminated-unions.test.ts",
+        "HEAD:packages/zod/src/v3/tests/error.test.ts"
       ]
     },
     "terms": [
-      "imei"
+      "bigint",
+      "rationalFraction"
     ]
   },
   {
-    "id": "zod-basis-points",
-    "reason": "llm-judge",
-    "detail": "Zod v4 already provides the generic core of this candidate: z.int() rejects non-integers, NaN and Infinity, and bounds values with .min()/.max() (or gte/lte), giving not_integer and too_big/too_small issues. z.int() also limits values to the safe-integer range. No bps() export or .toRate() method exists upstream, and the provided changelog and diff stat are empty, so the basis-point-specific parts are not present. The equivalent is z.int().min(0).max(10000), which the candidate's default range reduces to."
-  },
-  {
-    "id": "zod-round-half-even",
+    "id": "zod-fx-rate-pair",
     "reason": "upstream-grep",
     "detail": {
-      "even": [
+      "rate": [
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/assignability.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/function.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/instanceof.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/object.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/template-literal.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/validate.test.ts"
+      ],
+      "scale": [
+        "HEAD:packages/zod/src/v3/tests/deepmasking.test.ts",
+        "HEAD:packages/zod/src/v4/core/util.ts"
+      ]
+    },
+    "terms": [
+      "fxRatePair",
+      "rate",
+      "scale"
+    ]
+  },
+  {
+    "id": "zod-array-sum-bound",
+    "reason": "upstream-grep",
+    "detail": {
+      "field": [
+        "HEAD:packages/zod/src/v3/ZodError.ts",
+        "HEAD:packages/zod/src/v3/tests/all-errors.test.ts",
+        "HEAD:packages/zod/src/v3/tests/error.test.ts",
+        "HEAD:packages/zod/src/v3/tests/literal.test.ts",
+        "HEAD:packages/zod/src/v3/tests/partials.test.ts",
+        "HEAD:packages/zod/src/v3/types.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/deep-partial.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/error-utils.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/error.test.ts"
+      ]
+    },
+    "terms": [
+      "field",
+      "sumBetween"
+    ]
+  },
+  {
+    "id": "zod-issue-severity",
+    "reason": "upstream-grep",
+    "detail": {
+      "check": [
+        "HEAD:packages/zod/src/compile.ts",
+        "HEAD:packages/zod/src/v3/helpers/util.ts",
+        "HEAD:packages/zod/src/v3/tests/anyunknown.test.ts",
+        "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
+        "HEAD:packages/zod/src/v3/tests/date.test.ts",
+        "HEAD:packages/zod/src/v3/tests/deepmasking.test.ts",
+        "HEAD:packages/zod/src/v3/tests/error.test.ts",
+        "HEAD:packages/zod/src/v3/tests/function.test.ts",
+        "HEAD:packages/zod/src/v3/tests/nullable.test.ts",
+        "HEAD:packages/zod/src/v3/tests/optional.test.ts"
+      ],
+      "core": [
+        "HEAD:packages/zod/src/compile.ts",
+        "HEAD:packages/zod/src/v3/tests/string.test.ts",
+        "HEAD:packages/zod/src/v4/classic/checks.ts",
+        "HEAD:packages/zod/src/v4/classic/coerce.ts",
+        "HEAD:packages/zod/src/v4/classic/compat.ts",
+        "HEAD:packages/zod/src/v4/classic/deep-partial.ts",
+        "HEAD:packages/zod/src/v4/classic/errors.ts",
+        "HEAD:packages/zod/src/v4/classic/external.ts",
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/in-out.ts"
+      ],
+      "data": [
+        "HEAD:packages/zod/src/v3/ZodError.ts",
+        "HEAD:packages/zod/src/v3/benchmarks/datetime.ts",
+        "HEAD:packages/zod/src/v3/benchmarks/ipv4.ts",
+        "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
+        "HEAD:packages/zod/src/v3/helpers/util.ts",
+        "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
+        "HEAD:packages/zod/src/v3/tests/base.test.ts",
+        "HEAD:packages/zod/src/v3/tests/custom.test.ts",
+        "HEAD:packages/zod/src/v3/tests/discriminated-unions.test.ts",
+        "HEAD:packages/zod/src/v3/tests/error.test.ts"
+      ],
+      "error": [
+        "HEAD:packages/zod/src/v3/ZodError.ts",
+        "HEAD:packages/zod/src/v3/benchmarks/string.ts",
+        "HEAD:packages/zod/src/v3/errors.ts",
+        "HEAD:packages/zod/src/v3/external.ts",
+        "HEAD:packages/zod/src/v3/helpers/errorUtil.ts",
+        "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
+        "HEAD:packages/zod/src/v3/helpers/util.ts",
+        "HEAD:packages/zod/src/v3/locales/en.ts",
+        "HEAD:packages/zod/src/v3/standard-schema.ts",
+        "HEAD:packages/zod/src/v3/tests/all-errors.test.ts"
+      ],
+      "extends": [
+        "HEAD:packages/zod/src/v3/ZodError.ts",
+        "HEAD:packages/zod/src/v3/helpers/enumUtil.ts",
+        "HEAD:packages/zod/src/v3/helpers/partialUtil.ts",
+        "HEAD:packages/zod/src/v3/helpers/util.ts",
+        "HEAD:packages/zod/src/v3/standard-schema.ts",
+        "HEAD:packages/zod/src/v3/tests/firstpartyschematypes.test.ts",
+        "HEAD:packages/zod/src/v3/tests/generics.test.ts",
+        "HEAD:packages/zod/src/v3/tests/instanceof.test.ts",
+        "HEAD:packages/zod/src/v3/tests/nativeEnum.test.ts",
+        "HEAD:packages/zod/src/v3/tests/object.test.ts"
+      ],
+      "output": [
+        "HEAD:packages/zod/src/v3/standard-schema.ts",
+        "HEAD:packages/zod/src/v3/tests/catch.test.ts",
+        "HEAD:packages/zod/src/v3/tests/default.test.ts",
+        "HEAD:packages/zod/src/v3/tests/function.test.ts",
+        "HEAD:packages/zod/src/v3/tests/standard-schema.test.ts",
+        "HEAD:packages/zod/src/v3/tests/transformer.test.ts",
+        "HEAD:packages/zod/src/v3/tests/tuple.test.ts",
+        "HEAD:packages/zod/src/v3/types.ts",
+        "HEAD:packages/zod/src/v4/classic/compat.ts",
+        "HEAD:packages/zod/src/v4/classic/external.ts"
+      ],
+      "success": [
+        "HEAD:packages/zod/src/v3/standard-schema.ts",
+        "HEAD:packages/zod/src/v3/tests/array.test.ts",
+        "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
+        "HEAD:packages/zod/src/v3/tests/base.test.ts",
+        "HEAD:packages/zod/src/v3/tests/catch.test.ts",
+        "HEAD:packages/zod/src/v3/tests/custom.test.ts",
+        "HEAD:packages/zod/src/v3/tests/enum.test.ts",
+        "HEAD:packages/zod/src/v3/tests/error.test.ts",
+        "HEAD:packages/zod/src/v3/tests/function.test.ts",
+        "HEAD:packages/zod/src/v3/tests/generics.test.ts"
+      ],
+      "unknown": [
+        "HEAD:packages/zod/src/v3/ZodError.ts",
+        "HEAD:packages/zod/src/v3/benchmarks/discriminatedUnion.ts",
+        "HEAD:packages/zod/src/v3/benchmarks/string.ts",
+        "HEAD:packages/zod/src/v3/benchmarks/union.ts",
+        "HEAD:packages/zod/src/v3/helpers/enumUtil.ts",
+        "HEAD:packages/zod/src/v3/helpers/partialUtil.ts",
+        "HEAD:packages/zod/src/v3/helpers/util.ts",
+        "HEAD:packages/zod/src/v3/standard-schema.ts",
+        "HEAD:packages/zod/src/v3/tests/anyunknown.test.ts",
+        "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts"
+      ]
+    },
+    "terms": [
+      "check",
+      "core",
+      "data",
+      "error",
+      "extends",
+      "output",
+      "safeParseWithWarnings",
+      "success",
+      "unknown",
+      "warn",
+      "warnings"
+    ]
+  },
+  {
+    "id": "zod-error-dedupe-by-path",
+    "reason": "upstream-grep",
+    "detail": {
+      "parse": [
+        "HEAD:packages/zod/src/compile.ts",
+        "HEAD:packages/zod/src/v3/ZodError.ts",
         "HEAD:packages/zod/src/v3/benchmarks/datetime.ts",
         "HEAD:packages/zod/src/v3/benchmarks/discriminatedUnion.ts",
-        "HEAD:packages/zod/src/v3/benchmarks/ipv4.ts",
         "HEAD:packages/zod/src/v3/benchmarks/object.ts",
         "HEAD:packages/zod/src/v3/benchmarks/primitives.ts",
         "HEAD:packages/zod/src/v3/benchmarks/realworld.ts",
         "HEAD:packages/zod/src/v3/benchmarks/string.ts",
         "HEAD:packages/zod/src/v3/benchmarks/union.ts",
-        "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
-        "HEAD:packages/zod/src/v3/types.ts"
+        "HEAD:packages/zod/src/v3/external.ts"
       ],
-      "half": [
-        "HEAD:packages/zod/src/v4/classic/tests/catch.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/error.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/optin-ladder.test.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/validate.test.ts",
-        "HEAD:packages/zod/src/v4/core/schemas.ts",
-        "HEAD:packages/zod/src/v4/core/tests/compile-differential.test.ts"
-      ]
-    },
-    "terms": [
-      "even",
-      "half",
-      "roundedNumber"
-    ]
-  },
-  {
-    "id": "zod-object-dependent-required",
-    "reason": "upstream-grep",
-    "detail": {
-      "dependentRequired": [
-        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
-        "HEAD:packages/zod/src/v4/core/json-schema.ts"
-      ]
-    },
-    "terms": [
-      "dependentRequired"
-    ]
-  },
-  {
-    "id": "zod-object-key-order",
-    "reason": "upstream-grep",
-    "detail": {
-      "keys": [
-        "HEAD:packages/zod/src/v3/ZodError.ts",
-        "HEAD:packages/zod/src/v3/benchmarks/object.ts",
-        "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
-        "HEAD:packages/zod/src/v3/helpers/partialUtil.ts",
-        "HEAD:packages/zod/src/v3/helpers/util.ts",
-        "HEAD:packages/zod/src/v3/locales/en.ts",
-        "HEAD:packages/zod/src/v3/tests/map.test.ts",
-        "HEAD:packages/zod/src/v3/tests/nativeEnum.test.ts",
-        "HEAD:packages/zod/src/v3/tests/object.test.ts",
-        "HEAD:packages/zod/src/v3/tests/parser.test.ts"
-      ]
-    },
-    "terms": [
-      "keyOrder",
-      "keys"
-    ]
-  },
-  {
-    "id": "zod-schema-not",
-    "reason": "upstream-grep",
-    "detail": {
-      "not": [
+      "path": [
         "HEAD:packages/zod/src/compile.ts",
         "HEAD:packages/zod/src/v3/ZodError.ts",
-        "HEAD:packages/zod/src/v3/benchmarks/string.ts",
-        "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
-        "HEAD:packages/zod/src/v3/locales/en.ts",
-        "HEAD:packages/zod/src/v3/tests/catch.test.ts",
-        "HEAD:packages/zod/src/v3/tests/coerce.test.ts",
-        "HEAD:packages/zod/src/v3/tests/description.test.ts",
-        "HEAD:packages/zod/src/v3/tests/discriminated-unions.test.ts",
-        "HEAD:packages/zod/src/v3/tests/enum.test.ts"
-      ]
-    },
-    "terms": [
-      "not"
-    ]
-  },
-  {
-    "id": "zod-schema-except",
-    "reason": "upstream-grep",
-    "detail": {
-      "base": [
-        "HEAD:packages/zod/src/v3/ZodError.ts",
-        "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
-        "HEAD:packages/zod/src/v3/tests/intersection.test.ts",
-        "HEAD:packages/zod/src/v3/tests/object.test.ts",
-        "HEAD:packages/zod/src/v3/tests/recursive.test.ts",
-        "HEAD:packages/zod/src/v3/tests/string.test.ts",
-        "HEAD:packages/zod/src/v3/types.ts",
-        "HEAD:packages/zod/src/v4/classic/errors.ts",
-        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
-        "HEAD:packages/zod/src/v4/classic/schemas.ts"
-      ],
-      "except": [
-        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
-        "HEAD:packages/zod/src/v4/core/compile.ts",
-        "HEAD:packages/zod/src/v4/core/schemas.ts",
-        "HEAD:packages/zod/src/v4/core/to-json-schema.ts"
-      ],
-      "excluded": [
-        "HEAD:packages/zod/src/v4/classic/schemas.ts",
-        "HEAD:packages/zod/src/v4/core/compile.ts",
-        "HEAD:packages/zod/src/v4/core/to-json-schema.ts",
-        "HEAD:packages/zod/src/v4/core/util.ts"
-      ]
-    },
-    "terms": [
-      "base",
-      "except",
-      "excluded"
-    ]
-  },
-  {
-    "id": "zod-json-schema-literal-enum",
-    "reason": "upstream-grep",
-    "detail": {
-      "enum": [
-        "HEAD:packages/zod/src/v3/ZodError.ts",
-        "HEAD:packages/zod/src/v3/benchmarks/primitives.ts",
-        "HEAD:packages/zod/src/v3/benchmarks/realworld.ts",
-        "HEAD:packages/zod/src/v3/helpers/enumUtil.ts",
-        "HEAD:packages/zod/src/v3/helpers/util.ts",
-        "HEAD:packages/zod/src/v3/locales/en.ts",
-        "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
-        "HEAD:packages/zod/src/v3/tests/catch.test.ts",
-        "HEAD:packages/zod/src/v3/tests/complex.test.ts",
-        "HEAD:packages/zod/src/v3/tests/default.test.ts"
-      ]
-    },
-    "terms": [
-      "enum",
-      "literalStyle"
-    ]
-  },
-  {
-    "id": "zod-json-schema-vendor-meta",
-    "reason": "upstream-grep",
-    "detail": {
-      "vendor": [
-        "HEAD:packages/zod/src/v3/standard-schema.ts",
-        "HEAD:packages/zod/src/v3/types.ts",
-        "HEAD:packages/zod/src/v4/classic/tests/instance-footprint.test.ts",
-        "HEAD:packages/zod/src/v4/core/schemas.ts",
-        "HEAD:packages/zod/src/v4/core/standard-schema.ts",
-        "HEAD:packages/zod/src/v4/core/tests/record-constructor.test.ts"
-      ]
-    },
-    "terms": [
-      "unknownMetaKeys",
-      "vendor"
-    ]
-  },
-  {
-    "id": "zod-json-schema-record-property-names",
-    "reason": "upstream-grep",
-    "detail": {
-      "for": [
-        "HEAD:packages/zod/src/compile.ts",
-        "HEAD:packages/zod/src/v3/ZodError.ts",
-        "HEAD:packages/zod/src/v3/benchmarks/index.ts",
         "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
         "HEAD:packages/zod/src/v3/helpers/util.ts",
         "HEAD:packages/zod/src/v3/standard-schema.ts",
         "HEAD:packages/zod/src/v3/tests/all-errors.test.ts",
         "HEAD:packages/zod/src/v3/tests/array.test.ts",
-        "HEAD:packages/zod/src/v3/tests/base.test.ts",
-        "HEAD:packages/zod/src/v3/tests/catch.test.ts"
+        "HEAD:packages/zod/src/v3/tests/discriminated-unions.test.ts",
+        "HEAD:packages/zod/src/v3/tests/error.test.ts",
+        "HEAD:packages/zod/src/v3/tests/language-server.source.ts"
       ]
     },
     "terms": [
-      "for"
+      "dedupeIssues",
+      "parse",
+      "path"
+    ]
+  },
+  {
+    "id": "zod-error-value-preview",
+    "reason": "llm-judge",
+    "detail": "Zod v4 already attaches the received value to issues. Passing reportInput: true to parse/safeParse adds the raw input as an `input` field on each issue, so mismatched values are visible. The candidate's bounded, configurable, formatted preview (configurePreview, maxLength/ellipsis, the value-rendering rules, and the preview field) is not upstream. The reason is from memory of zod v4's reportInput option; I did not check zod main or its changelog in this session."
+  },
+  {
+    "id": "zod-alternating-tuple",
+    "reason": "upstream-grep",
+    "detail": {
+      "pattern": [
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/codec.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/continuability.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/credit-card.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/datetime.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/detached-methods.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/enum.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/iban.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/literal.test.ts"
+      ]
+    },
+    "terms": [
+      "cyclicTuple",
+      "pattern"
+    ]
+  },
+  {
+    "id": "zod-open-discriminated-union",
+    "reason": "upstream-grep",
+    "detail": {
+      "discriminator": [
+        "HEAD:packages/zod/src/v3/ZodError.ts",
+        "HEAD:packages/zod/src/v3/locales/en.ts",
+        "HEAD:packages/zod/src/v3/tests/discriminated-unions.test.ts",
+        "HEAD:packages/zod/src/v3/types.ts",
+        "HEAD:packages/zod/src/v4/classic/deep-partial.ts",
+        "HEAD:packages/zod/src/v4/classic/schemas.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/deep-partial.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/discriminated-unions.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/error-utils.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/preprocess.test.ts"
+      ],
+      "unknown": [
+        "HEAD:packages/zod/src/v3/ZodError.ts",
+        "HEAD:packages/zod/src/v3/benchmarks/discriminatedUnion.ts",
+        "HEAD:packages/zod/src/v3/benchmarks/string.ts",
+        "HEAD:packages/zod/src/v3/benchmarks/union.ts",
+        "HEAD:packages/zod/src/v3/helpers/enumUtil.ts",
+        "HEAD:packages/zod/src/v3/helpers/partialUtil.ts",
+        "HEAD:packages/zod/src/v3/helpers/util.ts",
+        "HEAD:packages/zod/src/v3/standard-schema.ts",
+        "HEAD:packages/zod/src/v3/tests/anyunknown.test.ts",
+        "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts"
+      ]
+    },
+    "terms": [
+      "discriminator",
+      "openDiscriminatedUnion",
+      "unknown"
+    ]
+  },
+  {
+    "id": "zod-json-schema-enum-titles",
+    "reason": "upstream-grep",
+    "detail": {
+      "oneOf": [
+        "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+        "HEAD:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+        "HEAD:packages/zod/src/v4/core/json-schema-processors.ts",
+        "HEAD:packages/zod/src/v4/core/json-schema.ts",
+        "HEAD:packages/zod/src/v4/core/to-json-schema.ts"
+      ]
+    },
+    "terms": [
+      "oneOf"
     ]
   }
 ]
