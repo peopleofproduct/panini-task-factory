@@ -3,9 +3,10 @@
 Where each Track-1 criterion is demonstrated, and an honest statement of
 what is proven versus what remains to be exercised with live credentials.
 
-**Start here:** ▶ [2-minute narrated demo](demo-narrated.mp4) — every claim
-in the table below is visible on screen: the replay funnel, the live cost
-ledger, the packaged task.
+**Start here:** ▶ [2-minute narrated demo](https://github.com/user-attachments/assets/c998d0aa-d5eb-4483-a12c-f44267f2a590)
+(also embedded inline at the top of the README; archived as
+`demo-narrated.mp4` in this directory) — every claim in the table below is
+visible on screen: the replay funnel, the live cost ledger, the packaged task.
 
 | Criterion | Evidence | Honest status |
 |---|---|---|
