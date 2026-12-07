@@ -42,6 +42,45 @@ verdicts are under `runs/20261207-*/` and `evidence/zod-issn/`.
 | 6 | live sessions | spec gate starved the funnel (one repair round left residual gaps) | `spec_repair_rounds` — up to 2 bounded repairs |
 | 7 | run 021411 | `pnpm` absent on host — agent's "I built it" claim unverifiable | `pnpm` installed; implement self-verification became real (cost $2.03→~$0.15) |
 
+## Variation matrix — what actually differs per task
+
+Variation is in the *mechanism* the task changes, not the task name:
+
+| task | axis | behaviour that differs | what the tests must discriminate |
+|---|---|---|---|
+| `zod-gstin` | string-format-checksum | new atomic string format — mod-36 check char + shape | checksum math, case rules, format/issue-code identity |
+| `zod-issn` *(generated)* | string-format-checksum | mod-11 check digit + `hyphen` option | check-digit math, option-gated shape, X-vs-x case |
+| `zod-max-decimals` | numeric-money | chainable precision check on `z.number()` | decimal-place counting, float-noise edge cases |
+| `zod-unique` | object-collection | array invariant — deep-equality distinctness | element equality semantics, duplicate detection order |
+| `zod-max-issues` | error-reporting | parse-context cap — changes *reporting*, not outcome | issue ordering under truncation, count correctness |
+| `zod-du-fallback` | composition-union | union resolution — catch-all branch for unmatched discriminators | fallback dispatch, precedence vs `invalid_union` |
+
+Axes encode *what kind of code change* the task demands (a new format type,
+a chainable check, a collection invariant, a parse-context knob, a union
+resolver). Two tasks on one axis (gstin/issn) still differ in algorithm and
+option surface — `diversity.py` enforces axis spread first.
+
+## Engineering judgement — what we rejected and what's next
+
+**Deliberate rejections** (the shortlist from `docs/DECISIONS.md`):
+
+- **Information barrier over shared context** — testgen never sees the
+  patch; independence of grading beats the convenience of letting the
+  test writer read the solution.
+- **Grep before judge** — a free upstream `git grep` kills most non-novel
+  candidates; paid judge calls only see survivors. Cost architecture over
+  judge-everything.
+- **Deterministic replay backend** — a fixture-driven mock reproducing the
+  full pipeline offline beats "pray the demo works"; it also made the
+  live API layer testable before a dollar was spent.
+- **AGPL-3.0** — keeps derivatives open and preserves a dual-licensing
+  path; MIT would allow silent commercialization of the codebase.
+
+**With one more day:** larger live sweeps for corpus breadth (the novelty
+gate rejects ~50–60% of real proposals — honest scarcity, not a bug);
+more axes per adapter; a second `RepoAdapter` to prove portability; per-
+axis mutation profiles.
+
 ## Stated limitations (not hidden)
 
 1. **Generated breadth shown at n≤3 per run.** The funnel, gates, and
