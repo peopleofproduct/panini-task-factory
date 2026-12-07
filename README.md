@@ -8,6 +8,10 @@
 
 ![Panini Task Factory — Innodata AI Hackathon 2026, Track 1](deck-assets/social-preview.png)
 
+**▶ [Watch the 2-minute narrated demo](docs/demo-narrated.mp4)** — the
+pipeline running for real: replay-backend funnel → the live $1.11 cost
+ledger → the packaged `zod-issn` task. Recorded with zero API spend.
+
 AI labs need realistic "exams" to measure whether coding AI can build software —
 not just fix bugs. Each exam is a feature-development assignment with a correct
 reference answer and an automatic grader. Writing these by hand is slow,

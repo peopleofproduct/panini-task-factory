@@ -3,6 +3,10 @@
 Where each Track-1 criterion is demonstrated, and an honest statement of
 what is proven versus what remains to be exercised with live credentials.
 
+**Start here:** ▶ [2-minute narrated demo](demo-narrated.mp4) — every claim
+in the table below is visible on screen: the replay funnel, the live cost
+ledger, the packaged task.
+
 | Criterion | Evidence | Honest status |
 |---|---|---|
 | Working implementation & repeatability (25%) | `evidence/checkpoints/P0-preflight.md` — S1→S8 verified end-to-end in a fresh clone (9m55s); `runs/20261204-181743/` — 5 ideas → 2 packaged; `runs/p4b-resume-demo/` — `kill -9` mid-run → `--resume` with zero re-billed LLM calls; **`runs/20261207-024414/` — live `anthropic-api` run, 21 proposed → 1 packaged** | ✅ Proven on both replay (`PANINI_OFFLINE=1`) and live API backends — `tasks/zod-issn` was generated end-to-end by real model calls. |
