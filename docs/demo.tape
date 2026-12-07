@@ -22,7 +22,10 @@ Enter
 Sleep 1.2s
 Type "ls tasks/ examples/golden/ | head -12"
 Enter
-Sleep 2.5s
+Sleep 4s
+Type "sed -n '67,82p' README.md"
+Enter
+Sleep 6s
 
 # --- Scene 2: preflight — free environment gate --------------------------
 Type "# 1/4  preflight — free GO/NO-GO check, no key needed"
@@ -77,7 +80,10 @@ Sleep 2s
 
 Type "# nop=0.0 · oracle=1.0 x3 · partial=0.0 · mutation 10/12 · lint rc=0"
 Enter
-Sleep 3s
+Sleep 6s
+Type "ls out/replay-demo/"
+Enter
+Sleep 5s
 Type "# clone it. run it. no key, no call, no trust required."
 Enter
-Sleep 3s
+Sleep 8s
