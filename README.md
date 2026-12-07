@@ -8,6 +8,8 @@
 
 ![Panini Task Factory — Innodata AI Hackathon 2026, Track 1](deck-assets/social-preview.png)
 
+[![Demo highlights — preflight → replay funnel → live cost ledger → end card](deck-assets/demo-teaser.gif)](docs/demo-narrated.mp4)
+
 **▶ [Watch the 2-minute narrated demo](docs/demo-narrated.mp4)** — the
 pipeline running for real: replay-backend funnel → the live $1.11 cost
 ledger → the packaged `zod-issn` task. Recorded with zero API spend.
