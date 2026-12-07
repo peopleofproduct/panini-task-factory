@@ -50,6 +50,8 @@ generates valid tasks.
 
 ![The story, told simply — an exam board for AI that writes code](deck-assets/slide0-story.png)
 
+![Follow one exam — a single task's journey from idea to proven-fair package](deck-assets/slide8-exam-story.png)
+
 ![Information barrier — solution and test are written by agents that can't see each other](deck-assets/slide1-information-barrier.png)
 
 ![Provable novelty — checked against today's upstream, not just the frozen base](deck-assets/slide2-upstream-novelty.png)
