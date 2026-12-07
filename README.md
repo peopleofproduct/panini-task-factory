@@ -210,7 +210,11 @@ nop=0.0 test-design rules learned during bring-up
 
 ## Demo video
 
-*(Link added at submission.)*
+The 2-minute narrated demo is embedded at the top of this page —
+[open it here](https://github.com/user-attachments/assets/c998d0aa-d5eb-4483-a12c-f44267f2a590)
+(archived as [`docs/demo-narrated.mp4`](docs/demo-narrated.mp4); recorded
+with zero API spend — replay backend + real Docker + the live run's own
+artifacts).
 
 ## Documentation
 
