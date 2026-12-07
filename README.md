@@ -1,3 +1,4 @@
+
 # Panini Task Factory
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
@@ -9,6 +10,9 @@
 ![Panini Task Factory — Innodata AI Hackathon 2026, Track 1](deck-assets/social-preview.png)
 
 [![Demo highlights — preflight → replay funnel → live cost ledger → end card](deck-assets/demo-teaser.gif)](docs/demo-narrated.mp4)
+
+https://github.com/user-attachments/assets/c998d0aa-d5eb-4483-a12c-f44267f2a590
+
 
 **▶ [Watch the 2-minute narrated demo](docs/demo-narrated.mp4)** — the
 pipeline running for real: replay-backend funnel → the live $1.11 cost
