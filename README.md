@@ -64,6 +64,24 @@ generates valid tasks.
 
 ## Status
 
+**Live-run ready: the pipeline has produced a real task end-to-end on the
+paid API.** Run [`20261207-024414`](runs/20261207-024414/)
+(`--n 3 --no-llm-cache`, `anthropic-api` backend, **$1.11 total**):
+
+| funnel step | count | what happened |
+|---|---|---|
+| proposed (haiku, 1 call) | 21 | $0.015 |
+| novelty-rejected | 10 | free upstream-grep + haiku judge (~$0.02) |
+| spec-gate rejected | 1 | real spec gaps found after 2 repair attempts |
+| oracle-failed after repairs | 1 | reached 0.9 — correctly rejected |
+| **packaged** | **1** | [`tasks/zod-issn`](tasks/zod-issn/) |
+
+`zod-issn` verdict: **nop = 0.0 · oracle = 1.0 ×3 · partial = 0.0 ·
+`harbor lint` rc=0 · mutation kill rate 83%**. Live runs also surfaced and
+fixed six real pipeline bugs (repair calls now receive verifier failure
+detail; ideate stops recycling rejected candidates; harvest surfaces build
+logs). Full numbers: [`docs/JUDGES-GUIDE.md`](docs/JUDGES-GUIDE.md).
+
 **Five validated golden tasks — one per variation axis** — all pass
 `harbor lint`, nop = 0.0, oracle = 1.0, and S7b mutation testing on
 harbor 0.25.0. Full matrix and evidence:

@@ -30,6 +30,18 @@ the verifier's failing-test detail back to the implementer (`repair_context`)
 — the informed repair produced the passing patch. All runs, cost lines, and
 verdicts are under `runs/20261207-*/` and `evidence/zod-issn/`.
 
+**Real bugs the live runs surfaced and fixed** (each commit-tagged):
+
+| # | Found by | Bug | Fix |
+|---|---|---|---|
+| 1 | first api run | `anthropic-api` backend is a bare Messages call — agentic stages hallucinated tool XML → empty patch | real tool loop (`_chat_api_agentic`) with bash/read/write tools |
+| 2 | run 013005 | repair calls were blind retries — identical prompt, no failure detail | `_verifier_detail` feeds failing ids + assertion messages into repair prompts |
+| 3 | run 024113 | ideate re-proposed rejected candidates (0/12 accepted) | avoid-list from prior runs' state; pool 12→20 |
+| 4 | run 021411 | harvest hid `pnpm build` stderr behind `>/dev/null` | build log surfaced in verdict |
+| 5 | run 031926 | feature test copied before build → `biome` `noPrecisionLoss` failed harvest prep | build first, copy test after |
+| 6 | live sessions | spec gate starved the funnel (one repair round left residual gaps) | `spec_repair_rounds` — up to 2 bounded repairs |
+| 7 | run 021411 | `pnpm` absent on host — agent's "I built it" claim unverifiable | `pnpm` installed; implement self-verification became real (cost $2.03→~$0.15) |
+
 ## Stated limitations (not hidden)
 
 1. **Generated breadth shown at n≤3 per run.** The funnel, gates, and
