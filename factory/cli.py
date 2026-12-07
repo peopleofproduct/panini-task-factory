@@ -161,9 +161,21 @@ def cmd_run(args: argparse.Namespace) -> int:
             accepted, rejected = stages.novelty.run(
                 ctx, adapter, llm, candidates, upstream
             )
-            rej_path = REPO_ROOT / "evidence" / "novelty_rejections.json"
-            rej_path.parent.mkdir(parents=True, exist_ok=True)
-            rej_path.write_text(json.dumps(rejected, indent=2))
+            (ctx.run_dir / "novelty_rejections.json").write_text(
+                json.dumps(rejected, indent=2)
+            )
+            if backend != "mock":
+                shared = REPO_ROOT / "evidence" / "novelty_rejections.json"
+                shared.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    prior = json.loads(shared.read_text()) if shared.exists() else []
+                except json.JSONDecodeError:
+                    prior = []
+                seen = {r.get("id") for r in prior}
+                shared.write_text(json.dumps(
+                    prior + [r for r in rejected if r.get("id") not in seen],
+                    indent=2,
+                ))
             picked, reserve = stages.diversity.run(
                 ctx, cfg, accepted, n=args.n or cfg.pipeline.get("n_tasks", 5)
             )
