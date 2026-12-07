@@ -1,0 +1,12 @@
+[
+  {
+    "task_id": "zod-currency-amount",
+    "passed": false,
+    "failure_reason": "pipeline error: docker exec panini-harvest-1796590331 bash -c cd /app && git apply /tmp/solution.patch && pnpm build >/dev/null 2>&1 failed:\n\n"
+  },
+  {
+    "task_id": "zod-array-unique-by",
+    "passed": false,
+    "failure_reason": "spec gate: spec-review: missing ['Worked example H ends with `S.safeParse([\"a\", undefined])` and gives no expected result. The document does not state whether this passes or which issues it produces, so the example is incomplete.']"
+  }
+]

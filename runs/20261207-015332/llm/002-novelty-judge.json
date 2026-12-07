@@ -1,0 +1,35 @@
+{
+  "ts": 1796588718.3617332,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "anthropic-api",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-gtin\",\n  \"axis\": \"string-format-checksum\",\n  \"title\": \"Add gtin() string format for GS1 GTIN-8, -12, -13 and -14 check digits\",\n  \"behaviour_rules\": [\n    \"Accepts only ASCII digit strings whose length is 8, 12, 13 or 14.\",\n    \"Computes the GS1 mod-10 check digit by weighting digits alternately 3 and 1 from the rightmost non-check digit, and requires the final digit to equal (10 - sum mod 10) mod 10.\",\n    \"Preserves leading zeros in the output; no numeric conversion occurs.\",\n    \"Emits issue code 'invalid_format' with format 'gtin' for non-digit characters and 'invalid_length' for unsupported lengths.\",\n    \"Accepts an optional lengths array to restrict the permitted GTIN lengths, validated at schema construction time.\"\n  ],\n  \"api_signature\": \"export function gtin(params?: string | $ZodGTINParams & { lengths?: readonly (8 | 12 | 13 | 14)[] }): ZodGTIN;\",\n  \"examples\": [\n    \"z.gtin().parse('4006381333931')\",\n    \"z.gtin().safeParse('4006381333932').success // false: check digit mismatch\",\n    \"z.gtin({ lengths: [13] }).safeParse('00012345600012').success // false: length 14 not allowed\",\n    \"z.gtin().parse('00012345600012') // leading zeros preserved\"\n  ],\n  \"edge_cases\": [\n    \"A GTIN-13 with a leading zero is valid and must not be coerced to a GTIN-12.\",\n    \"Input with internal spaces or hyphens fails with invalid_format.\",\n    \"Empty string fails with invalid_length.\",\n    \"lengths containing an unsupported value must throw at construction time.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/core/schemas.ts\",\n    \"packages/zod/src/v4/core/regexes.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-gtin",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "stop_reason": "end_turn",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1004,
+      "output_tokens": 265,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    }
+  },
+  "usage": {
+    "input_tokens": 1004,
+    "output_tokens": 265,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 1269
+  }
+}

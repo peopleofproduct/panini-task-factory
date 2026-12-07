@@ -1,0 +1,121 @@
+{
+  "ts": 1796594143.934654,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-object-references\",\n  \"axis\": \"object-collection\",\n  \"title\": \"Add refsResolve() object check requiring a reference to match an id in a sibling array\",\n  \"behaviour_rules\": [\n    \"refsResolve(ref, collection, key) is an object-level check. It reads the top-level field named `ref` and the top-level array named `collection`.\",\n    \"If the ref value is undefined, the check passes. Optionality is left to the object schema.\",\n    \"If the ref value is defined and the collection is an array, the check passes only when at least one element e has e[key] strictly equal (===) to the ref value.\",\n    \"A failure adds a custom issue with path [ref] and params { code: 'unresolved_reference', value }.\",\n    \"If the collection is missing or not an array, the check does nothing. The collection's own schema reports that problem.\",\n    \"Nested dot-paths are not supported in this version.\"\n  ],\n  \"api_signature\": \"export function refsResolve<T extends Record<string, unknown>>(ref: keyof T & string, collection: keyof T & string, key: string, params?: string | core.CheckParams): core.$ZodCheck<T>;\",\n  \"examples\": [\n    \"const Cart = z.object({ items: z.array(z.object({ id: z.string() })), selectedId: z.string() }).check(refsResolve('selectedId', 'items', 'id'));\",\n    \"Cart.parse({ items: [{ id: 'a' }], selectedId: 'a' }); // ok\",\n    \"Cart.parse({ items: [{ id: 'a' }], selectedId: 'b' }); // throws at path ['selectedId']\"\n  ],\n  \"edge_cases\": [\n    \"A numeric id 1 does not match the string '1' because the comparison is strict.\",\n    \"Duplicate ids in the collection are allowed.\",\n    \"An empty collection makes every defined ref fail.\",\n    \"NaN is treated as unequal to NaN, so a NaN ref never resolves.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/checks.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/classic/checks.ts\",\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/classic/tests/refs-resolve.test.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-object-references",
+  "response": "{\"novel\": true, \"reason\": \"No match in any locally installed zod package (about 20 copies searched) for refsResolve or unresolved_reference. The upstream changelog and diff stat were empty, so this does not cover zod main HEAD.\"}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 6041,
+    "stop_reason": "end_turn",
+    "session_id": "bf7a8994-f871-47ef-a492-67bc51c64499",
+    "total_cost_usd": 0.00161705,
+    "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 6470,
+      "cache_read_input_tokens": 34340,
+      "output_tokens": 929,
+      "output_tokens_details": {
+        "thinking_tokens": 621
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 6470
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 375,
+          "cache_read_input_tokens": 19745,
+          "cache_creation_input_tokens": 1320,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 1320,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 4,
+        "outputTokens": 929,
+        "cacheReadInputTokens": 34340,
+        "cacheCreationInputTokens": 6470,
+        "webSearchRequests": 0,
+        "costUSD": 0.00161705,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 621,
+        "cacheCreationEphemeral5mInputTokens": 6470,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 2,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true, \"reason\": \"No match in any locally installed zod package (about 20 copies searched) for refsResolve or unresolved_reference. The upstream changelog and diff stat were empty, so this does not cover zod main HEAD.\"}",
+    "ttft_ms": 3184,
+    "type": "result",
+    "duration_ms": 104614,
+    "uuid": "b0e5ff36-ca3a-41f6-b96e-d9f6543f6cad",
+    "ttft_stream_ms": 1503,
+    "time_to_request_ms": 617,
+    "first_content_frame_ms": 1504,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 4,
+    "output_tokens": 929,
+    "cache_creation_input_tokens": 6470,
+    "cache_read_input_tokens": 34340,
+    "total_tokens": 933
+  }
+}

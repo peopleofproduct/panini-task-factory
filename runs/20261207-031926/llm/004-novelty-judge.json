@@ -1,0 +1,121 @@
+{
+  "ts": 1796594037.577743,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-accounting-amount\",\n  \"axis\": \"numeric-money\",\n  \"title\": \"Add accountingAmount() codec for accounting-style negatives such as (1,234.50)\",\n  \"behaviour_rules\": [\n    \"accountingAmount(decimals?: number) creates a ZodCodec from string to number. decimals defaults to 2.\",\n    \"Decode accepts an optional surrounding whitespace, then either a leading '-' or a single pair of parentheses marking a negative amount (never both).\",\n    \"The digits may use ',' as a thousands separator only in strict groups of three after the leading group. The fractional part, if present, may have at most `decimals` digits.\",\n    \"Decode returns the signed number. Negative zero is normalised to 0.\",\n    \"Encode formats a finite number as a string with exactly `decimals` fractional digits and thousands separators. Negatives are wrapped in parentheses with no minus sign.\",\n    \"Values whose minor-unit representation exceeds Number.MAX_SAFE_INTEGER are rejected on decode.\"\n  ],\n  \"api_signature\": \"export function accountingAmount(decimals?: number, params?: string | core.TypeParams): ZodCodec<ZodString, ZodNumber>;\",\n  \"examples\": [\n    \"const Amount = accountingAmount();\",\n    \"Amount.decode('(1,234.50)'); // -1234.5\",\n    \"Amount.encode(-1234.5); // '(1,234.50)'\",\n    \"Amount.decode('1,234'); // 1234\",\n    \"Amount.decode('1,23'); // throws: groups must be of three digits\"\n  ],\n  \"edge_cases\": [\n    \"'()' and '(-5)' are rejected.\",\n    \"'--5' and '-(5)' are rejected.\",\n    \"'(0.00)' decodes to 0, not -0.\",\n    \"A fractional part with more digits than `decimals` is rejected on decode, not rounded.\",\n    \"The Unicode minus sign U+2212 is rejected.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/core/schemas.ts\",\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/classic/external.ts\",\n    \"packages/zod/src/v4/classic/tests/accounting-amount.test.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-accounting-amount",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 15013,
+    "stop_reason": "end_turn",
+    "session_id": "e1cb549c-61ef-48a3-9edf-2891d658d857",
+    "total_cost_usd": 0.02532224,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 8782,
+      "cache_read_input_tokens": 55029,
+      "output_tokens": 738,
+      "output_tokens_details": {
+        "thinking_tokens": 489
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 8782
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 132,
+          "cache_read_input_tokens": 20673,
+          "cache_creation_input_tokens": 2704,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 2704,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 26712,
+        "outputTokens": 2006,
+        "cacheReadInputTokens": 55029,
+        "cacheCreationInputTokens": 8782,
+        "webSearchRequests": 2,
+        "costUSD": 0.02532224,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 671,
+        "cacheCreationEphemeral5mInputTokens": 8782,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 3290,
+    "type": "result",
+    "duration_ms": 10959,
+    "uuid": "bc98be8c-dd0e-4f52-aa41-569c0d973af5",
+    "ttft_stream_ms": 1462,
+    "time_to_request_ms": 475,
+    "first_content_frame_ms": 1462,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 738,
+    "cache_creation_input_tokens": 8782,
+    "cache_read_input_tokens": 55029,
+    "total_tokens": 744
+  }
+}

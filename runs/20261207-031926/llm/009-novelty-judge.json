@@ -1,0 +1,121 @@
+{
+  "ts": 1796594170.940439,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-recursive-depth-limit\",\n  \"axis\": \"composition-union\",\n  \"title\": \"Add maxDepth() wrapper that rejects values nested deeper than N container levels\",\n  \"behaviour_rules\": [\n    \"maxDepth(schema, depth) wraps any schema. Before the inner schema runs, it walks the input with an explicit stack, not recursion.\",\n    \"A container is a plain object or an array. Depth counts containers on the path from the root, including the root. Scalars do not add depth.\",\n    \"If any container has depth greater than `depth`, the wrapper returns a custom issue with code 'max_depth' at the path of that container, and the inner schema is not run.\",\n    \"Non-plain objects such as Map, Set and Date are treated as leaves.\",\n    \"If the input contains a cycle, the wrapper returns a custom issue with code 'cycle' at the path where the cycle closes.\",\n    \"When the input is within the depth limit, the inner schema's result is returned unchanged.\"\n  ],\n  \"api_signature\": \"export function maxDepth<T extends core.$ZodType>(schema: T, depth: number, params?: string | core.TypeParams): ZodType<core.output<T>, core.input<T>>;\",\n  \"examples\": [\n    \"maxDepth(z.any(), 3).parse({ a: { b: {} } }); // ok: root 1, a 2, b 3\",\n    \"maxDepth(z.any(), 3).parse({ a: { b: { c: {} } } }); // throws at path ['a','b']: depth 4\"\n  ],\n  \"edge_cases\": [\n    \"depth = 0 accepts scalars only.\",\n    \"depth must be a non-negative safe integer; Infinity is rejected at construction.\",\n    \"Sparse arrays are walked as containers, with holes treated as undefined leaves.\",\n    \"The depth check runs before the wrapped schema, so the inner schema never sees an over-deep value.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/checks.ts\",\n    \"packages/zod/src/v4/core/schemas.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/classic/external.ts\",\n    \"packages/zod/src/v4/classic/tests/max-depth.test.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-recursive-depth-limit",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 3079,
+    "stop_reason": "end_turn",
+    "session_id": "0ae5a812-1ee8-4a42-beb6-5f4515ce4564",
+    "total_cost_usd": 0.0010089,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 5158,
+      "cache_read_input_tokens": 14595,
+      "output_tokens": 436,
+      "output_tokens_details": {
+        "thinking_tokens": 427
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 5158
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 436,
+          "cache_read_input_tokens": 14595,
+          "cache_creation_input_tokens": 5158,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 5158,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 436,
+        "cacheReadInputTokens": 14595,
+        "cacheCreationInputTokens": 5158,
+        "webSearchRequests": 0,
+        "costUSD": 0.0010089,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 427,
+        "cacheCreationEphemeral5mInputTokens": 5158,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 3651,
+    "type": "result",
+    "duration_ms": 3686,
+    "uuid": "898f1abd-05cd-4a37-a0dc-5c46c4f88711",
+    "ttft_stream_ms": 1607,
+    "time_to_request_ms": 609,
+    "first_content_frame_ms": 1607,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 436,
+    "cache_creation_input_tokens": 5158,
+    "cache_read_input_tokens": 14595,
+    "total_tokens": 438
+  }
+}

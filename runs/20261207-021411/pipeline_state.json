@@ -1,0 +1,339 @@
+{
+  "phase": "done",
+  "per_candidate": {
+    "zod-currency-amount": {
+      "instruction": "/Users/ganesha/apps/panini-task-factory/runs/20261207-021411/spec-repair-zod-currency-amount/instruction.md",
+      "spec_repaired": true,
+      "spec_gate_ok": true,
+      "patch": "/Users/ganesha/apps/panini-task-factory/runs/20261207-021411/implement-zod-currency-amount/solution.patch",
+      "test_file": "/Users/ganesha/apps/panini-task-factory/runs/20261207-021411/testgen-zod-currency-amount/zod-currency-amount.test.ts",
+      "verdict": {
+        "task_id": "zod-currency-amount",
+        "passed": false,
+        "failure_reason": "pipeline error: docker exec panini-harvest-1796590331 bash -c cd /app && git apply /tmp/solution.patch && pnpm build >/dev/null 2>&1 failed:\n\n"
+      }
+    },
+    "zod-array-unique-by": {
+      "instruction": "/Users/ganesha/apps/panini-task-factory/runs/20261207-021411/spec-repair-zod-array-unique-by/instruction.md",
+      "spec_repaired": true,
+      "spec_gate_ok": false,
+      "verdict": {
+        "task_id": "zod-array-unique-by",
+        "passed": false,
+        "failure_reason": "spec gate: spec-review: missing ['Worked example H ends with `S.safeParse([\"a\", undefined])` and gives no expected result. The document does not state whether this passes or which issues it produces, so the example is incomplete.']"
+      }
+    }
+  },
+  "picked": [
+    {
+      "id": "zod-currency-amount",
+      "axis": "numeric-money",
+      "title": "Add currencyAmount(code) decimal-string schema enforcing ISO 4217 minor-unit scale",
+      "behaviour_rules": [
+        "Accepts a string matching /^-?(0|[1-9]\\d*)(\\.\\d+)?$/. Number inputs are rejected with code 'invalid_type'; no implicit coercion occurs.",
+        "The fractional digit count must be less than or equal to the ISO 4217 minor-unit exponent for the given currency (USD 2, JPY 0, BHD 3). Excess digits produce code 'too_many_decimals' with the expected scale in params.",
+        "Trailing zeros in the fractional part count toward the scale limit only when they are present in the input string; '12.50' in JPY is rejected because it has two fractional digits.",
+        "min and max, when provided, are compared as exact decimal strings using arbitrary-precision comparison, not as JavaScript numbers.",
+        "allowNegative defaults to true. When false, any leading '-' fails with code 'too_small' and minimum '0'.",
+        "The parsed output equals the input string unchanged. No normalization of leading zeros or trailing zeros is applied."
+      ],
+      "api_signature": "export function currencyAmount<C extends CurrencyCode>(currency: C, params?: string | (TypeParams & { min?: string; max?: string; allowNegative?: boolean })): ZodCurrencyAmount<C>;",
+      "examples": [
+        "const Price = z.currencyAmount('USD', { min: '0.01' });\nPrice.parse('19.99'); // ok\nPrice.parse('19.999'); // throws: too_many_decimals (expected 2)",
+        "const Yen = z.currencyAmount('JPY');\nYen.parse('1500'); // ok\nYen.parse('1500.5'); // throws: too_many_decimals (expected 0)"
+      ],
+      "edge_cases": [
+        "'-0.00' is accepted for USD when allowNegative is true; the implementation does not canonicalize it to '0.00'.",
+        "Exponent notation such as '1e3' is rejected by the regex.",
+        "Leading plus sign '+5.00' is rejected.",
+        "An unknown currency code is a compile-time error; at runtime, passing an unregistered code throws during schema construction.",
+        "min comparison of '10.00' against '9.999' is exact; no floating-point rounding is introduced."
+      ],
+      "files_touched": [
+        "packages/zod/src/v4/core/api.ts",
+        "packages/zod/src/v4/core/schemas.ts",
+        "packages/zod/src/v4/core/regexes.ts",
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/core/errors.ts",
+        "packages/zod/src/v4/locales/en.ts"
+      ]
+    },
+    {
+      "id": "zod-array-unique-by",
+      "axis": "object-collection",
+      "title": "Add uniqueBy() check on arrays to reject duplicates by derived key",
+      "behaviour_rules": [
+        "uniqueBy accepts either a property key of the element type or a selector function returning a key value.",
+        "Keys are compared using SameValueZero. Object-valued keys are compared by reference.",
+        "For each element after the first duplicate, an issue is added with code 'duplicate_key', path set to the element index, and params.key set to the duplicate key value.",
+        "Validation continues after the first duplicate, so every duplicate index is reported unless the schema is configured with abort: true.",
+        "The check runs on the output of the element schema, so transforms applied to elements affect the key."
+      ],
+      "api_signature": "uniqueBy<K extends PropertyKey>(selector: K | ((item: output<T>) => unknown), params?: CheckParams): this;",
+      "examples": [
+        "const Users = z.array(z.object({ id: z.string(), name: z.string() })).uniqueBy('id');\nUsers.parse([{ id: 'a', name: 'x' }, { id: 'a', name: 'y' }]); // throws: duplicate_key at [1]",
+        "const Tags = z.array(z.string()).uniqueBy((s) => s.toLowerCase());\nTags.parse(['Red', 'red']); // throws: duplicate_key at [1]"
+      ],
+      "edge_cases": [
+        "An empty array passes.",
+        "Keys of undefined are treated as values; two undefined keys are duplicates.",
+        "NaN keys are considered equal under SameValueZero, so two NaN keys are duplicates.",
+        "Object-valued selector results that are structurally equal but not the same reference are not duplicates.",
+        "Chaining uniqueBy with optional() on the element does not skip undefined elements."
+      ],
+      "files_touched": [
+        "packages/zod/src/v4/core/checks.ts",
+        "packages/zod/src/v4/core/api.ts",
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/classic/checks.ts",
+        "packages/zod/src/v4/core/errors.ts"
+      ]
+    }
+  ],
+  "reserve": [],
+  "novelty_rejected": [
+    {
+      "id": "zod-iban",
+      "reason": "upstream-grep",
+      "detail": {
+        "iban": [
+          "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+          "HEAD:packages/zod/src/v4/classic/schemas.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/iban.test.ts",
+          "HEAD:packages/zod/src/v4/core/api.ts",
+          "HEAD:packages/zod/src/v4/core/checks.ts",
+          "HEAD:packages/zod/src/v4/core/compile.ts",
+          "HEAD:packages/zod/src/v4/core/regexes.ts",
+          "HEAD:packages/zod/src/v4/core/schemas.ts",
+          "HEAD:packages/zod/src/v4/locales/ar.ts",
+          "HEAD:packages/zod/src/v4/locales/az.ts"
+        ]
+      },
+      "terms": [
+        "iban"
+      ]
+    },
+    {
+      "id": "zod-vin",
+      "reason": "upstream-grep",
+      "detail": {
+        "vin": [
+          "HEAD:packages/zod/src/v3/tests/recursive.test.ts",
+          "HEAD:packages/zod/src/v3/types.ts",
+          "HEAD:packages/zod/src/v4/classic/deep-partial.ts",
+          "HEAD:packages/zod/src/v4/classic/schemas.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/catch.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/codec.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/discriminated-unions.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/instance-footprint.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/object.test.ts"
+        ]
+      },
+      "terms": [
+        "vin"
+      ]
+    },
+    {
+      "id": "zod-decimal-string",
+      "reason": "upstream-grep",
+      "detail": {
+        "precision": [
+          "HEAD:packages/zod/src/v3/tests/string.test.ts",
+          "HEAD:packages/zod/src/v3/types.ts",
+          "HEAD:packages/zod/src/v4/classic/external.ts",
+          "HEAD:packages/zod/src/v4/classic/schemas.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/datetime.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/index.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/redos.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "HEAD:packages/zod/src/v4/core/api.ts",
+          "HEAD:packages/zod/src/v4/core/compile.ts"
+        ],
+        "scale": [
+          "HEAD:packages/zod/src/v3/tests/deepmasking.test.ts",
+          "HEAD:packages/zod/src/v4/core/util.ts"
+        ]
+      },
+      "terms": [
+        "decimalString",
+        "precision",
+        "scale"
+      ]
+    },
+    {
+      "id": "zod-object-require-one-of",
+      "reason": "upstream-grep",
+      "detail": {
+        "keys": [
+          "HEAD:packages/zod/src/v3/ZodError.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/object.ts",
+          "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
+          "HEAD:packages/zod/src/v3/helpers/partialUtil.ts",
+          "HEAD:packages/zod/src/v3/helpers/util.ts",
+          "HEAD:packages/zod/src/v3/locales/en.ts",
+          "HEAD:packages/zod/src/v3/tests/map.test.ts",
+          "HEAD:packages/zod/src/v3/tests/nativeEnum.test.ts",
+          "HEAD:packages/zod/src/v3/tests/object.test.ts",
+          "HEAD:packages/zod/src/v3/tests/parser.test.ts"
+        ]
+      },
+      "terms": [
+        "keys",
+        "requireOneOf"
+      ]
+    },
+    {
+      "id": "zod-stable-issue-ids",
+      "reason": "upstream-grep",
+      "detail": {
+        "code": [
+          "HEAD:packages/zod/src/v3/ZodError.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/datetime.ts",
+          "HEAD:packages/zod/src/v3/locales/en.ts",
+          "HEAD:packages/zod/src/v3/tests/all-errors.test.ts",
+          "HEAD:packages/zod/src/v3/tests/array.test.ts",
+          "HEAD:packages/zod/src/v3/tests/discriminated-unions.test.ts",
+          "HEAD:packages/zod/src/v3/tests/error.test.ts",
+          "HEAD:packages/zod/src/v3/tests/function.test.ts",
+          "HEAD:packages/zod/src/v3/tests/intersection.test.ts",
+          "HEAD:packages/zod/src/v3/tests/literal.test.ts"
+        ]
+      },
+      "terms": [
+        "code"
+      ]
+    },
+    {
+      "id": "zod-sensitive-input-redaction",
+      "reason": "upstream-grep",
+      "detail": {
+        "sensitive": [
+          "HEAD:packages/zod/src/v3/tests/string.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/index.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/refine.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/string.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/stringbool.test.ts",
+          "HEAD:packages/zod/src/v4/core/api.ts",
+          "HEAD:packages/zod/src/v4/mini/tests/index.test.ts"
+        ]
+      },
+      "terms": [
+        "sensitive"
+      ]
+    },
+    {
+      "id": "zod-union-branch-labels",
+      "reason": "upstream-grep",
+      "detail": {
+        "labels": [
+          "HEAD:packages/zod/src/v4/classic/tests/string.test.ts",
+          "HEAD:packages/zod/src/v4/locales/he.ts"
+        ],
+        "union": [
+          "HEAD:packages/zod/src/v3/ZodError.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/discriminatedUnion.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/index.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/union.ts",
+          "HEAD:packages/zod/src/v3/helpers/enumUtil.ts",
+          "HEAD:packages/zod/src/v3/locales/en.ts",
+          "HEAD:packages/zod/src/v3/tests/all-errors.test.ts",
+          "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
+          "HEAD:packages/zod/src/v3/tests/complex.test.ts",
+          "HEAD:packages/zod/src/v3/tests/discriminated-unions.test.ts"
+        ]
+      },
+      "terms": [
+        "labels",
+        "union"
+      ]
+    },
+    {
+      "id": "zod-switch-on",
+      "reason": "upstream-grep",
+      "detail": {
+        "cases": [
+          "HEAD:packages/zod/src/v3/tests/intersection.test.ts",
+          "HEAD:packages/zod/src/v3/tests/string.test.ts",
+          "HEAD:packages/zod/src/v3/types.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/assignability.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/codec-examples.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/error.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/hash.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/index.test.ts"
+        ],
+        "input": [
+          "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
+          "HEAD:packages/zod/src/v3/locales/en.ts",
+          "HEAD:packages/zod/src/v3/standard-schema.ts",
+          "HEAD:packages/zod/src/v3/tests/base.test.ts",
+          "HEAD:packages/zod/src/v3/tests/branded.test.ts",
+          "HEAD:packages/zod/src/v3/tests/catch.test.ts",
+          "HEAD:packages/zod/src/v3/tests/complex.test.ts",
+          "HEAD:packages/zod/src/v3/tests/default.test.ts",
+          "HEAD:packages/zod/src/v3/tests/error.test.ts",
+          "HEAD:packages/zod/src/v3/tests/function.test.ts"
+        ],
+        "selector": [
+          "HEAD:packages/zod/src/v4/classic/tests/string.test.ts",
+          "HEAD:packages/zod/src/v4/core/regexes.ts"
+        ]
+      },
+      "terms": [
+        "cases",
+        "input",
+        "selector",
+        "switchOn"
+      ]
+    },
+    {
+      "id": "zod-json-schema-deprecated",
+      "reason": "upstream-grep",
+      "detail": {
+        "deprecated": [
+          "HEAD:packages/zod/src/v3/types.ts",
+          "HEAD:packages/zod/src/v4/classic/compat.ts",
+          "HEAD:packages/zod/src/v4/classic/errors.ts",
+          "HEAD:packages/zod/src/v4/classic/schemas.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/discriminated-unions.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/prototypes.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/string.test.ts",
+          "HEAD:packages/zod/src/v4/core/api.ts",
+          "HEAD:packages/zod/src/v4/core/json-schema-generator.ts"
+        ]
+      },
+      "terms": [
+        "deprecated"
+      ]
+    },
+    {
+      "id": "zod-json-schema-read-write-only",
+      "reason": "upstream-grep",
+      "detail": {
+        "readOnly": [
+          "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
+          "HEAD:packages/zod/src/v3/standard-schema.ts",
+          "HEAD:packages/zod/src/v3/tests/discriminated-unions.test.ts",
+          "HEAD:packages/zod/src/v3/tests/enum.test.ts",
+          "HEAD:packages/zod/src/v3/tests/firstparty.test.ts",
+          "HEAD:packages/zod/src/v3/tests/readonly.test.ts",
+          "HEAD:packages/zod/src/v3/tests/unions.test.ts",
+          "HEAD:packages/zod/src/v3/types.ts",
+          "HEAD:packages/zod/src/v4/classic/deep-partial.ts",
+          "HEAD:packages/zod/src/v4/classic/from-json-schema.ts"
+        ],
+        "writeOnly": [
+          "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+          "HEAD:packages/zod/src/v4/core/json-schema.ts"
+        ]
+      },
+      "terms": [
+        "readOnly",
+        "writeOnly"
+      ]
+    }
+  ]
+}

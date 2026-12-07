@@ -1,0 +1,32 @@
+[
+  {
+    "task_id": "zod-gstin",
+    "passed": true,
+    "nop_reward": 0.0,
+    "oracle_rewards": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "partial_reward": null,
+    "lint_rc": 0,
+    "repair_rounds": 0,
+    "failure_reason": null,
+    "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/20261207-100827/validate-zod-gstin/task"
+  },
+  {
+    "task_id": "zod-max-issues",
+    "passed": true,
+    "nop_reward": 0.0,
+    "oracle_rewards": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "partial_reward": null,
+    "lint_rc": 0,
+    "repair_rounds": 0,
+    "failure_reason": null,
+    "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/20261207-100827/validate-zod-max-issues/task"
+  }
+]

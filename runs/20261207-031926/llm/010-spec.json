@@ -1,0 +1,121 @@
+{
+  "ts": 1796594198.424521,
+  "stage": "spec",
+  "model": "claude-sonnet-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Write the maintainer-style instruction document for this feature.\n\nCANDIDATE (JSON):\n{\n  \"id\": 'zod-cusip',\n  \"title\": 'Add cusip() string format with CUSIP check-digit validation',\n  \"axis\": 'string-format-checksum',\n  \"behaviour_rules\": ['Accepts exactly 9 characters: the first 8 are data characters from [0-9A-Z*@#] and the 9th is a digit check digit.', \"Character values: digits map to their face value, A-Z map to 10-35, '*' maps to 36, '@' maps to 37, '#' maps to 38.\", 'For zero-based indices 1, 3, 5 and 7 (odd positions), multiply the value by 2 and replace the product with its digit sum (for example 14 becomes 5). Sum all eight terms.', 'Expected check digit is (10 - (sum mod 10)) mod 10. The input is valid only when the 9th character equals this value.', 'Rejects lowercase input.'],\n  \"api_signature\": 'export function cusip(params?: string | core.$ZodStringFormatParams): ZodCUSIP;',\n  \"examples\": [\"cusip().parse('037833100'); // ok (Apple Inc. CUSIP)\", \"cusip().parse('037833101'); // throws: check digit mismatch\", \"cusip().parse('12345*AB#'); // ok only if the computed check digit equals 'B'\"],\n  \"edge_cases\": [\"'*', '@' and '#' are valid data characters but are not valid in the check-digit position.\", 'Eight or ten characters are rejected.', 'Lowercase letters are rejected.', 'A check digit computed as 10 is not possible because the formula reduces mod 10.']\n}\n\nThe repo's public API exports (for grounding; do not expose file paths that\nreveal implementation):\n{'packages/zod/src/v4/classic/schemas.ts': ['ZodStandardSchemaWithJSON', 'ZodType', '_ZodType', 'ZodType', '_ZodString', '_ZodString', 'ZodString', 'ZodString', 'string', 'string', 'string', 'ZodStringFormat', 'ZodStringFormat', 'ZodISODateTime', 'ZodISODateTime', 'ZodISODate', 'ZodISODate', 'ZodISOTime', 'ZodISOTime', 'ZodISODuration', 'ZodISODuration', 'ZodEmail', 'ZodEmail', 'email', 'ZodGUID', 'ZodGUID', 'guid', 'ZodUUID', 'ZodUUID', 'uuid', 'uuidv4', 'uuidv6', 'uuidv7', 'ZodURL', 'ZodURL', 'url', 'httpUrl', 'ZodEmoji', 'ZodEmoji', 'emoji', 'ZodNanoID', 'ZodNanoID', 'nanoid', 'ZodCUID', 'ZodCUID', 'cuid', 'ZodCUID2', 'ZodCUID2', 'cuid2', 'ZodULID', 'ZodULID', 'ulid', 'ZodXID', 'ZodXID', 'xid', 'ZodKSUID', 'ZodKSUID', 'ksuid', 'ZodIP', 'ZodIP', 'ip', 'ZodIPv4', 'ZodIPv4', 'ipv4', 'ZodMAC', 'ZodMAC', 'mac', 'ZodIPv6', 'ZodIPv6', 'ipv6', 'ZodCIDRv4', 'ZodCIDRv4', 'cidrv4', 'ZodCIDRv6', 'ZodCIDRv6', 'cidrv6', 'ZodBase64', 'ZodBase64', 'base64', 'ZodBase64URL', 'ZodBase64URL', 'base64url', 'ZodE164', 'ZodE164', 'e164', 'ZodCreditCard', 'ZodCreditCard', 'creditCard', 'ZodJWT', 'ZodJWT', 'jwt', 'ZodCustomStringFormat', 'ZodCustomStringFormat', 'stringFormat', 'hostname', 'hex', 'hash', '_ZodNumber', 'ZodNumber', 'ZodNumber', 'number', 'ZodNumberFormat', 'ZodNumberFormat', 'ZodInt', 'int', 'ZodFloat32', 'float32', 'ZodFloat64', 'float64', 'ZodInt32', 'int32', 'ZodUInt32', 'uint32', '_ZodBoolean', 'ZodBoolean', 'ZodBoolean', 'boolean', '_ZodBigInt', 'ZodBigInt', 'ZodBigInt', 'bigint', 'ZodBigIntFormat', 'ZodBigIntFormat', 'ZodInt64', 'int64', 'ZodUInt64', 'uint64', 'ZodSymbol', 'ZodSymbol', 'symbol', 'ZodUndefined', 'ZodUndefined', 'ZodNull', 'ZodNull', 'ZodAny', 'ZodAny', 'any', 'ZodUnknown', 'ZodUnknown', 'unknown', 'ZodNever', 'ZodNever', 'never', 'ZodVoid', 'ZodVoid', '_ZodDate', 'ZodDate', 'ZodDate', 'date', 'ZodArray', 'ZodArray', 'array', 'keyof', 'SafeExtendShape', 'ZodObject', 'ZodObject', 'object', 'strictObject', 'looseObject', 'ZodUnion', 'ZodUnion', 'union', 'ZodXor', 'ZodXor', 'xor', 'ZodDiscriminatedUnion', 'ZodDiscriminatedUnion', 'discriminatedUnion', 'ZodIntersection', 'ZodIntersection', 'intersection', 'ZodTuple', 'ZodTuple', 'tuple', 'tuple', 'tuple', 'tuple', 'ZodRecord', 'ZodRecord', 'record', 'partialRecord', 'looseRecord', 'ZodMap', 'ZodMap', 'map', 'ZodSet', 'ZodSet', 'set', 'ZodEnum', 'ZodEnum', 'nativeEnum', 'ZodLiteral', 'ZodLiteral', 'literal', 'literal', 'literal', 'ZodFile', 'ZodFile', 'file', 'ZodTransform', 'ZodTransform', 'transform', 'ZodOptional', 'ZodOptional', 'optional', 'ZodExactOptional', 'ZodExactOptional', 'exactOptional', 'ZodNullable', 'ZodNullable', 'nullable', 'nullish', 'ZodDefault', 'ZodDefault', '_default', 'ZodPrefault', 'ZodPrefault', 'prefault', 'ZodNonOptional', 'ZodNonOptional', 'nonoptional', 'ZodSuccess', 'ZodSuccess', 'success', 'ZodCatch', 'ZodCatch', 'ZodNaN', 'ZodNaN', 'nan', 'ZodPipe', 'ZodPipe', 'pipe', 'pipe', 'ZodCodec', 'ZodCodec', 'codec', 'invertCodec', 'ZodPreprocess', 'ZodPreprocess', 'ZodReadonly', 'ZodReadonly', 'readonly', 'ZodTemplateLiteral', 'ZodTemplateLiteral', 'templateLiteral', 'ZodLazy', 'ZodLazy', 'lazy', 'ZodPromise', 'ZodPromise', 'promise', 'ZodFunction', 'ZodFunction', '_function', '_function', '_function', '_function', '_function', '_function', '_function', 'ZodCustom', 'ZodCustom', 'check', 'custom', 'refine', 'superRefine', 'describe', 'meta', 'stringbool', 'ZodJSONSchemaInternals', 'ZodJSONSchema', 'json', 'preprocess'], 'packages/zod/src/v4/classic/checks.ts': [], 'packages/zod/src/v4/core/api.ts': ['Params', 'TypeParams', 'CheckParams', 'StringFormatParams', 'CheckStringFormatParams', 'CheckTypeParams', '_string', '_coercedString', '_email', '_guid', '_uuid', '_uuidv4', '_uuidv6', '_uuidv7', '_url', '_emoji', '_nanoid', '_cuid', '_cuid2', '_ulid', '_xid', '_ksuid', '_ipv4', '_ipv6', '_mac', '_cidrv4', '_cidrv6', '_base64', '_base64url', '_e164', '_creditCard', '_jwt', 'TimePrecision', '_isoDateTime', '_isoDate', '_isoTime', '_isoDuration', '_number', '_coercedNumber', '_int', '_float32', '_float64', '_int32', '_uint32', '_boolean', '_coercedBoolean', '_bigint', '_coercedBigint', '_int64', '_uint64', '_symbol', '_undefined', '_null', '_any', '_unknown', '_never', '_void', '_date', '_coercedDate', '_nan', '_lt', '_lte', '_gt', '_gte', '_positive', '_negative', '_nonpositive', '_nonnegative', '_multipleOf', '_maxSize', '_minSize', '_size', '_maxLength', '_minLength', '_length', '_regex', '_lowercase', '_uppercase', '_includes', '_startsWith', '_endsWith', '_property', '_properties', '_mime', '_overwrite', '_normalize', '_trim', '_toLowerCase', '_toUpperCase', '_slugify', '_array', '_union', '_xor', '_discriminatedUnion', '_intersection', '_tuple', '_tuple', '_tuple', '_tuple', '_record', '_map', '_set', '_enum', '_enum', '_enum', '_nativeEnum', '_literal', '_literal', '_literal', '_file', '_transform', '_optional', '_nullable', '_default', '_nonoptional', '_success', '_catch', '_pipe', '_readonly', '_templateLiteral', '_lazy', '_promise', '_custom', '_refine', '_superRefine', '_check', 'describe', 'meta', '_stringbool', '_stringFormat'], 'packages/zod/src/v4/core/checks.ts': [], 'packages/zod/src/v4/core/regexes.ts': ['cuid', 'cuid2', 'ulid', 'xid', 'ksuid', 'nanoid', 'nanoidOfLength', 'duration', 'extendedDuration', 'guid', 'uuid', 'uuid4', 'uuid6', 'uuid7', 'email', 'html5Email', 'rfc5322Email', 'unicodeEmail', 'idnEmail', 'browserEmail', 'emoji', 'ipv4', 'ipv6', 'mac', 'cidrv4', 'cidrv6', 'base64', 'base64url', 'hostname', 'hostname', 'domain', 'httpProtocol', 'e164', 'creditCard', 'date', 'time', 'datetime', 'string', 'bigint', 'integer', 'number', 'boolean', 'lowercase', 'uppercase', 'hex', 'md5_hex', 'md5_base64', 'md5_base64url', 'sha1_hex', 'sha1_base64', 'sha1_base64url', 'sha256_hex', 'sha256_base64', 'sha256_base64url', 'sha384_hex', 'sha384_base64', 'sha384_base64url', 'sha512_hex', 'sha512_base64', 'sha512_base64url']}\n\nRequirements for the document:\n- Exact public API signature + TypeScript types.\n- Behaviour rules spelled out; error/issue codes and messages included.\n- Worked examples a contributor can test by hand.\n- Explicit non-goals.\n- No tests, test names, or grading details. No implementation hints.\n",
+  "candidate": "zod-cusip",
+  "response": "# `z.cusip()`: CUSIP string format\n\n## Summary\n\nAdd a string-format schema, `cusip()`, that validates a CUSIP (Committee on Uniform Securities Identification Procedures) identifier, including its check digit. It sits alongside the other string formats, such as `creditCard()`, `jwt()` and `ulid()`. It is also available as a top-level export and under the `z` namespace.\n\n## Public API\n\n```ts\nexport function cusip(params?: string | core.$ZodStringFormatParams): ZodCUSIP;\n```\n\n- `ZodCUSIP` is a new exported schema class and type. It is a string-format schema like `ZodCreditCard` or `ZodJWT`, so it inherits the usual string-format methods.\n- `params` follows the other format constructors:\n  - A string is shorthand for `{ error: string }`.\n  - An object may carry `error`, `message`, `abort`, `when` and the other standard format params.\n- Parsing success returns the input `string` unchanged. There is no trimming, case-folding or other transformation.\n\n```ts\nimport * as z from \"zod\";\n\nconst schema = z.cusip();          // ZodCUSIP\ntype T = z.infer<typeof schema>;   // string\nz.cusip(\"Not a CUSIP\");            // custom error message\nz.cusip({ error: \"Bad CUSIP\" });   // equivalent object form\n```\n\n## Behaviour rules\n\nAn input is valid only if all of the following hold.\n\n1. **Type.** It is a `string`. Any other type fails the same way every string schema does, with `invalid_type` and expected `string`.\n2. **Length and alphabet.** It is exactly 9 characters.\n   - Characters 1\u20138 (indices 0\u20137) are data characters from `[0-9A-Z*@#]`.\n   - Character 9 (index 8) is a decimal digit `0`\u2013`9`, the check digit.\n3. **Case.** Lowercase letters are rejected. No normalisation is applied.\n4. **Character values.**\n\n   | Character | Value |\n   |---|---|\n   | `0`\u2013`9` | face value, 0\u20139 |\n   | `A`\u2013`Z` | 10\u201335 (`A`=10 \u2026 `Z`=35) |\n   | `*` | 36 |\n   | `@` | 37 |\n   | `#` | 38 |\n\n5. **Weighting.** Compute a term for each of the 8 data characters.\n   - At indices 1, 3, 5 and 7, multiply the value by 2, then replace the product with its decimal digit sum. For example, 14 \u2192 1+4 = 5, and 72 \u2192 7+2 = 9.\n   - At indices 0, 2, 4 and 6, the term is the character's value as-is.\n   - Sum all eight terms.\n6. **Check digit.** The expected check digit is `(10 - (sum mod 10)) mod 10`. The input is valid only if its 9th character, read as a digit, equals this value.\n\nIf any rule fails, one issue is reported, with no per-rule breakdown.\n\n## Errors and issues\n\nA failing string input produces a single issue:\n\n```ts\n{\n  code: \"invalid_format\",\n  format: \"cusip\",\n  origin: \"string\",\n  input: \"<the input>\",\n  message: \"Invalid CUSIP\",\n  path: []\n}\n```\n\n- Default message: `Invalid CUSIP`. A custom `error` or `message` param overrides it in the usual way.\n- A non-string input produces `invalid_type` with the standard message, for example `Invalid input: expected string, received number`.\n\n## Worked examples\n\nAll are checkable by hand.\n\n| Input | Result | Reason |\n|---|---|---|\n| `037833100` | valid | Values 0,3,7,8,3,3,1,0. Odd-index terms are 3\u00b72\u21926, 8\u00b72=16\u21927, 3\u00b72\u21926 and 0. Even-index terms are 0+7+3+1=11. Sum 30, expected check digit 0. |\n| `037833101` | invalid | Same data, check digit 1 \u2260 0. |\n| `12345*AB6` | valid | Values 1,2,3,4,5,36,10,11. Odd-index terms are 4, 8, 72\u21929 and 22\u21924, which sum to 25. Even-index terms are 1+3+5+10=19. Sum 44, expected check digit (10\u22124) mod 10 = 6. |\n| `12345*AB5` | invalid | Expected check digit is 6. |\n| `12345*AB#` | invalid | `#` is not allowed in the check-digit position. |\n| `03783310` | invalid | 8 characters. |\n| `0378331000` | invalid | 10 characters. |\n| `03783310a` | invalid | Check digit is not a digit. |\n| `abcdefgh0` | invalid | Lowercase data characters. |\n| `` (empty string) | invalid | Length. |\n\n```ts\nz.cusip().parse(\"037833100\");      // \"037833100\"\nz.cusip().safeParse(\"037833101\");  // { success: false, error: ZodError (code \"invalid_format\", format \"cusip\") }\nz.cusip().safeParse(123);          // { success: false, ... code \"invalid_type\" }\n```\n\n## Edge cases\n\n- `*`, `@` and `#` are valid data characters but never valid as the check digit.\n- Lengths other than 9 are rejected, even if the 9-character prefix or suffix would be valid.\n- Lowercase letters are rejected anywhere in the string.\n- The formula's outer `mod 10` means the check digit is always 0\u20139.\n- Leading or trailing whitespace is not stripped, so the input is invalid.\n\n## Non-goals\n\n- No ISIN, CINS or SEDOL support, and no CUSIP-to-ISIN conversion.\n- No lookup of whether the identifier is actually issued, and no network or registry access.\n- No case-insensitive mode and no lowercase normalisation.\n- No parsing into issuer, issue and check components.\n- No options for relaxed length or an optional check digit.\n- No changes to existing formats or error messages.\n\n---\n\nTwo things in the candidate spec need your decision. I haven't changed the spec itself.\n\n- **Broken example.** `'12345*AB#'` can never be valid, because its 9th character is `#` and the check digit must be a digit. The candidate said it was \"ok only if the computed check digit equals 'B'\", which is impossible. I replaced it with `12345*AB6`, which is valid under the stated rules, and added `12345*AB#` as an invalid case.\n- **Deviation from standard CUSIP.** The stated rules digit-sum only the doubled odd-index terms. The standard CUSIP algorithm digit-sums every term, so a letter at an even index (such as `A`=10 \u2192 1) is counted differently. For `12345*AB`, standard CUSIP gives check digit 5, not 6. I followed the candidate's rules as written. If you want standard CUSIP behaviour, the rule 5 text and the `12345*AB` examples need to change.\n\nI also chose the message `Invalid CUSIP` and the code `invalid_format`. The candidate didn't specify these, so I based them on how the other string formats report errors.",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 25443,
+    "stop_reason": "end_turn",
+    "session_id": "6ea32ff3-b054-4c6c-a142-3da022efb4dd",
+    "total_cost_usd": 0.060084,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 10061,
+      "cache_read_input_tokens": 12075,
+      "output_tokens": 3372,
+      "output_tokens_details": {
+        "thinking_tokens": 1015
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 10061
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 3372,
+          "cache_read_input_tokens": 12075,
+          "cache_creation_input_tokens": 10061,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 10061,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 3372,
+        "cacheReadInputTokens": 12075,
+        "cacheCreationInputTokens": 10061,
+        "webSearchRequests": 0,
+        "costUSD": 0.060084,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1015,
+        "cacheCreationEphemeral5mInputTokens": 10061,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "# `z.cusip()`: CUSIP string format\n\n## Summary\n\nAdd a string-format schema, `cusip()`, that validates a CUSIP (Committee on Uniform Securities Identification Procedures) identifier, including its check digit. It sits alongside the other string formats, such as `creditCard()`, `jwt()` and `ulid()`. It is also available as a top-level export and under the `z` namespace.\n\n## Public API\n\n```ts\nexport function cusip(params?: string | core.$ZodStringFormatParams): ZodCUSIP;\n```\n\n- `ZodCUSIP` is a new exported schema class and type. It is a string-format schema like `ZodCreditCard` or `ZodJWT`, so it inherits the usual string-format methods.\n- `params` follows the other format constructors:\n  - A string is shorthand for `{ error: string }`.\n  - An object may carry `error`, `message`, `abort`, `when` and the other standard format params.\n- Parsing success returns the input `string` unchanged. There is no trimming, case-folding or other transformation.\n\n```ts\nimport * as z from \"zod\";\n\nconst schema = z.cusip();          // ZodCUSIP\ntype T = z.infer<typeof schema>;   // string\nz.cusip(\"Not a CUSIP\");            // custom error message\nz.cusip({ error: \"Bad CUSIP\" });   // equivalent object form\n```\n\n## Behaviour rules\n\nAn input is valid only if all of the following hold.\n\n1. **Type.** It is a `string`. Any other type fails the same way every string schema does, with `invalid_type` and expected `string`.\n2. **Length and alphabet.** It is exactly 9 characters.\n   - Characters 1\u20138 (indices 0\u20137) are data characters from `[0-9A-Z*@#]`.\n   - Character 9 (index 8) is a decimal digit `0`\u2013`9`, the check digit.\n3. **Case.** Lowercase letters are rejected. No normalisation is applied.\n4. **Character values.**\n\n   | Character | Value |\n   |---|---|\n   | `0`\u2013`9` | face value, 0\u20139 |\n   | `A`\u2013`Z` | 10\u201335 (`A`=10 \u2026 `Z`=35) |\n   | `*` | 36 |\n   | `@` | 37 |\n   | `#` | 38 |\n\n5. **Weighting.** Compute a term for each of the 8 data characters.\n   - At indices 1, 3, 5 and 7, multiply the value by 2, then replace the product with its decimal digit sum. For example, 14 \u2192 1+4 = 5, and 72 \u2192 7+2 = 9.\n   - At indices 0, 2, 4 and 6, the term is the character's value as-is.\n   - Sum all eight terms.\n6. **Check digit.** The expected check digit is `(10 - (sum mod 10)) mod 10`. The input is valid only if its 9th character, read as a digit, equals this value.\n\nIf any rule fails, one issue is reported, with no per-rule breakdown.\n\n## Errors and issues\n\nA failing string input produces a single issue:\n\n```ts\n{\n  code: \"invalid_format\",\n  format: \"cusip\",\n  origin: \"string\",\n  input: \"<the input>\",\n  message: \"Invalid CUSIP\",\n  path: []\n}\n```\n\n- Default message: `Invalid CUSIP`. A custom `error` or `message` param overrides it in the usual way.\n- A non-string input produces `invalid_type` with the standard message, for example `Invalid input: expected string, received number`.\n\n## Worked examples\n\nAll are checkable by hand.\n\n| Input | Result | Reason |\n|---|---|---|\n| `037833100` | valid | Values 0,3,7,8,3,3,1,0. Odd-index terms are 3\u00b72\u21926, 8\u00b72=16\u21927, 3\u00b72\u21926 and 0. Even-index terms are 0+7+3+1=11. Sum 30, expected check digit 0. |\n| `037833101` | invalid | Same data, check digit 1 \u2260 0. |\n| `12345*AB6` | valid | Values 1,2,3,4,5,36,10,11. Odd-index terms are 4, 8, 72\u21929 and 22\u21924, which sum to 25. Even-index terms are 1+3+5+10=19. Sum 44, expected check digit (10\u22124) mod 10 = 6. |\n| `12345*AB5` | invalid | Expected check digit is 6. |\n| `12345*AB#` | invalid | `#` is not allowed in the check-digit position. |\n| `03783310` | invalid | 8 characters. |\n| `0378331000` | invalid | 10 characters. |\n| `03783310a` | invalid | Check digit is not a digit. |\n| `abcdefgh0` | invalid | Lowercase data characters. |\n| `` (empty string) | invalid | Length. |\n\n```ts\nz.cusip().parse(\"037833100\");      // \"037833100\"\nz.cusip().safeParse(\"037833101\");  // { success: false, error: ZodError (code \"invalid_format\", format \"cusip\") }\nz.cusip().safeParse(123);          // { success: false, ... code \"invalid_type\" }\n```\n\n## Edge cases\n\n- `*`, `@` and `#` are valid data characters but never valid as the check digit.\n- Lengths other than 9 are rejected, even if the 9-character prefix or suffix would be valid.\n- Lowercase letters are rejected anywhere in the string.\n- The formula's outer `mod 10` means the check digit is always 0\u20139.\n- Leading or trailing whitespace is not stripped, so the input is invalid.\n\n## Non-goals\n\n- No ISIN, CINS or SEDOL support, and no CUSIP-to-ISIN conversion.\n- No lookup of whether the identifier is actually issued, and no network or registry access.\n- No case-insensitive mode and no lowercase normalisation.\n- No parsing into issuer, issue and check components.\n- No options for relaxed length or an optional check digit.\n- No changes to existing formats or error messages.\n\n---\n\nTwo things in the candidate spec need your decision. I haven't changed the spec itself.\n\n- **Broken example.** `'12345*AB#'` can never be valid, because its 9th character is `#` and the check digit must be a digit. The candidate said it was \"ok only if the computed check digit equals 'B'\", which is impossible. I replaced it with `12345*AB6`, which is valid under the stated rules, and added `12345*AB#` as an invalid case.\n- **Deviation from standard CUSIP.** The stated rules digit-sum only the doubled odd-index terms. The standard CUSIP algorithm digit-sums every term, so a letter at an even index (such as `A`=10 \u2192 1) is counted differently. For `12345*AB`, standard CUSIP gives check digit 5, not 6. I followed the candidate's rules as written. If you want standard CUSIP behaviour, the rule 5 text and the `12345*AB` examples need to change.\n\nI also chose the message `Invalid CUSIP` and the code `invalid_format`. The candidate didn't specify these, so I based them on how the other string formats report errors.",
+    "ttft_ms": 10048,
+    "type": "result",
+    "duration_ms": 25878,
+    "uuid": "59478357-6e6b-49c9-8246-d542cd98d85a",
+    "ttft_stream_ms": 1696,
+    "time_to_request_ms": 427,
+    "first_content_frame_ms": 1696,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 3372,
+    "cache_creation_input_tokens": 10061,
+    "cache_read_input_tokens": 12075,
+    "total_tokens": 3374
+  }
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "task_id": "zod-issn",
+    "passed": true,
+    "nop_reward": 0.0,
+    "oracle_rewards": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "partial_reward": 0.0,
+    "lint_rc": 0,
+    "repair_rounds": 1,
+    "failure_reason": null,
+    "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/validate-zod-issn/task"
+  },
+  {
+    "task_id": "zod-percent-string",
+    "passed": false,
+    "failure_reason": "spec gate: spec-review: missing ['The \\'Round trip\\' section is cut off mid-sentence (\"...has at most 15 significant digits (digits after stripping leading zeros, counting trailing zeros o\"), so the round-trip guarantee that decode-then-encode gives back the same string is not stated in full.']"
+  },
+  {
+    "task_id": "zod-array-partition",
+    "passed": false,
+    "nop_reward": 0.0,
+    "oracle_rewards": [
+      0.9
+    ],
+    "partial_reward": null,
+    "lint_rc": 0,
+    "repair_rounds": 2,
+    "failure_reason": "oracle rewards [0.9] != 1.0",
+    "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/validate-zod-array-partition/task"
+  }
+]

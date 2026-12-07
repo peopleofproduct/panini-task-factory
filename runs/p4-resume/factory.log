@@ -1,0 +1,18 @@
+[19:30:09] [run] factory 0.1.0 run_id=p4-resume repo=zod n=None resume=True
+[19:30:09] [S1] reusing cached profile (resume)
+[19:30:09] [run] resume: skipping S2-S4 (1 picked candidates)
+[19:30:09] [cost] implement | claude-sonnet-5-5 | in=2600 cr=900 cw=1500 out=700 | $0.0000 (cache hit) | run $0.0000
+[19:30:09] [cost] testgen | claude-sonnet-5-5 | in=2400 cr=800 cw=1200 out=800 | $0.0000 (cache hit) | run $0.0000
+[19:30:09] [S7] zod-gstin: validation round 0
+[19:31:55] [run] factory 0.1.0 run_id=p4-resume repo=zod n=None resume=True
+[19:31:55] [S1] reusing cached profile (resume)
+[19:31:55] [run] resume: skipping S2-S4 (1 picked candidates)
+[19:31:55] [S7] zod-gstin: validation round 0
+[19:33:03] [run] zod-gstin: pipeline error: harvest run produced no results JSON
+[19:33:03] [funnel] 
+[19:33:03] [funnel] =================== FUNNEL ===================
+[19:33:03] [funnel] novelty-rejected : 0
+[19:33:03] [funnel] verdicts         : 1 (pass=0 fail=1)
+[19:33:03] [funnel] packaged         : []
+[19:33:03] [funnel] total LLM cost   : $0.0000
+[19:33:03] [funnel] ==============================================

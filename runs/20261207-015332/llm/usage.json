@@ -1,0 +1,123 @@
+{
+  "stages": {
+    "ideate": {
+      "input_tokens": 4757,
+      "output_tokens": 14198,
+      "total_tokens": 18955,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 1,
+      "cost_usd": 0.007575
+    },
+    "novelty-judge": {
+      "input_tokens": 5993,
+      "output_tokens": 1355,
+      "total_tokens": 7348,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 6,
+      "cost_usd": 0.001277
+    },
+    "spec": {
+      "input_tokens": 7810,
+      "output_tokens": 12181,
+      "total_tokens": 19991,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 2,
+      "cost_usd": 0.07644
+    },
+    "spec-review": {
+      "input_tokens": 8381,
+      "output_tokens": 3088,
+      "total_tokens": 11469,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 2,
+      "cost_usd": 0.002383
+    },
+    "implement": {
+      "input_tokens": 477701,
+      "output_tokens": 10524,
+      "total_tokens": 488225,
+      "cache_creation_input_tokens": 586,
+      "cache_read_input_tokens": 9376,
+      "calls": 1,
+      "cost_usd": 1.063045
+    },
+    "testgen": {
+      "input_tokens": 33647,
+      "output_tokens": 21980,
+      "total_tokens": 55627,
+      "cache_creation_input_tokens": 611,
+      "cache_read_input_tokens": 1833,
+      "calls": 3,
+      "cost_usd": 0.288805
+    }
+  },
+  "candidates": {
+    "zod-gtin": {
+      "input_tokens": 528543,
+      "output_tokens": 48038,
+      "total_tokens": 576581,
+      "cache_creation_input_tokens": 1197,
+      "cache_read_input_tokens": 11209,
+      "calls": 9,
+      "cost_usd": 1.430906
+    },
+    "zod-currency-amount": {
+      "input_tokens": 1081,
+      "output_tokens": 186,
+      "total_tokens": 1267,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 1,
+      "cost_usd": 0.000201
+    },
+    "zod-array-unique-by": {
+      "input_tokens": 991,
+      "output_tokens": 165,
+      "total_tokens": 1156,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 1,
+      "cost_usd": 0.000182
+    },
+    "zod-object-require-one-of": {
+      "input_tokens": 1003,
+      "output_tokens": 262,
+      "total_tokens": 1265,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 1,
+      "cost_usd": 0.000231
+    },
+    "zod-parse-max-issues": {
+      "input_tokens": 959,
+      "output_tokens": 184,
+      "total_tokens": 1143,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 1,
+      "cost_usd": 0.000188
+    },
+    "zod-object-overlay": {
+      "input_tokens": 955,
+      "output_tokens": 293,
+      "total_tokens": 1248,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 1,
+      "cost_usd": 0.000242
+    }
+  },
+  "total": {
+    "input_tokens": 538289,
+    "output_tokens": 63326,
+    "total_tokens": 601615,
+    "cache_creation_input_tokens": 1197,
+    "cache_read_input_tokens": 11209,
+    "calls": 15,
+    "cost_usd": 1.439525
+  }
+}

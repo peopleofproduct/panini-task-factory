@@ -1,0 +1,40 @@
+[02:14:11] [run] factory 0.1.0 run_id=20261207-021411 repo=zod n=3 resume=False
+[02:14:11] [S1] env image panini-factory-env:zod-e8e206fa already built (dba47ffb1b84)
+[02:14:11] [S1] running full test suite inside env image (~1 min) — baseline 1/3
+[02:14:26] [S1] baseline 1: 5130/5130 green
+[02:14:26] [S1] running full test suite inside env image (~1 min) — baseline 2/3
+[02:14:41] [S1] baseline 2: 5130/5130 green
+[02:14:41] [S1] running full test suite inside env image (~1 min) — baseline 3/3
+[02:14:56] [S1] baseline 3: 5130/5130 green
+[02:14:57] [S1] pass_to_pass=5130 ids, api files=5
+[02:15:57] [cost] ideate | claude-haiku-5-5 | in=4757 cr=0 cw=0 out=13835 | $0.0074 | run $0.0074
+[02:15:57] [S2] proposed 12 candidates
+[02:15:59] [cost] novelty-judge | claude-haiku-5-5 | in=1278 cr=0 cw=0 out=157 | $0.0002 | run $0.0076
+[02:16:02] [cost] novelty-judge | claude-haiku-5-5 | in=1046 cr=0 cw=0 out=251 | $0.0002 | run $0.0078
+[02:16:02] [S3] accepted=2 rejected=10
+[02:16:02] [S4] selected 2 (axes=['numeric-money', 'object-collection']), reserve=0
+[02:16:42] [cost] spec | claude-sonnet-5-5 | in=4552 cr=0 cw=0 out=5447 | $0.0636 | run $0.0714
+[02:16:49] [cost] spec-review | claude-haiku-5-5 | in=4521 cr=0 cw=0 out=1404 | $0.0012 | run $0.0726
+[02:16:49] [S5b] zod-currency-amount: spec gates ['spec-review: missing ["The set of registered CurrencyCode values is never enumerated (only \'for example\' USD, JPY, BHD), so users cannot tell which codes are accepted at compile time or runtime.", \'ISO 4217 minor-unit exponents are given only for USD, JPY and BHD. The exponent for every other registered code is not stated, so observable scale limits for those codes are undefined.\', "Behaviour when min or max is itself malformed (for example \'1e3\', \'+5\', or \'5.\') is not specified: whether construction throws, and with what message, or whether the bound is silently ignored.", \'Behaviour when min is greater than max is not specified (for example, whether construction throws or every value fails).\', "The too_small issue for allowNegative: false lists minimum \'0\' but does not state whether inclusive: true is also set, unlike the min case, so the issue shape is incomplete.", \'The non-goals section is cut off mid-sentence, so any remaining public-contract statements there cannot be checked.\']']
+[02:17:23] [cost] spec | claude-sonnet-5-5 | in=4054 cr=0 cw=0 out=6191 | $0.0700 | run $0.1426
+[02:17:29] [cost] spec-review | claude-haiku-5-5 | in=4599 cr=0 cw=0 out=1177 | $0.0010 | run $0.1436
+[02:17:29] [S5b] zod-currency-amount: spec gates pass
+[02:20:36] [cost] implement | claude-sonnet-5-5 | in=930797 cr=15192 cw=633 out=16171 | $2.0264 | run $2.1700
+[02:22:11] [cost] testgen | claude-sonnet-5-5 | in=47485 cr=1833 cw=611 out=19040 | $0.2871 | run $2.4571
+[02:22:11] [S7] zod-currency-amount: validation round 0
+[02:22:17] [run] zod-currency-amount: pipeline error: docker exec panini-harvest-1796590331 bash -c cd /app && git apply /tmp/solution.patch && pnpm build >/dev/null 2>&1 failed:
+
+
+[02:22:52] [cost] spec | claude-sonnet-5-5 | in=4349 cr=0 cw=0 out=4950 | $0.0582 | run $2.5153
+[02:22:59] [cost] spec-review | claude-haiku-5-5 | in=4198 cr=0 cw=0 out=1284 | $0.0011 | run $2.5164
+[02:22:59] [S5b] zod-array-unique-by: spec gates ['spec-review: missing ["Edge case \'null / undefined element with a property-key selector\' is marked as an unconfirmed maintainer decision. It changes observable behaviour (throw vs. no throw, and what key is reported), so the public contract is not settled.", "Behaviour rule 8 (\'Standard check semantics\') defers when the check runs to other array checks, but does not state whether uniqueBy runs when some elements already failed the element schema. If it does run, the spec does not say what key is derived for an element that failed validation, which affects which duplicate_key issues appear."]']
+[02:23:28] [cost] spec | claude-sonnet-5-5 | in=3558 cr=0 cw=0 out=4999 | $0.0571 | run $2.5735
+[02:23:36] [cost] spec-review | claude-haiku-5-5 | in=4130 cr=0 cw=0 out=1364 | $0.0011 | run $2.5746
+[02:23:36] [S5b] zod-array-unique-by: spec gates ['spec-review: missing [\'Worked example H ends with `S.safeParse(["a", undefined])` and gives no expected result. The document does not state whether this passes or which issues it produces, so the example is incomplete.\']']
+[02:23:36] [funnel] 
+[02:23:36] [funnel] =================== FUNNEL ===================
+[02:23:36] [funnel] novelty-rejected : 10 (['zod-iban', 'zod-vin', 'zod-decimal-string', 'zod-object-require-one-of', 'zod-stable-issue-ids', 'zod-sensitive-input-redaction', 'zod-union-branch-labels', 'zod-switch-on', 'zod-json-schema-deprecated', 'zod-json-schema-read-write-only'])
+[02:23:36] [funnel] verdicts         : 2 (pass=0 fail=2)
+[02:23:36] [funnel] packaged         : []
+[02:23:36] [funnel] total LLM cost   : $2.5746
+[02:23:36] [funnel] ==============================================

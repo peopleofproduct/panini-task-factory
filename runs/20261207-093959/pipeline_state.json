@@ -1,0 +1,154 @@
+{
+  "phase": "done",
+  "per_candidate": {
+    "zod-gstin": {
+      "instruction": "/Users/ganesha/apps/panini-task-factory/runs/20261207-093959/spec-zod-gstin/instruction.md",
+      "spec_gate_ok": true,
+      "patch": "/Users/ganesha/apps/panini-task-factory/runs/20261207-093959/implement-zod-gstin/solution.patch",
+      "test_file": "/Users/ganesha/apps/panini-task-factory/runs/20261207-093959/testgen-zod-gstin/zod-gstin.test.ts",
+      "verdict": {
+        "task_id": "zod-gstin",
+        "passed": true,
+        "nop_reward": 0.0,
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "partial_reward": null,
+        "lint_rc": 0,
+        "repair_rounds": 0,
+        "failure_reason": null,
+        "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/20261207-093959/validate-zod-gstin/task"
+      }
+    },
+    "zod-max-issues": {
+      "instruction": "/Users/ganesha/apps/panini-task-factory/runs/20261207-093959/spec-zod-max-issues/instruction.md",
+      "spec_gate_ok": true,
+      "patch": "/Users/ganesha/apps/panini-task-factory/runs/20261207-093959/implement-zod-max-issues/solution.patch",
+      "test_file": "/Users/ganesha/apps/panini-task-factory/runs/20261207-093959/testgen-zod-max-issues/zod-max-issues.test.ts",
+      "verdict": {
+        "task_id": "zod-max-issues",
+        "passed": true,
+        "nop_reward": 0.0,
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "partial_reward": null,
+        "lint_rc": 0,
+        "repair_rounds": 0,
+        "failure_reason": null,
+        "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/20261207-093959/validate-zod-max-issues/task"
+      }
+    }
+  },
+  "picked": [
+    {
+      "id": "zod-gstin",
+      "axis": "string-format-checksum",
+      "title": "Add z.gstin() string format with GSTIN checksum validation",
+      "behaviour_rules": [
+        "z.gstin() returns a ZodCustomStringFormat with format 'gstin'",
+        "valid GSTINs pass; wrong checksum fails with custom error",
+        "check digit is computed mod-36 over the 14 payload characters"
+      ],
+      "api_signature": "z.gstin(): ZodCustomStringFormat<'gstin'>",
+      "examples": [
+        "z.gstin().parse('27AAPFU0939F1ZV')"
+      ],
+      "edge_cases": [
+        "lowercase rejected",
+        "14-char payload wrong checksum fails"
+      ],
+      "files_touched": [
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/core/registries.ts"
+      ]
+    },
+    {
+      "id": "zod-max-issues",
+      "axis": "error-reporting",
+      "title": "Add maxIssues parse option capping reported issues",
+      "behaviour_rules": [
+        "safeParse(input, { maxIssues: n }) caps error.issues at n",
+        "0 or negative cap yields an empty issue list but still fails"
+      ],
+      "api_signature": "ParseContext.maxIssues?: number",
+      "examples": [
+        "schema.safeParse(v, { maxIssues: 1 })"
+      ],
+      "edge_cases": [
+        "cap larger than issue count",
+        "nested issues count to same cap"
+      ],
+      "files_touched": [
+        "packages/zod/src/v4/core/parse.ts"
+      ]
+    }
+  ],
+  "reserve": [],
+  "novelty_rejected": [
+    {
+      "id": "zod-iban",
+      "reason": "upstream-grep",
+      "detail": {
+        "iban": [
+          "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+          "HEAD:packages/zod/src/v4/classic/schemas.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/iban.test.ts",
+          "HEAD:packages/zod/src/v4/core/api.ts",
+          "HEAD:packages/zod/src/v4/core/checks.ts",
+          "HEAD:packages/zod/src/v4/core/compile.ts",
+          "HEAD:packages/zod/src/v4/core/regexes.ts",
+          "HEAD:packages/zod/src/v4/core/schemas.ts",
+          "HEAD:packages/zod/src/v4/locales/ar.ts",
+          "HEAD:packages/zod/src/v4/locales/az.ts"
+        ]
+      },
+      "terms": [
+        "iban"
+      ]
+    },
+    {
+      "id": "zod-currency-code",
+      "reason": "upstream-grep",
+      "detail": {
+        "currencyCode": [
+          "HEAD:packages/zod/src/v4/classic/schemas.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/assignability.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/string.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/to-json-schema.test.ts",
+          "HEAD:packages/zod/src/v4/core/regexes.ts",
+          "HEAD:packages/zod/src/v4/mini/schemas.ts",
+          "HEAD:packages/zod/src/v4/mini/tests/string.test.ts"
+        ]
+      },
+      "terms": [
+        "currencyCode"
+      ]
+    },
+    {
+      "id": "zod-unique",
+      "reason": "upstream-grep",
+      "detail": {
+        "unique": [
+          "HEAD:packages/zod/src/v3/tests/branded.test.ts",
+          "HEAD:packages/zod/src/v3/types.ts",
+          "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/array.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/brand.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/deep-partial.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/discriminated-unions.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/from-json-schema.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/recursive-types.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/to-json-schema.test.ts"
+        ]
+      },
+      "terms": [
+        "unique"
+      ]
+    }
+  ]
+}

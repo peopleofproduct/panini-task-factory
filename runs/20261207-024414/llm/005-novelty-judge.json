@@ -1,0 +1,126 @@
+{
+  "ts": 1796592175.857065,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-iso6346-container\",\n  \"axis\": \"string-format-checksum\",\n  \"title\": \"Add containerNumber() validator for ISO 6346 shipping container identifiers\",\n  \"behaviour_rules\": [\n    \"containerNumber() accepts 11 characters: four uppercase letters (owner code plus category letter), six digits, and one check digit.\",\n    \"Letters map to values A=10 through Z=38, skipping 11, 22 and 33. Each character at position i (0-based) is multiplied by 2^i, and the check digit equals (sum mod 11) mod 10.\",\n    \"The category letter in position 3 is restricted to U, J or Z when the option { category: 'freight' } is passed; by default any letter is accepted.\",\n    \"Lowercase input and embedded spaces or hyphens are rejected.\"\n  ],\n  \"api_signature\": \"export function containerNumber(params?: string | (core.$ZodStringFormatParams & { category?: 'freight' | 'any' })): ZodContainerNumber;\",\n  \"examples\": [\n    \"z.containerNumber().parse('CSQU3054383') // ok: check digit 3\",\n    \"z.containerNumber().parse('CSQU3054384') // throws invalid_format\",\n    \"z.containerNumber({ category: 'freight' }).parse('CSQA3054383') // throws: category letter must be U, J or Z\"\n  ],\n  \"edge_cases\": [\n    \"A computed remainder of 10 maps to check digit 0 because the mod 10 step is applied after the mod 11 step.\",\n    \"Inputs with a valid checksum but an owner code containing a digit fail the format check.\",\n    \"The category restriction does not change the checksum, so a valid number with category Q fails only under the freight option.\",\n    \"The 10-character form without a check digit is rejected.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/core/regexes.ts\",\n    \"packages/zod/src/v4/core/checks.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-iso6346-container",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 10952,
+    "stop_reason": "end_turn",
+    "session_id": "0fc8d3c3-b8d0-43ea-8fa7-7ca1157c8d2e",
+    "total_cost_usd": 0.0027158549999999997,
+    "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 538,
+      "cache_read_input_tokens": 22332,
+      "output_tokens": 134,
+      "output_tokens_details": {
+        "thinking_tokens": 125
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 538
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 4,
+          "output_tokens": 134,
+          "cache_read_input_tokens": 22332,
+          "cache_creation_input_tokens": 538,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 538,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 1384,
+        "cacheReadInputTokens": 98828,
+        "cacheCreationInputTokens": 8275,
+        "webSearchRequests": 0,
+        "costUSD": 0.0027158549999999997,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 739,
+        "cacheCreationEphemeral5mInputTokens": 8275,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "origin": {
+      "kind": "task-notification",
+      "producer": "session-task",
+      "runId": "0mxcch34l-a47e6f20"
+    },
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 1757,
+    "type": "result",
+    "duration_ms": 1779,
+    "uuid": "4b821f53-16e5-42b0-9de3-1826bbdbdd22",
+    "ttft_stream_ms": 1057,
+    "time_to_request_ms": 45,
+    "first_content_frame_ms": 1058,
+    "queued_turn_count": 0,
+    "result_index": 1
+  },
+  "usage": {
+    "input_tokens": 4,
+    "output_tokens": 134,
+    "cache_creation_input_tokens": 538,
+    "cache_read_input_tokens": 22332,
+    "total_tokens": 138
+  }
+}

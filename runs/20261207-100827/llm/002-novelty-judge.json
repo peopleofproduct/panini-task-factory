@@ -1,0 +1,19 @@
+{
+  "ts": 1796618355.340021,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "mock",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-gstin\",\n  \"axis\": \"string-format-checksum\",\n  \"title\": \"Add z.gstin() string format with GSTIN checksum validation\",\n  \"behaviour_rules\": [\n    \"z.gstin() returns a ZodCustomStringFormat with format 'gstin'\",\n    \"valid GSTINs pass; wrong checksum fails with custom error\",\n    \"check digit is computed mod-36 over the 14 payload characters\"\n  ],\n  \"api_signature\": \"z.gstin(): ZodCustomStringFormat<'gstin'>\",\n  \"examples\": [\n    \"z.gstin().parse('27AAPFU0939F1ZV')\"\n  ],\n  \"edge_cases\": [\n    \"lowercase rejected\",\n    \"14-char payload wrong checksum fails\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/registries.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-gstin",
+  "response": "{\"novel\": true}",
+  "cache_hit": true,
+  "usage": {
+    "input_tokens": 2600,
+    "output_tokens": 40,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 2640
+  }
+}

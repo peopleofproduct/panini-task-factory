@@ -1,0 +1,35 @@
+{
+  "ts": 1796588728.594986,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "anthropic-api",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-object-overlay\",\n  \"axis\": \"composition-union\",\n  \"title\": \"Add overlay() object method that intersects per-key schemas instead of replacing them\",\n  \"behaviour_rules\": [\n    \"Adds a .overlay(partialShape) method to ZodObject that returns a new object schema with the same config as the receiver.\",\n    \"For each key present in partialShape that also exists in the receiver, the resulting key schema is an intersection of the receiver's key schema and the overlay schema.\",\n    \"For keys present only in partialShape, the overlay schema is added as a new key with its own optionality.\",\n    \"Keys in the receiver that are absent from partialShape are retained unchanged.\",\n    \"The inferred output type is the per-key intersection of input types for overlapping keys.\"\n  ],\n  \"api_signature\": \"overlay<S extends $ZodLooseShape>(partialShape: S): ZodObject<OverlayShape<Shape, S>, Config>;\",\n  \"examples\": [\n    \"const base = z.object({ age: z.number() }); base.overlay({ age: z.number().min(18) })\",\n    \"z.object({ tags: z.array(z.string()) }).overlay({ tags: z.array(z.string().min(1)) }).parse({ tags: ['a'] })\"\n  ],\n  \"edge_cases\": [\n    \"If a key is optional in the receiver and required in the overlay, the result is required.\",\n    \"Intersecting two objects with conflicting catchall configs is resolved by keeping the receiver's config.\",\n    \"An overlay key whose schema is a pipe or transform is intersected at the output of both sides and may not round-trip.\",\n    \"Calling overlay with an empty object returns a schema equal in behaviour to the receiver.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/schemas.ts\",\n    \"packages/zod/src/v4/core/util.ts\",\n    \"packages/zod/src/v4/core/api.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-object-overlay",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "stop_reason": "end_turn",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 955,
+      "output_tokens": 293,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    }
+  },
+  "usage": {
+    "input_tokens": 955,
+    "output_tokens": 293,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 1248
+  }
+}

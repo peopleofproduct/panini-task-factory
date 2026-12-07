@@ -1,0 +1,121 @@
+{
+  "ts": 1796594019.137364,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-cusip\",\n  \"axis\": \"string-format-checksum\",\n  \"title\": \"Add cusip() string format with CUSIP check-digit validation\",\n  \"behaviour_rules\": [\n    \"Accepts exactly 9 characters: the first 8 are data characters from [0-9A-Z*@#] and the 9th is a digit check digit.\",\n    \"Character values: digits map to their face value, A-Z map to 10-35, '*' maps to 36, '@' maps to 37, '#' maps to 38.\",\n    \"For zero-based indices 1, 3, 5 and 7 (odd positions), multiply the value by 2 and replace the product with its digit sum (for example 14 becomes 5). Sum all eight terms.\",\n    \"Expected check digit is (10 - (sum mod 10)) mod 10. The input is valid only when the 9th character equals this value.\",\n    \"Rejects lowercase input.\"\n  ],\n  \"api_signature\": \"export function cusip(params?: string | core.$ZodStringFormatParams): ZodCUSIP;\",\n  \"examples\": [\n    \"cusip().parse('037833100'); // ok (Apple Inc. CUSIP)\",\n    \"cusip().parse('037833101'); // throws: check digit mismatch\",\n    \"cusip().parse('12345*AB#'); // ok only if the computed check digit equals 'B'\"\n  ],\n  \"edge_cases\": [\n    \"'*', '@' and '#' are valid data characters but are not valid in the check-digit position.\",\n    \"Eight or ten characters are rejected.\",\n    \"Lowercase letters are rejected.\",\n    \"A check digit computed as 10 is not possible because the formula reduces mod 10.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/regexes.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/classic/external.ts\",\n    \"packages/zod/src/v4/classic/tests/cusip.test.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-cusip",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 4337,
+    "stop_reason": "end_turn",
+    "session_id": "63194b5c-2236-4ef3-8c2e-fbb0ea311673",
+    "total_cost_usd": 0.0010854,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 5058,
+      "cache_read_input_tokens": 14595,
+      "output_tokens": 614,
+      "output_tokens_details": {
+        "thinking_tokens": 605
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 5058
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 614,
+          "cache_read_input_tokens": 14595,
+          "cache_creation_input_tokens": 5058,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 5058,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 614,
+        "cacheReadInputTokens": 14595,
+        "cacheCreationInputTokens": 5058,
+        "webSearchRequests": 0,
+        "costUSD": 0.0010854,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 605,
+        "cacheCreationEphemeral5mInputTokens": 5058,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 4798,
+    "type": "result",
+    "duration_ms": 4821,
+    "uuid": "61f62b44-f42c-4714-b91d-9749a1f70217",
+    "ttft_stream_ms": 1488,
+    "time_to_request_ms": 482,
+    "first_content_frame_ms": 1488,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 614,
+    "cache_creation_input_tokens": 5058,
+    "cache_read_input_tokens": 14595,
+    "total_tokens": 616
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "ts": 1796592352.8000278,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-issue-dedupe\",\n  \"axis\": \"error-reporting\",\n  \"title\": \"Add dedupeIssues() error option that collapses repeated identical issues\",\n  \"behaviour_rules\": [\n    \"When z.config or a parse option sets dedupeIssues: true, issues with the same code, path, and message are emitted only once in the final ZodError.\",\n    \"Two issues are identical only if code, path (element by element), message and the params object (deep-equal by JSON serialisation) all match.\",\n    \"The first occurrence is kept and its position in the issue list is preserved.\",\n    \"Deduplication runs after all union branch errors are merged, so a union that fails identically in several branches reports the issue once.\",\n    \"With dedupeIssues off, behaviour is unchanged.\"\n  ],\n  \"api_signature\": \"export interface ParseParams { dedupeIssues?: boolean }\\n// core.parse(schema, data, { dedupeIssues: true }) and z.config({ dedupeIssues: true })\",\n  \"examples\": [\n    \"z.array(z.string().min(3)).parse(['a', 'b']) // two min issues at [0] and [1], not deduplicated\",\n    \"z.union([z.string().min(3), z.string().min(5)]).parse('a', { dedupeIssues: true }) // two issues with different messages, both kept\"\n  ],\n  \"edge_cases\": [\n    \"Issues at different array indices are never considered duplicates.\",\n    \"Params containing functions or undefined values are compared by their JSON serialisation, so two functions with different bodies compare equal.\",\n    \"Deduplication does not change the issue count returned by .flatten() beyond the removed duplicates.\",\n    \"Setting dedupeIssues together with abortEarly keeps at most one issue.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/errors.ts\",\n    \"packages/zod/src/v4/core/parse.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/core/util.ts\",\n    \"packages/zod/src/v4/classic/errors.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-issue-dedupe",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 4990,
+    "stop_reason": "end_turn",
+    "session_id": "c7f2a043-8180-4948-99ad-a60d7816f193",
+    "total_cost_usd": 0.0012062750000000001,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 5085,
+      "cache_read_input_tokens": 14595,
+      "output_tokens": 849,
+      "output_tokens_details": {
+        "thinking_tokens": 840
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 5085
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 849,
+          "cache_read_input_tokens": 14595,
+          "cache_creation_input_tokens": 5085,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 5085,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 849,
+        "cacheReadInputTokens": 14595,
+        "cacheCreationInputTokens": 5085,
+        "webSearchRequests": 0,
+        "costUSD": 0.0012062750000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 840,
+        "cacheCreationEphemeral5mInputTokens": 5085,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 5517,
+    "type": "result",
+    "duration_ms": 5541,
+    "uuid": "1d45055c-49ba-4306-b5ce-0e61e26ced72",
+    "ttft_stream_ms": 1518,
+    "time_to_request_ms": 549,
+    "first_content_frame_ms": 1519,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 849,
+    "cache_creation_input_tokens": 5085,
+    "cache_read_input_tokens": 14595,
+    "total_tokens": 851
+  }
+}

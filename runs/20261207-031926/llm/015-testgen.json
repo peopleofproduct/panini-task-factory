@@ -1,0 +1,121 @@
+{
+  "ts": 1796594323.883209,
+  "stage": "testgen",
+  "model": "claude-sonnet-5-5",
+  "backend": "claude-cli",
+  "cwd": "/Users/ganesha/apps/panini-task-factory/runs/_shared/repo",
+  "system": "You are a zod maintainer writing feature tests in vitest for a new\nfeature described by an instruction document. You have NOT seen any\nimplementation \u2014 derive assertions only from the documented public contract.\nCover runtime behaviour with expect() AND TypeScript types with\nexpectTypeOf(); a solution that runs but has wrong types must fail. Follow\nthe existing test-file style exactly. Output ONLY the test file contents.",
+  "prompt": "Write ONE vitest feature test file for the feature specified below.\n\nRules:\n- Runtime assertions via expect(); type assertions via expectTypeOf().\n- Cover the documented behaviour rules, error codes, edge cases, and the\n  type-level contract (inferred types, literal format/type fields).\n- Import style and helpers must match the reference tests shown.\n- The file will be placed in packages/zod/src/v4/classic/tests/.\n- Output ONLY the TypeScript source of the test file.\n\n=== reference test style (existing files, for style only) ===\n=== anyunknown.test.ts (style reference) ===\nimport { expect, expectTypeOf, test } from \"vitest\";\n\nimport * as z from \"zod/v4\";\n\ntest(\"check any inference\", () => {\n  const t1 = z.any();\n  t1.optional();\n  t1.nullable();\n  type t1 = z.infer<typeof t1>;\n  expectTypeOf<t1>().toEqualTypeOf<any>();\n});\n\ntest(\"check unknown inference\", () => {\n  const t1 = z.unknown();\n  t1.optional();\n  t1.nullable();\n  type t1 = z.infer<typeof t1>;\n  expectTypeOf<t1>().toEqualTypeOf<unknown>();\n});\n\ntest(\"check never inference\", () => {\n  const t1 = z.never();\n  expect(() => t1.parse(undefined)).toThrow();\n  expect(() => t1.parse(\"asdf\")).toThrow();\n  expect(() => t1.parse(null)).toThrow();\n});\n\n\n=== apply.test.ts (style reference) ===\nimport { expect, expectTypeOf, test } from \"vitest\";\n\nimport * as z from \"zod/v4\";\n\ntest(\"basic apply (object)\", () => {\n  const schema = z\n    .object({\n      a: z.number(),\n      b: z.string(),\n    })\n    .apply((s) => s.omit({ b: true }))\n    .apply((s) => s.extend({ c: z.boolean() }));\n\n  expect(z.toJSONSchema(schema)).toMatchInlineSnapshot(`\n    {\n      \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n      \"additionalProperties\": false,\n      \"properties\": {\n        \"a\": {\n          \"type\": \"number\",\n        },\n        \"c\": {\n          \"type\": \"boolean\",\n        },\n      },\n      \"required\": [\n        \"a\",\n        \"c\",\n      ],\n      \"type\": \"object\",\n    }\n  `);\n  expectTypeOf<z.infer<typeof schema>>().toEqualTypeOf<{\n    a: number;\n    c: boolean;\n  }>();\n});\n\ntest(\"basic apply (number)\", () => {\n  const setCommonNumberChecks = <T extends z.ZodNumber>(schema: T) => {\n    return schema.min(0).max(100);\n  };\n\n  const schema = z.number().apply(setCommonNumberChecks).nullable();\n\n  expect(() => schema.parse(-1)).toThrowError();\n  expect(() => schema.parse(101)).toThrowError();\n  expect(schema.parse(0)).toBe(0);\n  expect(schema.parse(null)).toBe(null);\n  expectTypeOf<z.infer<typeof schema>>().toEqualTypeOf<number | null>();\n});\n\ntest(\"The callback's return value becomes the apply's return value.\", () => {\n  const symbol = Symbol();\n  const result = z.number().apply(() => symbol);\n\n  expect(result).toBe(symbol);\n  expectTypeOf<typeof result>().toEqualTypeOf<symbol>();\n});\n\ntest(\"apply forwards extra args to the callback\", () => {\n  const withDefault = <TSchema extends z.ZodType>(schema: TSchema, defaultValue: z.output<TSchema>) => {\n    return schema.nullish().transform((x) => x ?? defaultValue);\n  };\n\n  const schema = z.string().apply(withDefault, \"default-id\");\n\n  expect(schema.parse(undefined)).toBe(\"default-id\");\n  expect(schema.parse(null)).toBe(\"default-id\");\n  expect(schema.parse(\"value\")).toBe(\"value\");\n  expectTypeOf<z.infer<typeof schema>>().toEqualTypeOf<string>();\n});\n\ntest(\"apply type-checks the extra args\", () => {\n  const withMin = (schema: z.ZodString, n: number) => schema.min(n);\n\n  expect(z.string().apply(withMin, 3).parse(\"abcd\")).toBe(\"abcd\");\n  expectTypeOf(z.number().apply<z.ZodNumber>((schema) => schema.min(0))).toEqualTypeOf<z.ZodNumber>();\n\n  // @ts-expect-error wrong arg type\n  z.string().apply(withMin, \"3\");\n  // @ts-expect-error missing arg\n  z.string().apply(withMin);\n  // @ts-expect-error extra arg for a single-parameter callback\n  z.string().apply((schema: z.ZodString) => schema, 3);\n});\n\n\n=== instruction.md (the specification \u2014 the ONLY source of truth) ===\n# `z.cusip()`: CUSIP string format\n\n## Summary\n\nAdd a string-format schema, `cusip()`, that validates a CUSIP (Committee on Uniform Securities Identification Procedures) identifier, including its check digit. The check digit follows the standard CUSIP algorithm, the modulus 10 \"double-add-double\" method. Every weighted term is reduced to its decimal digit sum, whatever its index. The schema sits alongside the other string formats, such as `creditCard()`, `jwt()` and `ulid()`. It is also available as a top-level export and under the `z` namespace.\n\n## Public API\n\n```ts\nexport function cusip(params?: string | core.$ZodStringFormatParams): ZodCUSIP;\n```\n\n- `ZodCUSIP` is a new exported schema class and type. It is a string-format schema like `ZodCreditCard` or `ZodJWT`, so it inherits the usual string-format methods.\n- `params` follows the other format constructors:\n  - A string is shorthand for `{ error: string }`.\n  - An object may carry `error`, `message`, `abort`, `when` and the other standard format params.\n- Parsing success returns the input `string` unchanged. There is no trimming, case-folding or other transformation.\n\n```ts\nimport * as z from \"zod\";\n\nconst schema = z.cusip();          // ZodCUSIP\ntype T = z.infer<typeof schema>;   // string\nz.cusip(\"Not a CUSIP\");            // custom error message\nz.cusip({ error: \"Bad CUSIP\" });   // equivalent object form\n```\n\n## Behaviour rules\n\nAn input is valid only if all of the following hold.\n\n1. **Type.** It is a `string`. Any other type fails the same way every string schema does, with `invalid_type` and expected `string`.\n2. **Length and alphabet.** It is exactly 9 characters.\n   - Characters 1\u20138 (indices 0\u20137) are data characters from `[0-9A-Z*@#]`.\n   - Character 9 (index 8) is a decimal digit `0`\u2013`9`, the check digit.\n3. **Case.** Lowercase letters are rejected. No normalisation is applied.\n4. **Character values.**\n\n   | Character | Value |\n   |---|---|\n   | `0`\u2013`9` | face value, 0\u20139 |\n   | `A`\u2013`Z` | 10\u201335 (`A`=10 \u2026 `Z`=35) |\n   | `*` | 36 |\n   | `@` | 37 |\n   | `#` | 38 |\n\n5. **Weighting (standard CUSIP).** Compute a term for each of the 8 data characters.\n   - At indices 1, 3, 5 and 7, first multiply the value by 2.\n   - At indices 0, 2, 4 and 6, the value is used as-is.\n   - At every index, replace the resulting number with its decimal digit sum, `floor(n / 10) + (n mod 10)`. For example, 10 \u2192 1, 14 \u2192 5, 36 \u2192 9, 38 \u2192 11 and 72 \u2192 9. Numbers below 10 are unchanged.\n   - Sum all eight terms.\n6. **Check digit.** The expected check digit is `(10 - (sum mod 10)) mod 10`. The input is valid only if its 9th character, read as a digit, equals this value.\n\nIf any rule fails, one issue is reported, with no per-rule breakdown.\n\n## Errors and issues\n\nA failing string input produces a single issue:\n\n```ts\n{\n  code: \"invalid_format\",\n  format: \"cusip\",\n  origin: \"string\",\n  input: \"<the input>\",\n  message: \"Invalid CUSIP\",\n  path: []\n}\n```\n\n- Default message: `Invalid CUSIP`. A custom `error` or `message` param overrides it in the usual way.\n- A non-string input produces `invalid_type` with the standard message, for example `Invalid input: expected string, received number`.\n\n## Worked examples\n\nAll are checkable by hand.\n\n| Input | Result | Reason |\n|---|---|---|\n| `037833100` | valid | Values 0,3,7,8,3,3,1,0. Terms are 0, 3\u00b72=6, 7, 8\u00b72=16\u21927, 3, 3\u00b72=6, 1, 0. Sum 30, expected check digit 0. |\n| `037833101` | invalid | Same data, check digit 1 \u2260 0. |\n| `12345*AB5` | valid | Values 1,2,3,4,5,36,10,11. Terms are 1, 2\u00b72=4, 3, 4\u00b72=8, 5, 36\u00b72=72\u21929, 10\u21921, 11\u00b72=22\u21924. Sum 35, expected check digit (10\u22125) mod 10 = 5. |\n| `12345*AB6` | invalid | Expected check digit is 5. |\n| `12345*AB#` | invalid | `#` is not allowed in the check-digit position. |\n| `03783310` | invalid | 8 characters. |\n| `0378331000` | invalid | 10 characters. |\n| `03783310a` | invalid | Check digit is not a digit. |\n| `abcdefgh0` | invalid | Lowercase data characters. |\n| `` (empty string) | invalid | Length. |\n\n```ts\nz.cusip().parse(\"037833100\");      // \"037833100\"\nz.cusip().safeParse(\"037833101\");  // { success: false, error: ZodError (code \"invalid_format\", format \"cusip\") }\nz.cusip().safeParse(123);          // { success: false, ... code \"invalid_type\" }\n```\n\n## Edge cases\n\n- `*`, `@` and `#` are valid data characters but never valid as the check digit.\n- Lengths other than 9 are rejected, even if the 9-character prefix or suffix would be valid.\n- Lowercase letters are rejected anywhere in the string.\n- A letter at an even index (0, 2, 4, 6) is digit-summed like any other term, so `A` (10) contributes 1. Real-world CUSIPs with letters at any position validate.\n- The formula's outer `mod 10` means the check digit is always 0\u20139.\n- Leading or trailing whitespace is not stripped, so the input is invalid.\n\n## Non-goals\n\n- No ISIN, CINS or SEDOL support, and no CUSIP-to-ISIN conversion.\n- No lookup of whether the identifier is actually issued, and no network or registry access.\n- No case-insensitive mode and no lowercase normalisation.\n- No parsing into issuer, issue and check components.\n- No options for relaxed length or an optional check digit.\n- No changes to existing formats or error messages.\n\n",
+  "candidate": "zod-cusip",
+  "response": "import { expect, expectTypeOf, test } from \"vitest\";\n\nimport * as z from \"zod/v4\";\n\ntest(\"cusip: valid values\", () => {\n  const schema = z.cusip();\n  for (const v of [\n    \"037833100\",\n    \"12345*AB5\",\n    \"594918104\",\n    \"38259P508\",\n    \"A00000009\",\n    \"0A0000008\",\n    \"*00000001\",\n    \"@00000009\",\n    \"#00000009\",\n  ]) {\n    expect(schema.parse(v)).toBe(v);\n  }\n});\n\ntest(\"cusip: invalid check digit\", () => {\n  const schema = z.cusip();\n  for (const v of [\"037833101\", \"12345*AB6\", \"A00000000\", \"12345*AB#\"]) {\n    expect(schema.safeParse(v).success).toBe(false);\n  }\n});\n\ntest(\"cusip: length, alphabet, case, whitespace\", () => {\n  const schema = z.cusip();\n  for (const v of [\n    \"\",\n    \"03783310\",\n    \"0378331000\",\n    \"03783310a\",\n    \"abcdefgh0\",\n    \"a37833100\",\n    \"037833100 \",\n    \" 037833100\",\n    \"037833100\\n\",\n    \"0378331_0\",\n  ]) {\n    expect(schema.safeParse(v).success).toBe(false);\n  }\n});\n\ntest(\"cusip: issue shape\", () => {\n  const result = z.cusip().safeParse(\"037833101\");\n  expect(result.success).toBe(false);\n  expect(result.error!.issues).toHaveLength(1);\n  expect(result.error!.issues[0]).toMatchObject({\n    code: \"invalid_format\",\n    format: \"cusip\",\n    origin: \"string\",\n    input: \"037833101\",\n    message: \"Invalid CUSIP\",\n    path: [],\n  });\n});\n\ntest(\"cusip: non-string input\", () => {\n  const result = z.cusip().safeParse(123);\n  expect(result.success).toBe(false);\n  expect(result.error!.issues[0]).toMatchObject({\n    code: \"invalid_type\",\n    expected: \"string\",\n    message: \"Invalid input: expected string, received number\",\n  });\n  expect(z.cusip().safeParse(null).success).toBe(false);\n  expect(z.cusip().safeParse(undefined).success).toBe(false);\n});\n\ntest(\"cusip: custom error params\", () => {\n  expect(z.cusip(\"Not a CUSIP\").safeParse(\"bad\").error!.issues[0].message).toBe(\"Not a CUSIP\");\n  expect(z.cusip({ error: \"Bad CUSIP\" }).safeParse(\"bad\").error!.issues[0].message).toBe(\"Bad CUSIP\");\n  expect(z.cusip({ message: \"Msg CUSIP\" }).safeParse(\"bad\").error!.issues[0].message).toBe(\"Msg CUSIP\");\n});\n\ntest(\"cusip: composes with string-format wrappers\", () => {\n  const schema = z.cusip().optional();\n  expect(schema.parse(undefined)).toBe(undefined);\n  expect(schema.parse(\"037833100\")).toBe(\"037833100\");\n  expect(schema.safeParse(\"037833101\").success).toBe(false);\n});\n\ntest(\"cusip: exports and types\", () => {\n  const schema = z.cusip();\n  expect(schema).toBeInstanceOf(z.ZodCUSIP);\n  expect(schema).toBeInstanceOf(z.ZodType);\n  expectTypeOf(schema).toEqualTypeOf<z.ZodCUSIP>();\n  expectTypeOf<z.infer<typeof schema>>().toEqualTypeOf<string>();\n  expectTypeOf<z.input<typeof schema>>().toEqualTypeOf<string>();\n  expectTypeOf(z.cusip).returns.toEqualTypeOf<z.ZodCUSIP>();\n});",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 12857,
+    "stop_reason": "end_turn",
+    "session_id": "72df09a1-7407-4910-b6b7-96113ce0ffa2",
+    "total_cost_usd": 0.0638871,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 17225,
+      "cache_read_input_tokens": 12906,
+      "output_tokens": 1953,
+      "output_tokens_details": {
+        "thinking_tokens": 677
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 17225
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1953,
+          "cache_read_input_tokens": 12906,
+          "cache_creation_input_tokens": 17225,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 17225,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 1953,
+        "cacheReadInputTokens": 12906,
+        "cacheCreationInputTokens": 17225,
+        "webSearchRequests": 0,
+        "costUSD": 0.0638871,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 677,
+        "cacheCreationEphemeral5mInputTokens": 17225,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "import { expect, expectTypeOf, test } from \"vitest\";\n\nimport * as z from \"zod/v4\";\n\ntest(\"cusip: valid values\", () => {\n  const schema = z.cusip();\n  for (const v of [\n    \"037833100\",\n    \"12345*AB5\",\n    \"594918104\",\n    \"38259P508\",\n    \"A00000009\",\n    \"0A0000008\",\n    \"*00000001\",\n    \"@00000009\",\n    \"#00000009\",\n  ]) {\n    expect(schema.parse(v)).toBe(v);\n  }\n});\n\ntest(\"cusip: invalid check digit\", () => {\n  const schema = z.cusip();\n  for (const v of [\"037833101\", \"12345*AB6\", \"A00000000\", \"12345*AB#\"]) {\n    expect(schema.safeParse(v).success).toBe(false);\n  }\n});\n\ntest(\"cusip: length, alphabet, case, whitespace\", () => {\n  const schema = z.cusip();\n  for (const v of [\n    \"\",\n    \"03783310\",\n    \"0378331000\",\n    \"03783310a\",\n    \"abcdefgh0\",\n    \"a37833100\",\n    \"037833100 \",\n    \" 037833100\",\n    \"037833100\\n\",\n    \"0378331_0\",\n  ]) {\n    expect(schema.safeParse(v).success).toBe(false);\n  }\n});\n\ntest(\"cusip: issue shape\", () => {\n  const result = z.cusip().safeParse(\"037833101\");\n  expect(result.success).toBe(false);\n  expect(result.error!.issues).toHaveLength(1);\n  expect(result.error!.issues[0]).toMatchObject({\n    code: \"invalid_format\",\n    format: \"cusip\",\n    origin: \"string\",\n    input: \"037833101\",\n    message: \"Invalid CUSIP\",\n    path: [],\n  });\n});\n\ntest(\"cusip: non-string input\", () => {\n  const result = z.cusip().safeParse(123);\n  expect(result.success).toBe(false);\n  expect(result.error!.issues[0]).toMatchObject({\n    code: \"invalid_type\",\n    expected: \"string\",\n    message: \"Invalid input: expected string, received number\",\n  });\n  expect(z.cusip().safeParse(null).success).toBe(false);\n  expect(z.cusip().safeParse(undefined).success).toBe(false);\n});\n\ntest(\"cusip: custom error params\", () => {\n  expect(z.cusip(\"Not a CUSIP\").safeParse(\"bad\").error!.issues[0].message).toBe(\"Not a CUSIP\");\n  expect(z.cusip({ error: \"Bad CUSIP\" }).safeParse(\"bad\").error!.issues[0].message).toBe(\"Bad CUSIP\");\n  expect(z.cusip({ message: \"Msg CUSIP\" }).safeParse(\"bad\").error!.issues[0].message).toBe(\"Msg CUSIP\");\n});\n\ntest(\"cusip: composes with string-format wrappers\", () => {\n  const schema = z.cusip().optional();\n  expect(schema.parse(undefined)).toBe(undefined);\n  expect(schema.parse(\"037833100\")).toBe(\"037833100\");\n  expect(schema.safeParse(\"037833101\").success).toBe(false);\n});\n\ntest(\"cusip: exports and types\", () => {\n  const schema = z.cusip();\n  expect(schema).toBeInstanceOf(z.ZodCUSIP);\n  expect(schema).toBeInstanceOf(z.ZodType);\n  expectTypeOf(schema).toEqualTypeOf<z.ZodCUSIP>();\n  expectTypeOf<z.infer<typeof schema>>().toEqualTypeOf<string>();\n  expectTypeOf<z.input<typeof schema>>().toEqualTypeOf<string>();\n  expectTypeOf(z.cusip).returns.toEqualTypeOf<z.ZodCUSIP>();\n});",
+    "ttft_ms": 6801,
+    "type": "result",
+    "duration_ms": 12898,
+    "uuid": "c5559d8b-be12-49db-a138-08e05ebacd08",
+    "ttft_stream_ms": 1510,
+    "time_to_request_ms": 35,
+    "first_content_frame_ms": 1511,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 1953,
+    "cache_creation_input_tokens": 17225,
+    "cache_read_input_tokens": 12906,
+    "total_tokens": 1955
+  }
+}

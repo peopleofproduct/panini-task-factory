@@ -1,0 +1,121 @@
+{
+  "ts": 1796594160.429087,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-issue-severity\",\n  \"axis\": \"error-reporting\",\n  \"title\": \"Add warning-severity issues and parseWithWarnings() so parsing can succeed while reporting non-fatal findings\",\n  \"behaviour_rules\": [\n    \"warn(predicate, params) creates a check whose failing issues have severity 'warning' instead of 'error'.\",\n    \"parseWithWarnings(schema, data) returns { success: true, data, warnings } when no error-severity issues occur, even if warnings exist.\",\n    \"When error-severity issues occur, it returns { success: false, error, warnings }. error contains only error-severity issues, and warnings contains only warning-severity issues.\",\n    \"Plain parse() and safeParse() ignore warning-severity issues: they do not throw and do not change success.\",\n    \"Warning checks run only when the value has passed the base schema, matching the behaviour of ordinary checks.\"\n  ],\n  \"api_signature\": \"export function warn<T>(fn: (value: T) => boolean, params?: string | (core.CheckParams & { message?: string })): core.$ZodCheck<T>;\\nexport function parseWithWarnings<T extends core.$ZodType>(schema: T, data: unknown, params?: core.ParseContext): { success: true; data: core.output<T>; warnings: ZodIssue[] } | { success: false; error: ZodError; warnings: ZodIssue[] };\",\n  \"examples\": [\n    \"const Name = z.string().check(warn(s => s.length <= 20, { message: 'name is long' }));\",\n    \"parseWithWarnings(Name, 'abcdefghijklmnopqrstuvwxyz');\",\n    \"// { success: true, data: '...', warnings: [{ code: 'custom', severity: 'warning', message: 'name is long', path: [] }] }\"\n  ],\n  \"edge_cases\": [\n    \"A warn check with an async predicate throws at parse time, consistent with synchronous parsing.\",\n    \"A value that fails the base schema produces errors only, with no warnings.\",\n    \"Warnings nested inside a union branch are reported only for the branch that matched.\",\n    \"The severity field is added to the issue type; existing consumers that ignore unknown fields are not affected.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/errors.ts\",\n    \"packages/zod/src/v4/core/parse.ts\",\n    \"packages/zod/src/v4/core/checks.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/classic/checks.ts\",\n    \"packages/zod/src/v4/classic/parse.ts\",\n    \"packages/zod/src/v4/classic/tests/warnings.test.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-issue-severity",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 9642,
+    "stop_reason": "end_turn",
+    "session_id": "465281ad-ec6f-465b-962b-e24e3d2ad8fd",
+    "total_cost_usd": 0.0133059,
+    "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 7396,
+      "cache_read_input_tokens": 34470,
+      "output_tokens": 619,
+      "output_tokens_details": {
+        "thinking_tokens": 515
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 7396
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 120,
+          "cache_read_input_tokens": 19875,
+          "cache_creation_input_tokens": 2116,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 2116,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 13887,
+        "outputTokens": 1296,
+        "cacheReadInputTokens": 34470,
+        "cacheCreationInputTokens": 7396,
+        "webSearchRequests": 1,
+        "costUSD": 0.0133059,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 651,
+        "cacheCreationEphemeral5mInputTokens": 7396,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 2,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 3605,
+    "type": "result",
+    "duration_ms": 10131,
+    "uuid": "17d2012b-0620-4fef-9178-93c528f6ad49",
+    "ttft_stream_ms": 1503,
+    "time_to_request_ms": 473,
+    "first_content_frame_ms": 1503,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 4,
+    "output_tokens": 619,
+    "cache_creation_input_tokens": 7396,
+    "cache_read_input_tokens": 34470,
+    "total_tokens": 623
+  }
+}

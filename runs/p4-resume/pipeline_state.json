@@ -1,0 +1,42 @@
+{
+  "phase": "done",
+  "picked": [
+    {
+      "id": "zod-gstin",
+      "axis": "string-format-checksum",
+      "title": "Add z.gstin() string format with GSTIN checksum validation",
+      "behaviour_rules": [
+        "z.gstin() returns a ZodCustomStringFormat with format 'gstin'",
+        "valid GSTINs pass; wrong checksum fails with custom error",
+        "check digit is computed mod-36 over the 14 payload characters"
+      ],
+      "api_signature": "z.gstin(): ZodCustomStringFormat<'gstin'>",
+      "examples": [
+        "z.gstin().parse('27AAPFU0939F1ZV')"
+      ],
+      "edge_cases": [
+        "lowercase rejected",
+        "14-char payload wrong checksum fails"
+      ],
+      "files_touched": [
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/core/registries.ts"
+      ]
+    }
+  ],
+  "reserve": [],
+  "novelty_rejected": [],
+  "per_candidate": {
+    "zod-gstin": {
+      "instruction": "/Users/ganesha/apps/panini-task-factory/runs/20261204-181743/spec-zod-gstin/instruction.md",
+      "spec_gate_ok": true,
+      "patch": "/Users/ganesha/apps/panini-task-factory/runs/p4-resume/implement-zod-gstin/solution.patch",
+      "test_file": "/Users/ganesha/apps/panini-task-factory/runs/p4-resume/testgen-zod-gstin/zod-gstin.test.ts",
+      "verdict": {
+        "task_id": "zod-gstin",
+        "passed": false,
+        "failure_reason": "pipeline error: harvest run produced no results JSON"
+      }
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "ts": 1796594216.318649,
+  "stage": "spec-review",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "You are reviewing a task instruction for completeness before an\nengineer implements it. Decide whether the document alone contains enough to\nimplement the feature precisely.\n\nCANDIDATE SPEC:\n{\n  \"id\": \"zod-cusip\",\n  \"axis\": \"string-format-checksum\",\n  \"title\": \"Add cusip() string format with CUSIP check-digit validation\",\n  \"behaviour_rules\": [\n    \"Accepts exactly 9 characters: the first 8 are data characters from [0-9A-Z*@#] and the 9th is a digit check digit.\",\n    \"Character values: digits map to their face value, A-Z map to 10-35, '*' maps to 36, '@' maps to 37, '#' maps to 38.\",\n    \"For zero-based indices 1, 3, 5 and 7 (odd positions), multiply the value by 2 and replace the product with its digit sum (for example 14 becomes 5). Sum all eight terms.\",\n    \"Expected check digit is (10 - (sum mod 10)) mod 10. The input is valid only when the 9th character equals this value.\",\n    \"Rejects lowercase input.\"\n  ],\n  \"api_signature\": \"export function cusip(params?: string | core.$ZodStringFormatParams): ZodCUSIP;\",\n  \"examples\": [\n    \"cusip().parse('037833100'); // ok (Apple Inc. CUSIP)\",\n    \"cusip().parse('037833101'); // throws: check digit mismatch\",\n    \"cusip().parse('12345*AB#'); // ok only if the computed check digit equals 'B'\"\n  ],\n  \"edge_cases\": [\n    \"'*', '@' and '#' are valid data characters but are not valid in the check-digit position.\",\n    \"Eight or ten characters are rejected.\",\n    \"Lowercase letters are rejected.\",\n    \"A check digit computed as 10 is not possible because the formula reduces mod 10.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/regexes.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/classic/external.ts\",\n    \"packages/zod/src/v4/classic/tests/cusip.test.ts\"\n  ]\n}\n\nINSTRUCTION:\n# `z.cusip()`: CUSIP string format\n\n## Summary\n\nAdd a string-format schema, `cusip()`, that validates a CUSIP (Committee on Uniform Securities Identification Procedures) identifier, including its check digit. It sits alongside the other string formats, such as `creditCard()`, `jwt()` and `ulid()`. It is also available as a top-level export and under the `z` namespace.\n\n## Public API\n\n```ts\nexport function cusip(params?: string | core.$ZodStringFormatParams): ZodCUSIP;\n```\n\n- `ZodCUSIP` is a new exported schema class and type. It is a string-format schema like `ZodCreditCard` or `ZodJWT`, so it inherits the usual string-format methods.\n- `params` follows the other format constructors:\n  - A string is shorthand for `{ error: string }`.\n  - An object may carry `error`, `message`, `abort`, `when` and the other standard format params.\n- Parsing success returns the input `string` unchanged. There is no trimming, case-folding or other transformation.\n\n```ts\nimport * as z from \"zod\";\n\nconst schema = z.cusip();          // ZodCUSIP\ntype T = z.infer<typeof schema>;   // string\nz.cusip(\"Not a CUSIP\");            // custom error message\nz.cusip({ error: \"Bad CUSIP\" });   // equivalent object form\n```\n\n## Behaviour rules\n\nAn input is valid only if all of the following hold.\n\n1. **Type.** It is a `string`. Any other type fails the same way every string schema does, with `invalid_type` and expected `string`.\n2. **Length and alphabet.** It is exactly 9 characters.\n   - Characters 1\u20138 (indices 0\u20137) are data characters from `[0-9A-Z*@#]`.\n   - Character 9 (index 8) is a decimal digit `0`\u2013`9`, the check digit.\n3. **Case.** Lowercase letters are rejected. No normalisation is applied.\n4. **Character values.**\n\n   | Character | Value |\n   |---|---|\n   | `0`\u2013`9` | face value, 0\u20139 |\n   | `A`\u2013`Z` | 10\u201335 (`A`=10 \u2026 `Z`=35) |\n   | `*` | 36 |\n   | `@` | 37 |\n   | `#` | 38 |\n\n5. **Weighting.** Compute a term for each of the 8 data characters.\n   - At indices 1, 3, 5 and 7, multiply the value by 2, then replace the product with its decimal digit sum. For example, 14 \u2192 1+4 = 5, and 72 \u2192 7+2 = 9.\n   - At indices 0, 2, 4 and 6, the term is the character's value as-is.\n   - Sum all eight terms.\n6. **Check digit.** The expected check digit is `(10 - (sum mod 10)) mod 10`. The input is valid only if its 9th character, read as a digit, equals this value.\n\nIf any rule fails, one issue is reported, with no per-rule breakdown.\n\n## Errors and issues\n\nA failing string input produces a single issue:\n\n```ts\n{\n  code: \"invalid_format\",\n  format: \"cusip\",\n  origin: \"string\",\n  input: \"<the input>\",\n  message: \"Invalid CUSIP\",\n  path: []\n}\n```\n\n- Default message: `Invalid CUSIP`. A custom `error` or `message` param overrides it in the usual way.\n- A non-string input produces `invalid_type` with the standard message, for example `Invalid input: expected string, received number`.\n\n## Worked examples\n\nAll are checkable by hand.\n\n| Input | Result | Reason |\n|---|---|---|\n| `037833100` | valid | Values 0,3,7,8,3,3,1,0. Odd-index terms are 3\u00b72\u21926, 8\u00b72=16\u21927, 3\u00b72\u21926 and 0. Even-index terms are 0+7+3+1=11. Sum 30, expected check digit 0. |\n| `037833101` | invalid | Same data, check digit 1 \u2260 0. |\n| `12345*AB6` | valid | Values 1,2,3,4,5,36,10,11. Odd-index terms are 4, 8, 72\u21929 and 22\u21924, which sum to 25. Even-index terms are 1+3+5+10=19. Sum 44, expected check digit (10\u22124) mod 10 = 6. |\n| `12345*AB5` | invalid | Expected check digit is 6. |\n| `12345*AB#` | invalid | `#` is not allowed in the check-digit position. |\n| `03783310` | invalid | 8 characters. |\n| `0378331000` | invalid | 10 characters. |\n| `03783310a` | invalid | Check digit is not a digit. |\n| `abcdefgh0` | invalid | Lowercase data characters. |\n| `` (empty string) | invalid | Length. |\n\n```ts\nz.cusip().parse(\"037833100\");      // \"037833100\"\nz.cusip().safeParse(\"037833101\");  // { success: false, error: ZodError (code \"invalid_format\", format \"cusip\") }\nz.cusip().safeParse(123);          // { success: false, ... code \"invalid_type\" }\n```\n\n## Edge cases\n\n- `*`, `@` and `#` are valid data characters but never valid as the check digit.\n- Lengths other than 9 are rejected, even if the 9-character prefix or suffix would be valid.\n- Lowercase letters are rejected anywhere in the string.\n- The formula's outer `mod 10` means the check digit is always 0\u20139.\n- Leading or trailing whitespace is not stripped, so the input is invalid.\n\n## Non-goals\n\n- No ISIN, CINS or SEDOL support, and no CUSIP-to-ISIN conversion.\n- No lookup of whether the identifier is actually issued, and no network or registry access.\n- No case-insensitive mode and no lowercase normalisation.\n- No parsing into issuer, issue and check components.\n- No options for relaxed length or an optional check digit.\n- No changes to existing formats or error messages.\n\n---\n\nTwo things in the candidate spec need your decision. I haven't changed the spec itself.\n\n- **Broken example.** `'12345*AB#'` can never be valid, because its 9th character is `#` and the check digit must be a digit. The candidate said it was \"ok only if the computed check digit equals 'B'\", which is impossible. I replaced it with `12345*AB6`, which is valid under the stated rules, and added `12345*AB#` as an invalid case.\n- **Deviation from standard CUSIP.** The stated rules digit-sum only the doubled odd-index terms. The standard CUSIP algorithm digit-sums every term, so a letter at an even index (such as `A`=10 \u2192 1) is counted differently. For `12345*AB`, standard CUSIP gives check digit 5, not 6. I followed the candidate's rules as written. If you want standard CUSIP behaviour, the rule 5 text and the `12345*AB` examples need to change.\n\nI also chose the message `Invalid CUSIP` and the code `invalid_format`. The candidate didn't specify these, so I based them on how the other string formats report errors.\n\n\nReport only gaps in the PUBLIC CONTRACT a user of this feature would see:\nthe exact API signature and types, behaviour rules, error/issue codes and\nmessages, worked examples, and stated edge cases. Do NOT require internal\nimplementation details \u2014 class names, file wiring, registration and\ninternal type shapes are the implementer's design choice, not the spec's\njob. Unresolved \"open items\" count as missing only if they change\nobservable behaviour. If the document is sufficient, answer\n{\"ok\": true, \"missing\": []}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"ok\",\n    \"missing\"\n  ],\n  \"properties\": {\n    \"ok\": {\n      \"type\": \"boolean\"\n    },\n    \"missing\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-cusip",
+  "response": "{\"ok\": false, \"missing\": [\"The spec does not settle whether check-digit validation follows the standard CUSIP algorithm. Rule 5 digit-sums only the doubled odd-index terms, but the standard algorithm digit-sums every term, so a letter at an even index (for example A=10 contributes 10 here and 1 in the standard) yields a different check digit. Under these rules, genuine CUSIPs with letters at even indices (0, 2, 4, 6) would be rejected, and the worked example `12345*AB6` would be `12345*AB5` under standard CUSIP. The title and summary present this as CUSIP validation without acknowledging the divergence. The spec must either adopt the standard algorithm (and fix rule 5 and the affected examples) or explicitly state the non-standard behaviour as intended.\"]}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 15956,
+    "stop_reason": "end_turn",
+    "session_id": "90e7bd10-b34f-436e-816a-0f1e03488847",
+    "total_cost_usd": 0.0026984,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 7538,
+      "cache_read_input_tokens": 14595,
+      "output_tokens": 3220,
+      "output_tokens_details": {
+        "thinking_tokens": 2947
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 7538
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 3220,
+          "cache_read_input_tokens": 14595,
+          "cache_creation_input_tokens": 7538,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 7538,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 3220,
+        "cacheReadInputTokens": 14595,
+        "cacheCreationInputTokens": 7538,
+        "webSearchRequests": 0,
+        "costUSD": 0.0026984,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 2947,
+        "cacheCreationEphemeral5mInputTokens": 7538,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"ok\": false, \"missing\": [\"The spec does not settle whether check-digit validation follows the standard CUSIP algorithm. Rule 5 digit-sums only the doubled odd-index terms, but the standard algorithm digit-sums every term, so a letter at an even index (for example A=10 contributes 10 here and 1 in the standard) yields a different check digit. Under these rules, genuine CUSIPs with letters at even indices (0, 2, 4, 6) would be rejected, and the worked example `12345*AB6` would be `12345*AB5` under standard CUSIP. The title and summary present this as CUSIP validation without acknowledging the divergence. The spec must either adopt the standard algorithm (and fix rule 5 and the affected examples) or explicitly state the non-standard behaviour as intended.\"]}",
+    "ttft_ms": 15134,
+    "type": "result",
+    "duration_ms": 16392,
+    "uuid": "385c4186-f350-47e3-ab2c-49846b180aa1",
+    "ttft_stream_ms": 1388,
+    "time_to_request_ms": 434,
+    "first_content_frame_ms": 1388,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 3220,
+    "cache_creation_input_tokens": 7538,
+    "cache_read_input_tokens": 14595,
+    "total_tokens": 3222
+  }
+}

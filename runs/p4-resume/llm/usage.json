@@ -1,0 +1,46 @@
+{
+  "stages": {
+    "implement": {
+      "input_tokens": 2600,
+      "output_tokens": 700,
+      "total_tokens": 3300,
+      "cache_creation_input_tokens": 1500,
+      "cache_read_input_tokens": 900,
+      "calls": 1,
+      "cost_usd": 0.0,
+      "cache_hits": 1
+    },
+    "testgen": {
+      "input_tokens": 2400,
+      "output_tokens": 800,
+      "total_tokens": 3200,
+      "cache_creation_input_tokens": 1200,
+      "cache_read_input_tokens": 800,
+      "calls": 1,
+      "cost_usd": 0.0,
+      "cache_hits": 1
+    }
+  },
+  "candidates": {
+    "zod-gstin": {
+      "input_tokens": 5000,
+      "output_tokens": 1500,
+      "total_tokens": 6500,
+      "cache_creation_input_tokens": 2700,
+      "cache_read_input_tokens": 1700,
+      "calls": 2,
+      "cost_usd": 0.0,
+      "cache_hits": 2
+    }
+  },
+  "total": {
+    "input_tokens": 5000,
+    "output_tokens": 1500,
+    "total_tokens": 6500,
+    "cache_creation_input_tokens": 2700,
+    "cache_read_input_tokens": 1700,
+    "calls": 2,
+    "cost_usd": 0.0,
+    "cache_hits": 2
+  }
+}

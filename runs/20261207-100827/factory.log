@@ -1,0 +1,56 @@
+[10:08:27] [run] factory 0.1.0 run_id=20261207-100827 repo=zod n=2 resume=False
+[10:08:27] [S1] env image panini-factory-env:zod-e8e206fa already built (dba47ffb1b84)
+[10:08:27] [S1] running full test suite inside env image (~1 min) — baseline 1/3
+[10:08:44] [S1] baseline 1: 5130/5130 green
+[10:08:44] [S1] running full test suite inside env image (~1 min) — baseline 2/3
+[10:08:59] [S1] baseline 2: 5130/5130 green
+[10:08:59] [S1] running full test suite inside env image (~1 min) — baseline 3/3
+[10:09:13] [S1] baseline 3: 5130/5130 green
+[10:09:14] [S1] pass_to_pass=5130 ids, api files=5
+[10:09:14] [cost] ideate | claude-haiku-5-5 | in=3200 cr=0 cw=0 out=1400 | $0.0000 (cache hit) | run $0.0000
+[10:09:14] [S2] proposed 5 candidates
+[10:09:15] [cost] novelty-judge | claude-haiku-5-5 | in=2600 cr=0 cw=0 out=40 | $0.0000 (cache hit) | run $0.0000
+[10:09:15] [cost] novelty-judge | claude-haiku-5-5 | in=2600 cr=0 cw=0 out=40 | $0.0000 (cache hit) | run $0.0000
+[10:09:15] [S3] accepted=2 rejected=3
+[10:09:15] [S4] selected 2 (axes=['error-reporting', 'string-format-checksum']), reserve=0
+[10:09:15] [cost] spec | claude-sonnet-5-5 | in=1800 cr=0 cw=900 out=900 | $0.0000 (cache hit) | run $0.0000
+[10:09:15] [cost] spec-review | claude-haiku-5-5 | in=2200 cr=0 cw=0 out=30 | $0.0000 (cache hit) | run $0.0000
+[10:09:15] [S5b] zod-gstin: spec gates pass
+[10:09:15] [cost] implement | claude-sonnet-5-5 | in=2600 cr=900 cw=1500 out=700 | $0.0000 (cache hit) | run $0.0000
+[10:09:15] [cost] testgen | claude-sonnet-5-5 | in=2400 cr=800 cw=1200 out=800 | $0.0000 (cache hit) | run $0.0000
+[10:09:15] [S7] zod-gstin: validation round 0
+[10:12:07] [S7] partial patch does not compile — check skipped
+[10:12:14] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1077 killed
+[10:12:18] [S7b] zod-gstin: mutant comparator-flip@packages/zod/src/v4/classic/schemas.ts:1078 killed
+[10:12:20] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1078 killed
+[10:12:22] [S7b] zod-gstin: mutant comparator-flip@packages/zod/src/v4/classic/schemas.ts:1080 killed
+[10:12:24] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1080 killed
+[10:12:26] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1081 killed
+[10:12:28] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1083 killed
+[10:12:30] [S7b] zod-gstin: mutant drop-statement@packages/zod/src/v4/classic/schemas.ts:1083 killed
+[10:12:32] [S7b] zod-gstin: mutant bool-literal@packages/zod/src/v4/classic/schemas.ts:1087 killed
+[10:12:34] [S7b] zod-gstin: mutant drop-statement@packages/zod/src/v4/classic/schemas.ts:1087 killed
+[10:12:36] [S7b] zod-gstin: mutant comparator-flip@packages/zod/src/v4/classic/schemas.ts:1088 killed
+[10:12:39] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1088 killed
+[10:12:39] [S7b] zod-gstin: kill_rate=100% (12/12) status=pass
+[10:12:39] [cost] spec | claude-sonnet-5-5 | in=1800 cr=0 cw=900 out=900 | $0.0000 (cache hit) | run $0.0000
+[10:12:39] [cost] spec-review | claude-haiku-5-5 | in=2200 cr=0 cw=0 out=30 | $0.0000 (cache hit) | run $0.0000
+[10:12:39] [S5b] zod-max-issues: spec gates pass
+[10:12:39] [cost] implement | claude-sonnet-5-5 | in=2600 cr=900 cw=1500 out=700 | $0.0000 (cache hit) | run $0.0000
+[10:12:39] [cost] testgen | claude-sonnet-5-5 | in=2400 cr=800 cw=1200 out=800 | $0.0000 (cache hit) | run $0.0000
+[10:12:39] [S7] zod-max-issues: validation round 0
+[10:15:43] [S7] partial patch does not compile — check skipped
+[10:15:49] [S7b] zod-max-issues: mutant comparator-flip@packages/zod/src/v4/core/parse.ts:16 killed
+[10:15:55] [S7b] zod-max-issues: mutant off-by-one@packages/zod/src/v4/core/parse.ts:16 killed
+[10:15:56] [S7b] zod-max-issues: mutant comparator-flip@packages/zod/src/v4/core/parse.ts:17 killed
+[10:15:57] [S7b] zod-max-issues: mutant drop-statement@packages/zod/src/v4/core/parse.ts:17 killed
+[10:15:58] [S7b] zod-max-issues: kill_rate=100% (4/4) status=pass
+[10:15:58] [S8] packaged zod-gstin -> out/replay-demo/zod-gstin (check rc=-1)
+[10:15:58] [S8] packaged zod-max-issues -> out/replay-demo/zod-max-issues (check rc=-1)
+[10:15:58] [funnel] 
+[10:15:58] [funnel] =================== FUNNEL ===================
+[10:15:58] [funnel] novelty-rejected : 3 (['zod-iban', 'zod-currency-code', 'zod-unique'])
+[10:15:58] [funnel] verdicts         : 2 (pass=2 fail=0)
+[10:15:58] [funnel] packaged         : ['zod-gstin', 'zod-max-issues']
+[10:15:58] [funnel] total LLM cost   : $0.0000
+[10:15:58] [funnel] ==============================================

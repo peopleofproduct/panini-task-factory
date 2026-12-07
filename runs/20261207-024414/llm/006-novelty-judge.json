@@ -1,0 +1,121 @@
+{
+  "ts": 1796592184.12002,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-basis-points\",\n  \"axis\": \"numeric-money\",\n  \"title\": \"Add bps() integer basis-point schema with range and rate conversion\",\n  \"behaviour_rules\": [\n    \"bps() accepts a finite safe integer and by default restricts it to the inclusive range 0 to 10000, where 1 unit equals 0.01 percent.\",\n    \"Non-integer numbers, NaN, Infinity and values outside Number.MAX_SAFE_INTEGER are rejected with the standard not_integer or too_big/too_small issues.\",\n    \"The optional { min, max } parameters override the default range; min and max must be integers and min must not exceed max, otherwise construction throws.\",\n    \"The schema exposes .toRate(), a method that returns a pipe to a number equal to the basis points divided by 10000, computed with exact integer division into a decimal string before parsing so 1 bps yields 0.0001 without floating drift.\"\n  ],\n  \"api_signature\": \"export function bps(params?: string | (core.$ZodNumberParams & { min?: number; max?: number })): ZodBasisPoints;\\n// ZodBasisPoints#toRate(): ZodPipe<ZodBasisPoints, ZodTransform<number, number>>\",\n  \"examples\": [\n    \"z.bps().parse(250) // ok\",\n    \"z.bps().parse(10001) // throws too_big\",\n    \"z.bps({ min: -500, max: 500 }).parse(-500) // ok\",\n    \"z.bps().toRate().parse(1) // 0.0001\"\n  ],\n  \"edge_cases\": [\n    \"Negative zero is accepted and normalised to 0 in the output.\",\n    \"Numeric strings such as '250' are rejected unless wrapped in a coerce variant.\",\n    \"Construction with min greater than max throws at schema creation time, not at parse time.\",\n    \"toRate on a value with a range override still uses the same divisor of 10000.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/core/checks.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-basis-points",
+  "response": "{\"novel\": false, \"reason\": \"Zod v4 already provides the generic core of this candidate: z.int() rejects non-integers, NaN and Infinity, and bounds values with .min()/.max() (or gte/lte), giving not_integer and too_big/too_small issues. z.int() also limits values to the safe-integer range. No bps() export or .toRate() method exists upstream, and the provided changelog and diff stat are empty, so the basis-point-specific parts are not present. The equivalent is z.int().min(0).max(10000), which the candidate's default range reduces to.\"}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 6096,
+    "stop_reason": "end_turn",
+    "session_id": "ef4a5dbb-8022-4d30-8b55-84891c1d18cb",
+    "total_cost_usd": 0.001267025,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 5103,
+      "cache_read_input_tokens": 14595,
+      "output_tokens": 966,
+      "output_tokens_details": {
+        "thinking_tokens": 775
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 5103
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 966,
+          "cache_read_input_tokens": 14595,
+          "cache_creation_input_tokens": 5103,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 5103,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 966,
+        "cacheReadInputTokens": 14595,
+        "cacheCreationInputTokens": 5103,
+        "webSearchRequests": 0,
+        "costUSD": 0.001267025,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 775,
+        "cacheCreationEphemeral5mInputTokens": 5103,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": false, \"reason\": \"Zod v4 already provides the generic core of this candidate: z.int() rejects non-integers, NaN and Infinity, and bounds values with .min()/.max() (or gte/lte), giving not_integer and too_big/too_small issues. z.int() also limits values to the safe-integer range. No bps() export or .toRate() method exists upstream, and the provided changelog and diff stat are empty, so the basis-point-specific parts are not present. The equivalent is z.int().min(0).max(10000), which the candidate's default range reduces to.\"}",
+    "ttft_ms": 5666,
+    "type": "result",
+    "duration_ms": 6564,
+    "uuid": "ac66e5c6-2a33-40e1-ab92-61b8d529310f",
+    "ttft_stream_ms": 1914,
+    "time_to_request_ms": 467,
+    "first_content_frame_ms": 1914,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 966,
+    "cache_creation_input_tokens": 5103,
+    "cache_read_input_tokens": 14595,
+    "total_tokens": 968
+  }
+}

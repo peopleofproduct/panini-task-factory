@@ -1,0 +1,121 @@
+{
+  "ts": 1796591965.839723,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-orcid\",\n  \"axis\": \"string-format-checksum\",\n  \"title\": \"Add orcid() researcher identifier validator with ISO 7064 MOD 11-2 check\",\n  \"behaviour_rules\": [\n    \"orcid() accepts exactly 19 characters in the form NNNN-NNNN-NNNN-NNNC, where C is a digit or X.\",\n    \"The check character is computed over the first 15 digits: total = 0; for each digit d, total = (total + d) * 2; then result = (12 - (total mod 11)) mod 10, with a result of 10 written as X.\",\n    \"The hyphens are required and the check character is case-sensitive, so only uppercase X is valid.\",\n    \"An optional { allowUrl: true } parameter also accepts the prefix 'https://orcid.org/' before the identifier and checks only the identifier portion.\"\n  ],\n  \"api_signature\": \"export function orcid(params?: string | (core.$ZodStringFormatParams & { allowUrl?: boolean })): ZodORCID;\",\n  \"examples\": [\n    \"z.orcid().parse('0000-0002-1825-0097') // ok: check digit 7\",\n    \"z.orcid().parse('0000-0002-1825-0098') // throws invalid_format\",\n    \"z.orcid({ allowUrl: true }).parse('https://orcid.org/0000-0002-1825-0097') // ok\"\n  ],\n  \"edge_cases\": [\n    \"A check value of 10 is written as X, and an input ending in a digit that should have been X is rejected.\",\n    \"Input with the URL prefix is rejected unless allowUrl is set.\",\n    \"The http scheme is rejected even when allowUrl is set; only https is accepted.\",\n    \"Identifiers with the wrong hyphen positions fail the format check before the checksum runs.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/core/regexes.ts\",\n    \"packages/zod/src/v4/core/checks.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-orcid",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 3740,
+    "stop_reason": "end_turn",
+    "session_id": "09fd12b5-6afc-46c2-b517-27193646e544",
+    "total_cost_usd": 0.001069775,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 5089,
+      "cache_read_input_tokens": 14595,
+      "output_tokens": 575,
+      "output_tokens_details": {
+        "thinking_tokens": 566
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 5089
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 575,
+          "cache_read_input_tokens": 14595,
+          "cache_creation_input_tokens": 5089,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 5089,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 575,
+        "cacheReadInputTokens": 14595,
+        "cacheCreationInputTokens": 5089,
+        "webSearchRequests": 0,
+        "costUSD": 0.001069775,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 566,
+        "cacheCreationEphemeral5mInputTokens": 5089,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 4152,
+    "type": "result",
+    "duration_ms": 4197,
+    "uuid": "5a560f60-0edd-49a0-b030-3e0c379bcac3",
+    "ttft_stream_ms": 1438,
+    "time_to_request_ms": 455,
+    "first_content_frame_ms": 1438,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 575,
+    "cache_creation_input_tokens": 5089,
+    "cache_read_input_tokens": 14595,
+    "total_tokens": 577
+  }
+}

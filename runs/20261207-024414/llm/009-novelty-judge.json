@@ -1,0 +1,121 @@
+{
+  "ts": 1796592339.821455,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-object-same-length\",\n  \"axis\": \"object-collection\",\n  \"title\": \"Add sameLength() object check requiring sibling arrays to have equal lengths\",\n  \"behaviour_rules\": [\n    \"z.object(shape).sameLength(keys) adds a check that every listed key whose value is an array has the same length as every other listed key whose value is an array.\",\n    \"Keys that are undefined or not arrays are skipped; the check does not enforce presence.\",\n    \"On a mismatch the check emits one custom issue with params { code: 'same_length', keys } at the object path.\",\n    \"The keys argument is typed to refer only to keys of the shape whose value schema is an array schema, or optional or default wrappers of one.\"\n  ],\n  \"api_signature\": \"sameLength<const K extends readonly ArrayKeys<Shape>[]>(keys: K): ZodObject<Shape, Config>;\",\n  \"examples\": [\n    \"z.object({ names: z.array(z.string()), ages: z.array(z.number()) }).sameLength(['names', 'ages']).parse({ names: ['a'], ages: [1, 2] }) // throws same_length\",\n    \"z.object({ names: z.array(z.string()), ages: z.array(z.number()) }).sameLength(['names', 'ages']).parse({ names: ['a'], ages: [1] }) // ok\"\n  ],\n  \"edge_cases\": [\n    \"If only one listed key is present, the check passes trivially.\",\n    \"Per-item element failures are reported by the array schemas first, and sameLength runs only when the object-level parse succeeds.\",\n    \"A single key listed alone is rejected at construction time.\",\n    \"Length is compared on the parsed output, so transforms that change array length affect the outcome.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/classic/checks.ts\",\n    \"packages/zod/src/v4/core/checks.ts\",\n    \"packages/zod/src/v4/core/parse.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-object-same-length",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 6391,
+    "stop_reason": "end_turn",
+    "session_id": "8b9f88fc-2215-434f-8629-2b2376ca3356",
+    "total_cost_usd": 0.00172231,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 5976,
+      "cache_read_input_tokens": 54471,
+      "output_tokens": 860,
+      "output_tokens_details": {
+        "thinking_tokens": 468
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 5976
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 104,
+          "cache_read_input_tokens": 20219,
+          "cache_creation_input_tokens": 352,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 352,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 860,
+        "cacheReadInputTokens": 54471,
+        "cacheCreationInputTokens": 5976,
+        "webSearchRequests": 0,
+        "costUSD": 0.00172231,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 468,
+        "cacheCreationEphemeral5mInputTokens": 5976,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 3,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 2993,
+    "type": "result",
+    "duration_ms": 12385,
+    "uuid": "14a60306-2d88-4413-b280-df26ed261c5b",
+    "ttft_stream_ms": 1464,
+    "time_to_request_ms": 531,
+    "first_content_frame_ms": 1465,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 860,
+    "cache_creation_input_tokens": 5976,
+    "cache_read_input_tokens": 54471,
+    "total_tokens": 866
+  }
+}

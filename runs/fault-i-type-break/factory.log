@@ -1,0 +1,31 @@
+[19:01:21] [run] factory 0.1.0 run_id=fault-i-type-break repo=zod n=None resume=True
+[19:01:21] [S1] reusing cached profile (resume)
+[19:01:21] [run] resume: skipping S2-S4 (1 picked candidates)
+[19:01:21] [cost] implement | claude-sonnet-5-5 | in=2600 cr=0 cw=0 out=700 | $0.0122 | run $0.0122
+[19:01:21] [cost] testgen | claude-sonnet-5-5 | in=2400 cr=800 cw=1200 out=800 | $0.0000 (cache hit) | run $0.0122
+[19:01:21] [S7] zod-gstin: validation round 0
+[19:04:43] [S7] zod-gstin: oracle failed — repairing via implementer
+[19:04:43] [cost] implement | claude-sonnet-5-5 | in=2600 cr=4200 cw=0 out=700 | $0.0126 | run $0.0248
+[19:04:43] [S7] zod-gstin: validation round 1
+[19:10:34] [S7] partial patch does not compile — check skipped
+[19:10:59] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1077 killed
+[19:11:06] [S7b] zod-gstin: mutant comparator-flip@packages/zod/src/v4/classic/schemas.ts:1078 killed
+[19:11:09] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1078 killed
+[19:11:12] [S7b] zod-gstin: mutant comparator-flip@packages/zod/src/v4/classic/schemas.ts:1080 killed
+[19:11:16] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1080 killed
+[19:11:23] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1081 killed
+[19:11:26] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1083 killed
+[19:11:29] [S7b] zod-gstin: mutant drop-statement@packages/zod/src/v4/classic/schemas.ts:1083 killed
+[19:11:33] [S7b] zod-gstin: mutant bool-literal@packages/zod/src/v4/classic/schemas.ts:1087 killed
+[19:11:36] [S7b] zod-gstin: mutant drop-statement@packages/zod/src/v4/classic/schemas.ts:1087 killed
+[19:11:38] [S7b] zod-gstin: mutant comparator-flip@packages/zod/src/v4/classic/schemas.ts:1088 killed
+[19:11:41] [S7b] zod-gstin: mutant off-by-one@packages/zod/src/v4/classic/schemas.ts:1088 killed
+[19:11:41] [S7b] zod-gstin: kill_rate=100% (12/12) status=pass
+[19:11:41] [S8] packaged zod-gstin -> out/fault-i/zod-gstin (check rc=-1)
+[19:11:41] [funnel] 
+[19:11:41] [funnel] =================== FUNNEL ===================
+[19:11:41] [funnel] novelty-rejected : 0
+[19:11:41] [funnel] verdicts         : 1 (pass=1 fail=0)
+[19:11:41] [funnel] packaged         : ['zod-gstin']
+[19:11:41] [funnel] total LLM cost   : $0.0248
+[19:11:41] [funnel] ==============================================

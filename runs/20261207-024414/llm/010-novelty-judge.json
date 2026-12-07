@@ -1,0 +1,121 @@
+{
+  "ts": 1796592345.752884,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-parse-warnings\",\n  \"axis\": \"error-reporting\",\n  \"title\": \"Add non-fatal warning checks via warnIf() and safeParseWithWarnings()\",\n  \"behaviour_rules\": [\n    \"warnIf(schema, predicate, message) returns the same schema type with an added check; when the predicate returns false the check records a warning-severity issue instead of an error.\",\n    \"A failed warnIf check never changes success to false; data is returned as normal when no hard errors exist.\",\n    \"safeParseWithWarnings(data) returns { success, data, error, warnings }, where warnings is an array of ZodIssue objects with severity 'warning' in the order they were produced.\",\n    \"Warnings from a union are kept only for the branch that is selected as the result; warnings from rejected branches are discarded.\",\n    \"Warnings are still returned when hard errors exist, and error contains only the hard issues.\"\n  ],\n  \"api_signature\": \"export function warnIf<T extends core.SomeType>(schema: T, predicate: (value: core.output<T>) => boolean, message?: string | core.$ZodCustomParams): T;\\n// ZodType#safeParseWithWarnings(data: unknown, params?: core.ParseContext): { success: boolean; data?: output; error?: ZodError; warnings: core.$ZodIssue[] };\",\n  \"examples\": [\n    \"const Price = warnIf(z.number(), n => n < 1000, 'Price is unusually high'); Price.safeParseWithWarnings(5000) // { success: true, data: 5000, warnings: [...] }\",\n    \"z.string().safeParseWithWarnings(42).warnings // [] and success false\"\n  ],\n  \"edge_cases\": [\n    \"A warnIf check placed inside a branch of a union contributes warnings only if that branch wins.\",\n    \"With abort-early mode on, warnings collected before the first hard error are returned and later warnings are not produced.\",\n    \"Calling the standard parse method ignores warnings entirely and returns the same result as before.\",\n    \"A warnIf predicate that throws is treated as a hard error and not as a warning.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/classic/checks.ts\",\n    \"packages/zod/src/v4/core/errors.ts\",\n    \"packages/zod/src/v4/core/parse.ts\",\n    \"packages/zod/src/v4/core/checks.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-parse-warnings",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 3764,
+    "stop_reason": "end_turn",
+    "session_id": "5679f7b9-6538-4676-9104-1ca97156bbb5",
+    "total_cost_usd": 0.0010819,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 5210,
+      "cache_read_input_tokens": 14595,
+      "output_tokens": 569,
+      "output_tokens_details": {
+        "thinking_tokens": 560
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 5210
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 569,
+          "cache_read_input_tokens": 14595,
+          "cache_creation_input_tokens": 5210,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 5210,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 569,
+        "cacheReadInputTokens": 14595,
+        "cacheCreationInputTokens": 5210,
+        "webSearchRequests": 0,
+        "costUSD": 0.0010819,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 560,
+        "cacheCreationEphemeral5mInputTokens": 5210,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 4266,
+    "type": "result",
+    "duration_ms": 4303,
+    "uuid": "5330ebb5-892a-4946-a2dd-4c97f70e4161",
+    "ttft_stream_ms": 1463,
+    "time_to_request_ms": 535,
+    "first_content_frame_ms": 1463,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 569,
+    "cache_creation_input_tokens": 5210,
+    "cache_read_input_tokens": 14595,
+    "total_tokens": 571
+  }
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "task_id": "zod-cusip",
+    "passed": false,
+    "nop_reward": 0.0,
+    "oracle_rewards": [
+      0.0
+    ],
+    "partial_reward": null,
+    "lint_rc": 0,
+    "repair_rounds": 2,
+    "failure_reason": "oracle rewards [0.0] != 1.0",
+    "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/20261207-031926/validate-zod-cusip/task"
+  },
+  {
+    "task_id": "zod-accounting-amount",
+    "passed": false,
+    "failure_reason": "pipeline error: harvest prep failed (git apply or build):\n\u2705 Created v4/mini/package.json\n\u2705 Created v4-mini/package.json\n\n\u2728 Done! All stub package.json files have been created.\n./src/v4/classic/tests/zod-accounting-amount.test.ts:241:24 lint/correctness/noPrecisionLoss \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 This number literal will lose precision at runtime.\n  \n    239 \u2502   expect(A0.encode(9007199254740991)).toBe(\"9,007,199,254,740,991\");\n    240 \u2502   expect(A0.safeEncode(9007199254740992).error!.issues[0]).toMatchObject({ code: \"too_big\" });\n  > 241 \u2502   expect(A0.safeEncode(9007199254740990.6).success).toBe(true);\n        \u2502                        ^^^^^^^^^^^^^^^^^^\n    242 \u2502 });\n    243 \u2502 \n  \n  i The value at runtime will be 9007199254740991\n  \n\nChecked 326 files in 434ms. Fixed 1 file.\nFound 1 error.\ncheck \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Some errors were emitted while applying fixes.\n  \n\n/app/packages/zod:\n\u2009ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL\u2009 zod@4.5.4 postbuild: `tsx ../../scripts/write-stub-package-jsons.ts && pnpm biome check --write .`\nExit status 1\n\u2009WARN\u2009  Local package.json exists, but node_modules missing, did you mean to install?\n\u2009ELIFECYCLE\u2009 Command failed with exit code 1."
+  },
+  {
+    "task_id": "zod-object-references",
+    "passed": false,
+    "failure_reason": "spec gate: spec-review: missing [\"The default issue message is not stated. Behaviour rule 6 says `message` is 'the default message for a custom issue' without giving the text, so the observable message is not pinned down.\", \"How the `params` argument is applied is unclear. `params?: string | core.CheckParams` is said to have 'same meaning as on the library's other checks', but the spec does not say here whether a string sets the message, how `error` or `when` in CheckParams map onto the issue, or whether a user-supplied `params` object is merged into the issue's `params` alongside `{ code, value }`.\", \"Short-circuit behaviour is deferred to 'the library's default for object-level checks'. The spec does not say whether a failure aborts or continues the remaining checks when this check is chained with others, which is observable.\", \"The Non-goals section is cut off mid-sentence ('Supporting r'). Any remaining non-goal or open item may change observable behaviour and cannot be read.\"]"
+  }
+]

@@ -1,0 +1,121 @@
+{
+  "ts": 1796592395.8754501,
+  "stage": "spec",
+  "model": "claude-sonnet-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Write the maintainer-style instruction document for this feature.\n\nCANDIDATE (JSON):\n{\n  \"id\": 'zod-issn',\n  \"title\": 'Add issn() string format with ISO 3297 mod-11 check digit',\n  \"axis\": 'string-format-checksum',\n  \"behaviour_rules\": ['issn() accepts an 8-character ISSN in the form NNNN-NNNN, where the first seven characters are digits and the eighth is a digit or X.', 'The check digit is computed as (11 - (sum of d[i] * (8 - i) for i in 0..6) mod 11) mod 11, where a result of 10 is written as X.', 'Lowercase x is rejected; only uppercase X is a valid check character.', 'By default the hyphen at index 4 is required. Passing { hyphen: false } accepts exactly eight characters with no hyphen.', \"Failures emit the same invalid_format issue shape as other string formats, with format set to 'issn'.\"],\n  \"api_signature\": 'export function issn(params?: string | (core.$ZodStringFormatParams & { hyphen?: boolean })): ZodISSN;',\n  \"examples\": [\"z.issn().parse('0317-8471') // ok: check digit 1\", \"z.issn().parse('0317-8470') // throws invalid_format\", \"z.issn({ hyphen: false }).parse('03178471') // ok\", \"z.issn().parse('0317-847x') // throws: lowercase x not allowed\"],\n  \"edge_cases\": [\"Check digit X (value 10), e.g. '0000-001X', is valid when the weighted sum gives remainder 1.\", 'Whitespace around the value is rejected; no implicit trim.', \"A string with the hyphen in the wrong position, such as '031-78471', is rejected.\", 'Empty string and non-string inputs fail with the standard type or format issue.']\n}\n\nThe repo's public API exports (for grounding; do not expose file paths that\nreveal implementation):\n{'packages/zod/src/v4/classic/schemas.ts': ['ZodStandardSchemaWithJSON', 'ZodType', '_ZodType', 'ZodType', '_ZodString', '_ZodString', 'ZodString', 'ZodString', 'string', 'string', 'string', 'ZodStringFormat', 'ZodStringFormat', 'ZodISODateTime', 'ZodISODateTime', 'ZodISODate', 'ZodISODate', 'ZodISOTime', 'ZodISOTime', 'ZodISODuration', 'ZodISODuration', 'ZodEmail', 'ZodEmail', 'email', 'ZodGUID', 'ZodGUID', 'guid', 'ZodUUID', 'ZodUUID', 'uuid', 'uuidv4', 'uuidv6', 'uuidv7', 'ZodURL', 'ZodURL', 'url', 'httpUrl', 'ZodEmoji', 'ZodEmoji', 'emoji', 'ZodNanoID', 'ZodNanoID', 'nanoid', 'ZodCUID', 'ZodCUID', 'cuid', 'ZodCUID2', 'ZodCUID2', 'cuid2', 'ZodULID', 'ZodULID', 'ulid', 'ZodXID', 'ZodXID', 'xid', 'ZodKSUID', 'ZodKSUID', 'ksuid', 'ZodIP', 'ZodIP', 'ip', 'ZodIPv4', 'ZodIPv4', 'ipv4', 'ZodMAC', 'ZodMAC', 'mac', 'ZodIPv6', 'ZodIPv6', 'ipv6', 'ZodCIDRv4', 'ZodCIDRv4', 'cidrv4', 'ZodCIDRv6', 'ZodCIDRv6', 'cidrv6', 'ZodBase64', 'ZodBase64', 'base64', 'ZodBase64URL', 'ZodBase64URL', 'base64url', 'ZodE164', 'ZodE164', 'e164', 'ZodCreditCard', 'ZodCreditCard', 'creditCard', 'ZodJWT', 'ZodJWT', 'jwt', 'ZodCustomStringFormat', 'ZodCustomStringFormat', 'stringFormat', 'hostname', 'hex', 'hash', '_ZodNumber', 'ZodNumber', 'ZodNumber', 'number', 'ZodNumberFormat', 'ZodNumberFormat', 'ZodInt', 'int', 'ZodFloat32', 'float32', 'ZodFloat64', 'float64', 'ZodInt32', 'int32', 'ZodUInt32', 'uint32', '_ZodBoolean', 'ZodBoolean', 'ZodBoolean', 'boolean', '_ZodBigInt', 'ZodBigInt', 'ZodBigInt', 'bigint', 'ZodBigIntFormat', 'ZodBigIntFormat', 'ZodInt64', 'int64', 'ZodUInt64', 'uint64', 'ZodSymbol', 'ZodSymbol', 'symbol', 'ZodUndefined', 'ZodUndefined', 'ZodNull', 'ZodNull', 'ZodAny', 'ZodAny', 'any', 'ZodUnknown', 'ZodUnknown', 'unknown', 'ZodNever', 'ZodNever', 'never', 'ZodVoid', 'ZodVoid', '_ZodDate', 'ZodDate', 'ZodDate', 'date', 'ZodArray', 'ZodArray', 'array', 'keyof', 'SafeExtendShape', 'ZodObject', 'ZodObject', 'object', 'strictObject', 'looseObject', 'ZodUnion', 'ZodUnion', 'union', 'ZodXor', 'ZodXor', 'xor', 'ZodDiscriminatedUnion', 'ZodDiscriminatedUnion', 'discriminatedUnion', 'ZodIntersection', 'ZodIntersection', 'intersection', 'ZodTuple', 'ZodTuple', 'tuple', 'tuple', 'tuple', 'tuple', 'ZodRecord', 'ZodRecord', 'record', 'partialRecord', 'looseRecord', 'ZodMap', 'ZodMap', 'map', 'ZodSet', 'ZodSet', 'set', 'ZodEnum', 'ZodEnum', 'nativeEnum', 'ZodLiteral', 'ZodLiteral', 'literal', 'literal', 'literal', 'ZodFile', 'ZodFile', 'file', 'ZodTransform', 'ZodTransform', 'transform', 'ZodOptional', 'ZodOptional', 'optional', 'ZodExactOptional', 'ZodExactOptional', 'exactOptional', 'ZodNullable', 'ZodNullable', 'nullable', 'nullish', 'ZodDefault', 'ZodDefault', '_default', 'ZodPrefault', 'ZodPrefault', 'prefault', 'ZodNonOptional', 'ZodNonOptional', 'nonoptional', 'ZodSuccess', 'ZodSuccess', 'success', 'ZodCatch', 'ZodCatch', 'ZodNaN', 'ZodNaN', 'nan', 'ZodPipe', 'ZodPipe', 'pipe', 'pipe', 'ZodCodec', 'ZodCodec', 'codec', 'invertCodec', 'ZodPreprocess', 'ZodPreprocess', 'ZodReadonly', 'ZodReadonly', 'readonly', 'ZodTemplateLiteral', 'ZodTemplateLiteral', 'templateLiteral', 'ZodLazy', 'ZodLazy', 'lazy', 'ZodPromise', 'ZodPromise', 'promise', 'ZodFunction', 'ZodFunction', '_function', '_function', '_function', '_function', '_function', '_function', '_function', 'ZodCustom', 'ZodCustom', 'check', 'custom', 'refine', 'superRefine', 'describe', 'meta', 'stringbool', 'ZodJSONSchemaInternals', 'ZodJSONSchema', 'json', 'preprocess'], 'packages/zod/src/v4/classic/checks.ts': [], 'packages/zod/src/v4/core/api.ts': ['Params', 'TypeParams', 'CheckParams', 'StringFormatParams', 'CheckStringFormatParams', 'CheckTypeParams', '_string', '_coercedString', '_email', '_guid', '_uuid', '_uuidv4', '_uuidv6', '_uuidv7', '_url', '_emoji', '_nanoid', '_cuid', '_cuid2', '_ulid', '_xid', '_ksuid', '_ipv4', '_ipv6', '_mac', '_cidrv4', '_cidrv6', '_base64', '_base64url', '_e164', '_creditCard', '_jwt', 'TimePrecision', '_isoDateTime', '_isoDate', '_isoTime', '_isoDuration', '_number', '_coercedNumber', '_int', '_float32', '_float64', '_int32', '_uint32', '_boolean', '_coercedBoolean', '_bigint', '_coercedBigint', '_int64', '_uint64', '_symbol', '_undefined', '_null', '_any', '_unknown', '_never', '_void', '_date', '_coercedDate', '_nan', '_lt', '_lte', '_gt', '_gte', '_positive', '_negative', '_nonpositive', '_nonnegative', '_multipleOf', '_maxSize', '_minSize', '_size', '_maxLength', '_minLength', '_length', '_regex', '_lowercase', '_uppercase', '_includes', '_startsWith', '_endsWith', '_property', '_properties', '_mime', '_overwrite', '_normalize', '_trim', '_toLowerCase', '_toUpperCase', '_slugify', '_array', '_union', '_xor', '_discriminatedUnion', '_intersection', '_tuple', '_tuple', '_tuple', '_tuple', '_record', '_map', '_set', '_enum', '_enum', '_enum', '_nativeEnum', '_literal', '_literal', '_literal', '_file', '_transform', '_optional', '_nullable', '_default', '_nonoptional', '_success', '_catch', '_pipe', '_readonly', '_templateLiteral', '_lazy', '_promise', '_custom', '_refine', '_superRefine', '_check', 'describe', 'meta', '_stringbool', '_stringFormat'], 'packages/zod/src/v4/core/checks.ts': [], 'packages/zod/src/v4/core/regexes.ts': ['cuid', 'cuid2', 'ulid', 'xid', 'ksuid', 'nanoid', 'nanoidOfLength', 'duration', 'extendedDuration', 'guid', 'uuid', 'uuid4', 'uuid6', 'uuid7', 'email', 'html5Email', 'rfc5322Email', 'unicodeEmail', 'idnEmail', 'browserEmail', 'emoji', 'ipv4', 'ipv6', 'mac', 'cidrv4', 'cidrv6', 'base64', 'base64url', 'hostname', 'hostname', 'domain', 'httpProtocol', 'e164', 'creditCard', 'date', 'time', 'datetime', 'string', 'bigint', 'integer', 'number', 'boolean', 'lowercase', 'uppercase', 'hex', 'md5_hex', 'md5_base64', 'md5_base64url', 'sha1_hex', 'sha1_base64', 'sha1_base64url', 'sha256_hex', 'sha256_base64', 'sha256_base64url', 'sha384_hex', 'sha384_base64', 'sha384_base64url', 'sha512_hex', 'sha512_base64', 'sha512_base64url']}\n\nRequirements for the document:\n- Exact public API signature + TypeScript types.\n- Behaviour rules spelled out; error/issue codes and messages included.\n- Worked examples a contributor can test by hand.\n- Explicit non-goals.\n- No tests, test names, or grading details. No implementation hints.\n",
+  "candidate": "zod-issn",
+  "response": "# `z.issn()`: ISSN string format\n\n## Summary\n\nAdd `issn()`, a string format that validates an International Standard Serial Number (ISO 3297). It checks the shape (`NNNN-NNNN`) and the mod-11 check digit. It follows the same conventions as the existing string formats such as `z.email()`, `z.uuid()` and `z.creditCard()`.\n\n## Public API\n\n```ts\nexport function issn(\n  params?: string | (core.$ZodStringFormatParams & { hyphen?: boolean })\n): ZodISSN;\n```\n\n```ts\nexport interface ZodISSN extends ZodStringFormat {\n  // same surface as the other string-format schema types\n}\n```\n\n- `ZodISSN` is exported alongside the other `Zod*` string-format types.\n- A string argument is shorthand for `{ error: \"<string>\" }`, as with the other formats.\n- `hyphen` defaults to `true`.\n- The result is chainable like any other string-format schema (`.optional()`, `.refine()`, `.brand()`, and so on).\n- Parsing returns the input string unchanged. There is no normalization.\n\n## Behaviour rules\n\n1. **Shape.** By default, a valid value is exactly 9 characters: seven digits (`0-9`), a hyphen, then a digit or uppercase `X`. The hyphen sits at index 4, giving `NNNN-NNNN`. Only ASCII digits are accepted.\n2. **Check digit.** Let `d[0..6]` be the first seven digits, ignoring the hyphen. Then:\n   `check = (11 - (\u03a3 d[i] \u00b7 (8 \u2212 i) for i = 0..6) mod 11) mod 11`.\n   The eighth character must equal `check`. A `check` of 10 is written as `X`.\n3. **Case.** Only uppercase `X` is valid as the check character. Lowercase `x` is rejected.\n4. **Hyphen option.**\n   - `{ hyphen: true }` (the default) requires the hyphen at index 4.\n   - `{ hyphen: false }` accepts exactly 8 characters with no hyphen. The check-digit rule is unchanged.\n   - Each mode rejects the other's form. `z.issn()` rejects `03178471`, and `z.issn({ hyphen: false })` rejects `0317-8471`.\n5. **No trimming.** Leading or trailing whitespace causes rejection. Internal whitespace does too.\n6. **Failure shape.** A string that fails any of the rules above produces a single issue:\n   ```ts\n   {\n     code: \"invalid_format\",\n     format: \"issn\",\n     path: [...],\n     message: \"Invalid ISSN\"   // default; overridable via `error` / `message` params\n   }\n   ```\n   A malformed shape and a bad check digit produce the same issue. Custom `error` params and locale-level error maps apply as they do for other formats.\n7. **Non-strings.** Non-string input fails with the standard `invalid_type` issue (`expected: \"string\"`), before any format check runs.\n8. **Empty string.** `\"\"` fails with `invalid_format`, `format: \"issn\"`.\n\n## Worked examples\n\nCheck-digit arithmetic for `0317-8471`:\ndigits 0,3,1,7,8,4,7 with weights 8,7,6,5,4,3,2 give 0+21+6+35+32+12+14 = 120. 120 mod 11 = 10, and 11 \u2212 10 = 1, so the check digit is `1`.\n\n```ts\nz.issn().parse(\"0317-8471\");               // ok \u2192 \"0317-8471\"\nz.issn().parse(\"0317-8470\");               // throws invalid_format (check digit should be 1)\nz.issn({ hyphen: false }).parse(\"03178471\"); // ok\nz.issn().parse(\"03178471\");                // throws invalid_format (hyphen required)\nz.issn({ hyphen: false }).parse(\"0317-8471\"); // throws invalid_format\nz.issn().parse(\"0317-847x\");               // throws invalid_format (lowercase x)\nz.issn().parse(\" 0317-8471\");              // throws invalid_format (whitespace)\nz.issn().parse(\"031-78471\");               // throws invalid_format (hyphen misplaced)\nz.issn().parse(\"\");                        // throws invalid_format\nz.issn().parse(31788471);                  // throws invalid_type (expected string)\nz.issn(\"Not an ISSN\").safeParse(\"x\").error?.issues[0].message; // \"Not an ISSN\"\n```\n\n**Check digit `X`.** `0000-006X` is valid: only d[6] = 6 is non-zero, so the sum is 6\u00b72 = 12. 12 mod 11 = 1, and 11 \u2212 1 = 10, which is written `X`.\n- `z.issn().parse(\"0000-006X\")` is ok.\n- `z.issn().parse(\"0000-0060\")` throws `invalid_format`.\n- `z.issn().parse(\"0000-006x\")` throws `invalid_format`.\n\n**Check digit `0`.** The `mod 11` outer step maps 11 to 0. For example, a weighted sum divisible by 11 gives check digit `0`. `0000-0000` is valid (sum 0, check 0).\n\nFailure output with `safeParse`:\n\n```ts\nz.issn().safeParse(\"0317-8470\");\n// { success: false, error: ZodError { issues: [{\n//   code: \"invalid_format\", format: \"issn\", path: [], message: \"Invalid ISSN\"\n// }] } }\n```\n\n## Edge cases\n\n- `X` as the check character is only valid when the weighted sum has remainder 1 mod 11. In every other case an `X` is rejected.\n- `X` is not allowed anywhere except the final position.\n- Whitespace around the value is never stripped. Pair with `.trim()` on a plain `z.string()` upstream if that is wanted.\n- Hyphen variants (en dash, non-breaking hyphen, and similar) are rejected.\n\n## Non-goals\n\n- No `ISSN-L`, `eISSN` or `pISSN` distinction, and no lookup against the ISSN registry.\n- No `urn:issn:` prefix handling, and no `ISSN ` text prefix.\n- No normalization, such as inserting or removing the hyphen, uppercasing `x`, or trimming.\n- No validation of the first seven digits beyond being digits (no reserved-range checks).\n- No JSON Schema `format` mapping guarantee beyond whatever the existing string-format machinery does by default.\n- No changes to the behaviour of existing string formats.\n- No ISBN, ISMN or other ISO identifier support. Those would be separate features.\n\n## Note on the source spec\n\nThe candidate's edge case lists `'0000-001X'` as a valid X-check example. By the stated formula it is not valid: the sum is 2, giving check digit `9`. The document above uses `0000-006X` instead. Please confirm that substitution before this is handed to a contributor.",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 22505,
+    "stop_reason": "end_turn",
+    "session_id": "2407cd8d-19c6-4019-9a1d-0c036fc93d87",
+    "total_cost_usd": 0.0565465,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 10110,
+      "cache_read_input_tokens": 12075,
+      "output_tokens": 3006,
+      "output_tokens_details": {
+        "thinking_tokens": 700
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 10110
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 3006,
+          "cache_read_input_tokens": 12075,
+          "cache_creation_input_tokens": 10110,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 10110,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 3006,
+        "cacheReadInputTokens": 12075,
+        "cacheCreationInputTokens": 10110,
+        "webSearchRequests": 0,
+        "costUSD": 0.0565465,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 700,
+        "cacheCreationEphemeral5mInputTokens": 10110,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "# `z.issn()`: ISSN string format\n\n## Summary\n\nAdd `issn()`, a string format that validates an International Standard Serial Number (ISO 3297). It checks the shape (`NNNN-NNNN`) and the mod-11 check digit. It follows the same conventions as the existing string formats such as `z.email()`, `z.uuid()` and `z.creditCard()`.\n\n## Public API\n\n```ts\nexport function issn(\n  params?: string | (core.$ZodStringFormatParams & { hyphen?: boolean })\n): ZodISSN;\n```\n\n```ts\nexport interface ZodISSN extends ZodStringFormat {\n  // same surface as the other string-format schema types\n}\n```\n\n- `ZodISSN` is exported alongside the other `Zod*` string-format types.\n- A string argument is shorthand for `{ error: \"<string>\" }`, as with the other formats.\n- `hyphen` defaults to `true`.\n- The result is chainable like any other string-format schema (`.optional()`, `.refine()`, `.brand()`, and so on).\n- Parsing returns the input string unchanged. There is no normalization.\n\n## Behaviour rules\n\n1. **Shape.** By default, a valid value is exactly 9 characters: seven digits (`0-9`), a hyphen, then a digit or uppercase `X`. The hyphen sits at index 4, giving `NNNN-NNNN`. Only ASCII digits are accepted.\n2. **Check digit.** Let `d[0..6]` be the first seven digits, ignoring the hyphen. Then:\n   `check = (11 - (\u03a3 d[i] \u00b7 (8 \u2212 i) for i = 0..6) mod 11) mod 11`.\n   The eighth character must equal `check`. A `check` of 10 is written as `X`.\n3. **Case.** Only uppercase `X` is valid as the check character. Lowercase `x` is rejected.\n4. **Hyphen option.**\n   - `{ hyphen: true }` (the default) requires the hyphen at index 4.\n   - `{ hyphen: false }` accepts exactly 8 characters with no hyphen. The check-digit rule is unchanged.\n   - Each mode rejects the other's form. `z.issn()` rejects `03178471`, and `z.issn({ hyphen: false })` rejects `0317-8471`.\n5. **No trimming.** Leading or trailing whitespace causes rejection. Internal whitespace does too.\n6. **Failure shape.** A string that fails any of the rules above produces a single issue:\n   ```ts\n   {\n     code: \"invalid_format\",\n     format: \"issn\",\n     path: [...],\n     message: \"Invalid ISSN\"   // default; overridable via `error` / `message` params\n   }\n   ```\n   A malformed shape and a bad check digit produce the same issue. Custom `error` params and locale-level error maps apply as they do for other formats.\n7. **Non-strings.** Non-string input fails with the standard `invalid_type` issue (`expected: \"string\"`), before any format check runs.\n8. **Empty string.** `\"\"` fails with `invalid_format`, `format: \"issn\"`.\n\n## Worked examples\n\nCheck-digit arithmetic for `0317-8471`:\ndigits 0,3,1,7,8,4,7 with weights 8,7,6,5,4,3,2 give 0+21+6+35+32+12+14 = 120. 120 mod 11 = 10, and 11 \u2212 10 = 1, so the check digit is `1`.\n\n```ts\nz.issn().parse(\"0317-8471\");               // ok \u2192 \"0317-8471\"\nz.issn().parse(\"0317-8470\");               // throws invalid_format (check digit should be 1)\nz.issn({ hyphen: false }).parse(\"03178471\"); // ok\nz.issn().parse(\"03178471\");                // throws invalid_format (hyphen required)\nz.issn({ hyphen: false }).parse(\"0317-8471\"); // throws invalid_format\nz.issn().parse(\"0317-847x\");               // throws invalid_format (lowercase x)\nz.issn().parse(\" 0317-8471\");              // throws invalid_format (whitespace)\nz.issn().parse(\"031-78471\");               // throws invalid_format (hyphen misplaced)\nz.issn().parse(\"\");                        // throws invalid_format\nz.issn().parse(31788471);                  // throws invalid_type (expected string)\nz.issn(\"Not an ISSN\").safeParse(\"x\").error?.issues[0].message; // \"Not an ISSN\"\n```\n\n**Check digit `X`.** `0000-006X` is valid: only d[6] = 6 is non-zero, so the sum is 6\u00b72 = 12. 12 mod 11 = 1, and 11 \u2212 1 = 10, which is written `X`.\n- `z.issn().parse(\"0000-006X\")` is ok.\n- `z.issn().parse(\"0000-0060\")` throws `invalid_format`.\n- `z.issn().parse(\"0000-006x\")` throws `invalid_format`.\n\n**Check digit `0`.** The `mod 11` outer step maps 11 to 0. For example, a weighted sum divisible by 11 gives check digit `0`. `0000-0000` is valid (sum 0, check 0).\n\nFailure output with `safeParse`:\n\n```ts\nz.issn().safeParse(\"0317-8470\");\n// { success: false, error: ZodError { issues: [{\n//   code: \"invalid_format\", format: \"issn\", path: [], message: \"Invalid ISSN\"\n// }] } }\n```\n\n## Edge cases\n\n- `X` as the check character is only valid when the weighted sum has remainder 1 mod 11. In every other case an `X` is rejected.\n- `X` is not allowed anywhere except the final position.\n- Whitespace around the value is never stripped. Pair with `.trim()` on a plain `z.string()` upstream if that is wanted.\n- Hyphen variants (en dash, non-breaking hyphen, and similar) are rejected.\n\n## Non-goals\n\n- No `ISSN-L`, `eISSN` or `pISSN` distinction, and no lookup against the ISSN registry.\n- No `urn:issn:` prefix handling, and no `ISSN ` text prefix.\n- No normalization, such as inserting or removing the hyphen, uppercasing `x`, or trimming.\n- No validation of the first seven digits beyond being digits (no reserved-range checks).\n- No JSON Schema `format` mapping guarantee beyond whatever the existing string-format machinery does by default.\n- No changes to the behaviour of existing string formats.\n- No ISBN, ISMN or other ISO identifier support. Those would be separate features.\n\n## Note on the source spec\n\nThe candidate's edge case lists `'0000-001X'` as a valid X-check example. By the stated formula it is not valid: the sum is 2, giving check digit `9`. The document above uses `0000-006X` instead. Please confirm that substitution before this is handed to a contributor.",
+    "ttft_ms": 7908,
+    "type": "result",
+    "duration_ms": 23155,
+    "uuid": "64504b27-9091-4183-a9e1-199a51745ab8",
+    "ttft_stream_ms": 2443,
+    "time_to_request_ms": 647,
+    "first_content_frame_ms": 2443,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 3006,
+    "cache_creation_input_tokens": 10110,
+    "cache_read_input_tokens": 12075,
+    "total_tokens": 3008
+  }
+}

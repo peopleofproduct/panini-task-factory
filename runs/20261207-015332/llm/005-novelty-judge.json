@@ -1,0 +1,35 @@
+{
+  "ts": 1796588724.2667542,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "anthropic-api",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-object-require-one-of\",\n  \"axis\": \"object-collection\",\n  \"title\": \"Add requireOneOf() object method enforcing exactly one key group member is present\",\n  \"behaviour_rules\": [\n    \"Adds a .requireOneOf(keys, params?) method to ZodObject that takes a non-empty tuple of keys drawn from the shape.\",\n    \"A key counts as present when the input object has an own property with that name whose value is not undefined.\",\n    \"Passes when exactly one listed key is present; otherwise emits a single issue with code 'invalid_key_group' at the object path, listing the present keys in issue data.\",\n    \"Checks run after the object's own key validation, so per-key errors are reported alongside this issue.\",\n    \"Runs on the raw parsed output after key validation and does not alter the output object.\"\n  ],\n  \"api_signature\": \"requireOneOf<K extends keyof Shape & string>(keys: readonly [K, ...K[]], params?: string | $ZodCheckParams): this;\",\n  \"examples\": [\n    \"z.object({ email: z.email().optional(), phone: z.e164().optional() }).requireOneOf(['email', 'phone'])\",\n    \"z.object({ a: z.string().optional(), b: z.string().optional() }).requireOneOf(['a', 'b']).parse({ a: 'x', b: 'y' }) // fails\",\n    \"z.object({ a: z.string().optional(), b: z.string().optional() }).requireOneOf(['a', 'b']).parse({ a: undefined, b: 'y' }) // passes\"\n  ],\n  \"edge_cases\": [\n    \"A key present with value null counts as present.\",\n    \"An inherited property from the prototype does not count as present.\",\n    \"Passing an empty keys tuple is a type error and throws at construction time.\",\n    \"Duplicate keys in the tuple are rejected at construction time.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/schemas.ts\",\n    \"packages/zod/src/v4/core/checks.ts\",\n    \"packages/zod/src/v4/core/api.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-object-require-one-of",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "stop_reason": "end_turn",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1003,
+      "output_tokens": 262,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    }
+  },
+  "usage": {
+    "input_tokens": 1003,
+    "output_tokens": 262,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 1265
+  }
+}

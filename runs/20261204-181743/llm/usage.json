@@ -1,0 +1,96 @@
+{
+  "stages": {
+    "ideate": {
+      "input_tokens": 3200,
+      "output_tokens": 1400,
+      "total_tokens": 4600,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 1,
+      "cost_usd": 0.0,
+      "cache_hits": 1
+    },
+    "novelty-judge": {
+      "input_tokens": 5200,
+      "output_tokens": 80,
+      "total_tokens": 5280,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 2,
+      "cost_usd": 0.0,
+      "cache_hits": 2
+    },
+    "spec": {
+      "input_tokens": 3600,
+      "output_tokens": 1800,
+      "total_tokens": 5400,
+      "cache_creation_input_tokens": 1800,
+      "cache_read_input_tokens": 0,
+      "calls": 2,
+      "cost_usd": 0.0,
+      "cache_hits": 2
+    },
+    "spec-review": {
+      "input_tokens": 4400,
+      "output_tokens": 60,
+      "total_tokens": 4460,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 2,
+      "cost_usd": 0.000235,
+      "cache_hits": 1
+    },
+    "implement": {
+      "input_tokens": 5200,
+      "output_tokens": 1400,
+      "total_tokens": 6600,
+      "cache_creation_input_tokens": 3000,
+      "cache_read_input_tokens": 1800,
+      "calls": 2,
+      "cost_usd": 0.01604,
+      "cache_hits": 1
+    },
+    "testgen": {
+      "input_tokens": 4800,
+      "output_tokens": 1600,
+      "total_tokens": 6400,
+      "cache_creation_input_tokens": 2400,
+      "cache_read_input_tokens": 1600,
+      "calls": 2,
+      "cost_usd": 0.01588,
+      "cache_hits": 1
+    }
+  },
+  "candidates": {
+    "zod-gstin": {
+      "input_tokens": 11600,
+      "output_tokens": 2470,
+      "total_tokens": 14070,
+      "cache_creation_input_tokens": 3600,
+      "cache_read_input_tokens": 1700,
+      "calls": 5,
+      "cost_usd": 0.0,
+      "cache_hits": 5
+    },
+    "zod-max-issues": {
+      "input_tokens": 11600,
+      "output_tokens": 2470,
+      "total_tokens": 14070,
+      "cache_creation_input_tokens": 3600,
+      "cache_read_input_tokens": 1700,
+      "calls": 5,
+      "cost_usd": 0.032155,
+      "cache_hits": 2
+    }
+  },
+  "total": {
+    "input_tokens": 26400,
+    "output_tokens": 6340,
+    "total_tokens": 32740,
+    "cache_creation_input_tokens": 7200,
+    "cache_read_input_tokens": 3400,
+    "calls": 11,
+    "cost_usd": 0.032155,
+    "cache_hits": 8
+  }
+}

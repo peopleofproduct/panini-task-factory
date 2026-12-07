@@ -1,0 +1,7 @@
+[
+  {
+    "task_id": "zod-gtin",
+    "passed": false,
+    "failure_reason": "pipeline error: docker exec panini-harvest-1796589136 bash -c cd /app && git apply /tmp/solution.patch && pnpm build >/dev/null 2>&1 failed:\n\n"
+  }
+]

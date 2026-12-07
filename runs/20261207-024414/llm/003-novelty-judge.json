@@ -1,0 +1,121 @@
+{
+  "ts": 1796591960.040464,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-verhoeff\",\n  \"axis\": \"string-format-checksum\",\n  \"title\": \"Add verhoeff() digit-string validator using the Verhoeff dihedral checksum\",\n  \"behaviour_rules\": [\n    \"verhoeff() accepts a string of two or more ASCII digits whose final digit is the Verhoeff check digit computed over the preceding digits.\",\n    \"The algorithm uses the D5 dihedral multiplication table, the permutation table and the inverse table from the standard Verhoeff definition.\",\n    \"Leading zeros are significant: '0236' and '236' are checked as distinct strings.\",\n    \"Non-digit characters, including spaces and hyphens, cause a failure with format 'verhoeff'.\",\n    \"An optional { length } parameter restricts the total digit count to an exact value.\"\n  ],\n  \"api_signature\": \"export function verhoeff(params?: string | (core.$ZodStringFormatParams & { length?: number })): ZodVerhoeff;\",\n  \"examples\": [\n    \"z.verhoeff().parse('236') // ok: check digit 3\",\n    \"z.verhoeff().parse('237') // throws invalid_format\",\n    \"z.verhoeff({ length: 12 }).parse('234567890124') // ok only if the 12th digit is the correct check digit\"\n  ],\n  \"edge_cases\": [\n    \"A single digit '0' is rejected because the minimum length is two digits.\",\n    \"Digit strings longer than the length parameter fail with a too_big issue before the checksum runs.\",\n    \"Strings of Unicode digits such as Arabic-Indic digits are rejected; only 0-9 is accepted.\",\n    \"The check digit alone (for example '3') fails the minimum length rule.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/core/regexes.ts\",\n    \"packages/zod/src/v4/core/checks.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-verhoeff",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 5867,
+    "stop_reason": "end_turn",
+    "session_id": "026cd016-c790-4ac9-a66b-a97c0df22237",
+    "total_cost_usd": 0.0016145349999999998,
+    "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 6761,
+      "cache_read_input_tokens": 34251,
+      "output_tokens": 853,
+      "output_tokens_details": {
+        "thinking_tokens": 609
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 6761
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 216,
+          "cache_read_input_tokens": 19656,
+          "cache_creation_input_tokens": 1700,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 1700,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 4,
+        "outputTokens": 853,
+        "cacheReadInputTokens": 34251,
+        "cacheCreationInputTokens": 6761,
+        "webSearchRequests": 0,
+        "costUSD": 0.0016145349999999998,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 609,
+        "cacheCreationEphemeral5mInputTokens": 6761,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 2,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 3664,
+    "type": "result",
+    "duration_ms": 8186,
+    "uuid": "58d05a00-fb7b-4048-8147-3bb65fdfe750",
+    "ttft_stream_ms": 1724,
+    "time_to_request_ms": 540,
+    "first_content_frame_ms": 1724,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 4,
+    "output_tokens": 853,
+    "cache_creation_input_tokens": 6761,
+    "cache_read_input_tokens": 34251,
+    "total_tokens": 857
+  }
+}

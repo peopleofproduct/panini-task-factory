@@ -1,0 +1,121 @@
+{
+  "ts": 1796594937.9941142,
+  "stage": "spec",
+  "model": "claude-sonnet-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Write the maintainer-style instruction document for this feature.\n\nCANDIDATE (JSON):\n{\n  \"id\": 'zod-object-references',\n  \"title\": 'Add refsResolve() object check requiring a reference to match an id in a sibling array',\n  \"axis\": 'object-collection',\n  \"behaviour_rules\": ['refsResolve(ref, collection, key) is an object-level check. It reads the top-level field named `ref` and the top-level array named `collection`.', 'If the ref value is undefined, the check passes. Optionality is left to the object schema.', 'If the ref value is defined and the collection is an array, the check passes only when at least one element e has e[key] strictly equal (===) to the ref value.', \"A failure adds a custom issue with path [ref] and params { code: 'unresolved_reference', value }.\", \"If the collection is missing or not an array, the check does nothing. The collection's own schema reports that problem.\", 'Nested dot-paths are not supported in this version.'],\n  \"api_signature\": 'export function refsResolve<T extends Record<string, unknown>>(ref: keyof T & string, collection: keyof T & string, key: string, params?: string | core.CheckParams): core.$ZodCheck<T>;',\n  \"examples\": [\"const Cart = z.object({ items: z.array(z.object({ id: z.string() })), selectedId: z.string() }).check(refsResolve('selectedId', 'items', 'id'));\", \"Cart.parse({ items: [{ id: 'a' }], selectedId: 'a' }); // ok\", \"Cart.parse({ items: [{ id: 'a' }], selectedId: 'b' }); // throws at path ['selectedId']\"],\n  \"edge_cases\": [\"A numeric id 1 does not match the string '1' because the comparison is strict.\", 'Duplicate ids in the collection are allowed.', 'An empty collection makes every defined ref fail.', 'NaN is treated as unequal to NaN, so a NaN ref never resolves.']\n}\n\nThe repo's public API exports (for grounding; do not expose file paths that\nreveal implementation):\n{'packages/zod/src/v4/classic/schemas.ts': ['ZodStandardSchemaWithJSON', 'ZodType', '_ZodType', 'ZodType', '_ZodString', '_ZodString', 'ZodString', 'ZodString', 'string', 'string', 'string', 'ZodStringFormat', 'ZodStringFormat', 'ZodISODateTime', 'ZodISODateTime', 'ZodISODate', 'ZodISODate', 'ZodISOTime', 'ZodISOTime', 'ZodISODuration', 'ZodISODuration', 'ZodEmail', 'ZodEmail', 'email', 'ZodGUID', 'ZodGUID', 'guid', 'ZodUUID', 'ZodUUID', 'uuid', 'uuidv4', 'uuidv6', 'uuidv7', 'ZodURL', 'ZodURL', 'url', 'httpUrl', 'ZodEmoji', 'ZodEmoji', 'emoji', 'ZodNanoID', 'ZodNanoID', 'nanoid', 'ZodCUID', 'ZodCUID', 'cuid', 'ZodCUID2', 'ZodCUID2', 'cuid2', 'ZodULID', 'ZodULID', 'ulid', 'ZodXID', 'ZodXID', 'xid', 'ZodKSUID', 'ZodKSUID', 'ksuid', 'ZodIP', 'ZodIP', 'ip', 'ZodIPv4', 'ZodIPv4', 'ipv4', 'ZodMAC', 'ZodMAC', 'mac', 'ZodIPv6', 'ZodIPv6', 'ipv6', 'ZodCIDRv4', 'ZodCIDRv4', 'cidrv4', 'ZodCIDRv6', 'ZodCIDRv6', 'cidrv6', 'ZodBase64', 'ZodBase64', 'base64', 'ZodBase64URL', 'ZodBase64URL', 'base64url', 'ZodE164', 'ZodE164', 'e164', 'ZodCreditCard', 'ZodCreditCard', 'creditCard', 'ZodJWT', 'ZodJWT', 'jwt', 'ZodCustomStringFormat', 'ZodCustomStringFormat', 'stringFormat', 'hostname', 'hex', 'hash', '_ZodNumber', 'ZodNumber', 'ZodNumber', 'number', 'ZodNumberFormat', 'ZodNumberFormat', 'ZodInt', 'int', 'ZodFloat32', 'float32', 'ZodFloat64', 'float64', 'ZodInt32', 'int32', 'ZodUInt32', 'uint32', '_ZodBoolean', 'ZodBoolean', 'ZodBoolean', 'boolean', '_ZodBigInt', 'ZodBigInt', 'ZodBigInt', 'bigint', 'ZodBigIntFormat', 'ZodBigIntFormat', 'ZodInt64', 'int64', 'ZodUInt64', 'uint64', 'ZodSymbol', 'ZodSymbol', 'symbol', 'ZodUndefined', 'ZodUndefined', 'ZodNull', 'ZodNull', 'ZodAny', 'ZodAny', 'any', 'ZodUnknown', 'ZodUnknown', 'unknown', 'ZodNever', 'ZodNever', 'never', 'ZodVoid', 'ZodVoid', '_ZodDate', 'ZodDate', 'ZodDate', 'date', 'ZodArray', 'ZodArray', 'array', 'keyof', 'SafeExtendShape', 'ZodObject', 'ZodObject', 'object', 'strictObject', 'looseObject', 'ZodUnion', 'ZodUnion', 'union', 'ZodXor', 'ZodXor', 'xor', 'ZodDiscriminatedUnion', 'ZodDiscriminatedUnion', 'discriminatedUnion', 'ZodIntersection', 'ZodIntersection', 'intersection', 'ZodTuple', 'ZodTuple', 'tuple', 'tuple', 'tuple', 'tuple', 'ZodRecord', 'ZodRecord', 'record', 'partialRecord', 'looseRecord', 'ZodMap', 'ZodMap', 'map', 'ZodSet', 'ZodSet', 'set', 'ZodEnum', 'ZodEnum', 'nativeEnum', 'ZodLiteral', 'ZodLiteral', 'literal', 'literal', 'literal', 'ZodFile', 'ZodFile', 'file', 'ZodTransform', 'ZodTransform', 'transform', 'ZodOptional', 'ZodOptional', 'optional', 'ZodExactOptional', 'ZodExactOptional', 'exactOptional', 'ZodNullable', 'ZodNullable', 'nullable', 'nullish', 'ZodDefault', 'ZodDefault', '_default', 'ZodPrefault', 'ZodPrefault', 'prefault', 'ZodNonOptional', 'ZodNonOptional', 'nonoptional', 'ZodSuccess', 'ZodSuccess', 'success', 'ZodCatch', 'ZodCatch', 'ZodNaN', 'ZodNaN', 'nan', 'ZodPipe', 'ZodPipe', 'pipe', 'pipe', 'ZodCodec', 'ZodCodec', 'codec', 'invertCodec', 'ZodPreprocess', 'ZodPreprocess', 'ZodReadonly', 'ZodReadonly', 'readonly', 'ZodTemplateLiteral', 'ZodTemplateLiteral', 'templateLiteral', 'ZodLazy', 'ZodLazy', 'lazy', 'ZodPromise', 'ZodPromise', 'promise', 'ZodFunction', 'ZodFunction', '_function', '_function', '_function', '_function', '_function', '_function', '_function', 'ZodCustom', 'ZodCustom', 'check', 'custom', 'refine', 'superRefine', 'describe', 'meta', 'stringbool', 'ZodJSONSchemaInternals', 'ZodJSONSchema', 'json', 'preprocess'], 'packages/zod/src/v4/classic/checks.ts': [], 'packages/zod/src/v4/core/api.ts': ['Params', 'TypeParams', 'CheckParams', 'StringFormatParams', 'CheckStringFormatParams', 'CheckTypeParams', '_string', '_coercedString', '_email', '_guid', '_uuid', '_uuidv4', '_uuidv6', '_uuidv7', '_url', '_emoji', '_nanoid', '_cuid', '_cuid2', '_ulid', '_xid', '_ksuid', '_ipv4', '_ipv6', '_mac', '_cidrv4', '_cidrv6', '_base64', '_base64url', '_e164', '_creditCard', '_jwt', 'TimePrecision', '_isoDateTime', '_isoDate', '_isoTime', '_isoDuration', '_number', '_coercedNumber', '_int', '_float32', '_float64', '_int32', '_uint32', '_boolean', '_coercedBoolean', '_bigint', '_coercedBigint', '_int64', '_uint64', '_symbol', '_undefined', '_null', '_any', '_unknown', '_never', '_void', '_date', '_coercedDate', '_nan', '_lt', '_lte', '_gt', '_gte', '_positive', '_negative', '_nonpositive', '_nonnegative', '_multipleOf', '_maxSize', '_minSize', '_size', '_maxLength', '_minLength', '_length', '_regex', '_lowercase', '_uppercase', '_includes', '_startsWith', '_endsWith', '_property', '_properties', '_mime', '_overwrite', '_normalize', '_trim', '_toLowerCase', '_toUpperCase', '_slugify', '_array', '_union', '_xor', '_discriminatedUnion', '_intersection', '_tuple', '_tuple', '_tuple', '_tuple', '_record', '_map', '_set', '_enum', '_enum', '_enum', '_nativeEnum', '_literal', '_literal', '_literal', '_file', '_transform', '_optional', '_nullable', '_default', '_nonoptional', '_success', '_catch', '_pipe', '_readonly', '_templateLiteral', '_lazy', '_promise', '_custom', '_refine', '_superRefine', '_check', 'describe', 'meta', '_stringbool', '_stringFormat'], 'packages/zod/src/v4/core/checks.ts': [], 'packages/zod/src/v4/core/regexes.ts': ['cuid', 'cuid2', 'ulid', 'xid', 'ksuid', 'nanoid', 'nanoidOfLength', 'duration', 'extendedDuration', 'guid', 'uuid', 'uuid4', 'uuid6', 'uuid7', 'email', 'html5Email', 'rfc5322Email', 'unicodeEmail', 'idnEmail', 'browserEmail', 'emoji', 'ipv4', 'ipv6', 'mac', 'cidrv4', 'cidrv6', 'base64', 'base64url', 'hostname', 'hostname', 'domain', 'httpProtocol', 'e164', 'creditCard', 'date', 'time', 'datetime', 'string', 'bigint', 'integer', 'number', 'boolean', 'lowercase', 'uppercase', 'hex', 'md5_hex', 'md5_base64', 'md5_base64url', 'sha1_hex', 'sha1_base64', 'sha1_base64url', 'sha256_hex', 'sha256_base64', 'sha256_base64url', 'sha384_hex', 'sha384_base64', 'sha384_base64url', 'sha512_hex', 'sha512_base64', 'sha512_base64url']}\n\nRequirements for the document:\n- Exact public API signature + TypeScript types.\n- Behaviour rules spelled out; error/issue codes and messages included.\n- Worked examples a contributor can test by hand.\n- Explicit non-goals.\n- No tests, test names, or grading details. No implementation hints.\n",
+  "candidate": "zod-object-references",
+  "response": "# Feature: `refsResolve()` \u2014 object-level reference check\n\n## Summary\n\nAdd a new exported function, `refsResolve`, that produces an object-level check. The check verifies that a field on the object (the \"reference\") points at an existing entry in a sibling array on the same object (the \"collection\"). Entries are matched by a key property.\n\nA typical use is a cart with `items` and a `selectedId`. `selectedId` must be the `id` of one of the items.\n\nThe check attaches to an object schema through `.check(...)`. It behaves like the other `core.$ZodCheck` values in the library.\n\n## Public API\n\n```ts\nexport function refsResolve<T extends Record<string, unknown>>(\n  ref: keyof T & string,\n  collection: keyof T & string,\n  key: string,\n  params?: string | core.CheckParams\n): core.$ZodCheck<T>;\n```\n\n### Parameters\n\n| Parameter    | Type                          | Meaning |\n|--------------|-------------------------------|---------|\n| `ref`        | `keyof T & string`            | Name of the top-level field that holds the reference value. |\n| `collection` | `keyof T & string`            | Name of the top-level field that holds the array to search. |\n| `key`        | `string`                      | Property name read from each array element and compared to the reference value. |\n| `params`     | `string \\| core.CheckParams`  | Optional. Same meaning as `params` on the library's other checks. |\n\n### Return value\n\nA `core.$ZodCheck<T>`. Pass it to `.check(...)` on an object schema.\n\n## Behaviour\n\n1. `refsResolve(ref, collection, key)` is an object-level check. It reads only two top-level fields of the object: the one named by `ref` and the one named by `collection`.\n2. If the value of `ref` is `undefined`, the check passes. Whether the field is required is up to the object schema, not this check.\n3. If the value of `ref` is defined and the value of `collection` is an array, the check passes only if at least one element `e` of the array has `e[key] === refValue`. The comparison is strict equality (`===`).\n4. If the check fails, it adds one custom issue:\n   - `code`: `\"custom\"`\n   - `path`: `[ref]`\n   - `params`: `{ code: 'unresolved_reference', value }`, where `value` is the reference value that failed to resolve.\n   - `message`: the default message for a custom issue, unless overridden through `params`.\n5. If the value of `collection` is missing or is not an array, the check does nothing. It adds no issue. The collection's own schema is responsible for reporting that problem.\n6. Nested dot-paths are not supported in this version. `ref`, `collection` and `key` are each used as a single property name.\n\n## Examples\n\n```ts\nconst Cart = z\n  .object({\n    items: z.array(z.object({ id: z.string() })),\n    selectedId: z.string(),\n  })\n  .check(refsResolve('selectedId', 'items', 'id'));\n\nCart.parse({ items: [{ id: 'a' }], selectedId: 'a' }); // ok\n\nCart.parse({ items: [{ id: 'a' }], selectedId: 'b' });\n// throws ZodError with one issue:\n//   code:   'custom'\n//   path:   ['selectedId']\n//   params: { code: 'unresolved_reference', value: 'b' }\n```\n\nMore cases to try by hand:\n\n```ts\n// Optional reference: undefined passes.\nconst Opt = z\n  .object({\n    items: z.array(z.object({ id: z.string() })),\n    selectedId: z.string().optional(),\n  })\n  .check(refsResolve('selectedId', 'items', 'id'));\nOpt.parse({ items: [{ id: 'a' }] }); // ok\n\n// Strict equality: number does not match string.\nconst Num = z\n  .object({\n    items: z.array(z.object({ id: z.string() })),\n    selectedId: z.union([z.string(), z.number()]),\n  })\n  .check(refsResolve('selectedId', 'items', 'id'));\nNum.parse({ items: [{ id: '1' }], selectedId: 1 }); // fails, path ['selectedId']\n\n// Empty collection: any defined reference fails.\nCart.parse({ items: [], selectedId: 'a' }); // fails, path ['selectedId']\n\n// Duplicate ids are allowed.\nCart.parse({ items: [{ id: 'a' }, { id: 'a' }], selectedId: 'a' }); // ok\n```\n\n## Edge cases\n\n- A numeric id `1` does not match the string `'1'`. The comparison is strict.\n- Duplicate ids in the collection are allowed. They do not cause a failure.\n- An empty collection makes every defined reference fail.\n- `NaN` is not equal to `NaN` under `===`. A `NaN` reference never resolves, even if the collection holds a `NaN` at `key`.\n\n## Non-goals\n\n- Dot-paths or nested lookups for `ref`, `collection` or `key`.\n- Loose or custom equality, such as coercion, case-insensitive matching or deep equality.\n- Checking that the collection is an array, or that its elements are objects. The collection's own schema does that.\n- Checking that the reference field exists. Use the object schema for optionality.\n- Detecting duplicate ids in the collection.\n- Supporting references that are themselves arrays, such as a list of selected ids.\n- Reporting issues anywhere other than the `ref` path.",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 12402,
+    "stop_reason": "end_turn",
+    "session_id": "56279ba0-3377-427f-80f7-4da47252e303",
+    "total_cost_usd": 0.0404807,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 8431,
+      "cache_read_input_tokens": 13792,
+      "output_tokens": 1802,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 8431
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1802,
+          "cache_read_input_tokens": 13792,
+          "cache_creation_input_tokens": 8431,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 8431,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-sonnet-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 1802,
+        "cacheReadInputTokens": 13792,
+        "cacheCreationInputTokens": 8431,
+        "webSearchRequests": 0,
+        "costUSD": 0.0404807,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 8431,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-sonnet-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "# Feature: `refsResolve()` \u2014 object-level reference check\n\n## Summary\n\nAdd a new exported function, `refsResolve`, that produces an object-level check. The check verifies that a field on the object (the \"reference\") points at an existing entry in a sibling array on the same object (the \"collection\"). Entries are matched by a key property.\n\nA typical use is a cart with `items` and a `selectedId`. `selectedId` must be the `id` of one of the items.\n\nThe check attaches to an object schema through `.check(...)`. It behaves like the other `core.$ZodCheck` values in the library.\n\n## Public API\n\n```ts\nexport function refsResolve<T extends Record<string, unknown>>(\n  ref: keyof T & string,\n  collection: keyof T & string,\n  key: string,\n  params?: string | core.CheckParams\n): core.$ZodCheck<T>;\n```\n\n### Parameters\n\n| Parameter    | Type                          | Meaning |\n|--------------|-------------------------------|---------|\n| `ref`        | `keyof T & string`            | Name of the top-level field that holds the reference value. |\n| `collection` | `keyof T & string`            | Name of the top-level field that holds the array to search. |\n| `key`        | `string`                      | Property name read from each array element and compared to the reference value. |\n| `params`     | `string \\| core.CheckParams`  | Optional. Same meaning as `params` on the library's other checks. |\n\n### Return value\n\nA `core.$ZodCheck<T>`. Pass it to `.check(...)` on an object schema.\n\n## Behaviour\n\n1. `refsResolve(ref, collection, key)` is an object-level check. It reads only two top-level fields of the object: the one named by `ref` and the one named by `collection`.\n2. If the value of `ref` is `undefined`, the check passes. Whether the field is required is up to the object schema, not this check.\n3. If the value of `ref` is defined and the value of `collection` is an array, the check passes only if at least one element `e` of the array has `e[key] === refValue`. The comparison is strict equality (`===`).\n4. If the check fails, it adds one custom issue:\n   - `code`: `\"custom\"`\n   - `path`: `[ref]`\n   - `params`: `{ code: 'unresolved_reference', value }`, where `value` is the reference value that failed to resolve.\n   - `message`: the default message for a custom issue, unless overridden through `params`.\n5. If the value of `collection` is missing or is not an array, the check does nothing. It adds no issue. The collection's own schema is responsible for reporting that problem.\n6. Nested dot-paths are not supported in this version. `ref`, `collection` and `key` are each used as a single property name.\n\n## Examples\n\n```ts\nconst Cart = z\n  .object({\n    items: z.array(z.object({ id: z.string() })),\n    selectedId: z.string(),\n  })\n  .check(refsResolve('selectedId', 'items', 'id'));\n\nCart.parse({ items: [{ id: 'a' }], selectedId: 'a' }); // ok\n\nCart.parse({ items: [{ id: 'a' }], selectedId: 'b' });\n// throws ZodError with one issue:\n//   code:   'custom'\n//   path:   ['selectedId']\n//   params: { code: 'unresolved_reference', value: 'b' }\n```\n\nMore cases to try by hand:\n\n```ts\n// Optional reference: undefined passes.\nconst Opt = z\n  .object({\n    items: z.array(z.object({ id: z.string() })),\n    selectedId: z.string().optional(),\n  })\n  .check(refsResolve('selectedId', 'items', 'id'));\nOpt.parse({ items: [{ id: 'a' }] }); // ok\n\n// Strict equality: number does not match string.\nconst Num = z\n  .object({\n    items: z.array(z.object({ id: z.string() })),\n    selectedId: z.union([z.string(), z.number()]),\n  })\n  .check(refsResolve('selectedId', 'items', 'id'));\nNum.parse({ items: [{ id: '1' }], selectedId: 1 }); // fails, path ['selectedId']\n\n// Empty collection: any defined reference fails.\nCart.parse({ items: [], selectedId: 'a' }); // fails, path ['selectedId']\n\n// Duplicate ids are allowed.\nCart.parse({ items: [{ id: 'a' }, { id: 'a' }], selectedId: 'a' }); // ok\n```\n\n## Edge cases\n\n- A numeric id `1` does not match the string `'1'`. The comparison is strict.\n- Duplicate ids in the collection are allowed. They do not cause a failure.\n- An empty collection makes every defined reference fail.\n- `NaN` is not equal to `NaN` under `===`. A `NaN` reference never resolves, even if the collection holds a `NaN` at `key`.\n\n## Non-goals\n\n- Dot-paths or nested lookups for `ref`, `collection` or `key`.\n- Loose or custom equality, such as coercion, case-insensitive matching or deep equality.\n- Checking that the collection is an array, or that its elements are objects. The collection's own schema does that.\n- Checking that the reference field exists. Use the object schema for optionality.\n- Detecting duplicate ids in the collection.\n- Supporting references that are themselves arrays, such as a list of selected ids.\n- Reporting issues anywhere other than the `ref` path.",
+    "ttft_ms": 12841,
+    "type": "result",
+    "duration_ms": 12863,
+    "uuid": "03f71296-0436-4cdc-a84a-59fd229c7ba3",
+    "ttft_stream_ms": 2036,
+    "time_to_request_ms": 463,
+    "first_content_frame_ms": 2037,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 1802,
+    "cache_creation_input_tokens": 8431,
+    "cache_read_input_tokens": 13792,
+    "total_tokens": 1804
+  }
+}

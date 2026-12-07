@@ -1,0 +1,366 @@
+{
+  "phase": "done",
+  "per_candidate": {
+    "zod-issn": {
+      "instruction": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/spec-zod-issn/instruction.md",
+      "spec_gate_ok": true,
+      "patch": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/implement-zod-issn/solution.patch",
+      "test_file": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/testgen-zod-issn/zod-issn.test.ts",
+      "verdict": {
+        "task_id": "zod-issn",
+        "passed": true,
+        "nop_reward": 0.0,
+        "oracle_rewards": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "partial_reward": 0.0,
+        "lint_rc": 0,
+        "repair_rounds": 1,
+        "failure_reason": null,
+        "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/validate-zod-issn/task"
+      }
+    },
+    "zod-percent-string": {
+      "instruction": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/spec-repair-zod-percent-string/instruction.md",
+      "spec_repaired": true,
+      "spec_gate_ok": false,
+      "verdict": {
+        "task_id": "zod-percent-string",
+        "passed": false,
+        "failure_reason": "spec gate: spec-review: missing ['The \\'Round trip\\' section is cut off mid-sentence (\"...has at most 15 significant digits (digits after stripping leading zeros, counting trailing zeros o\"), so the round-trip guarantee that decode-then-encode gives back the same string is not stated in full.']"
+      }
+    },
+    "zod-array-partition": {
+      "instruction": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/spec-repair-zod-array-partition/instruction.md",
+      "spec_repaired": true,
+      "spec_gate_ok": true,
+      "patch": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/implement-zod-array-partition/solution.patch",
+      "test_file": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/testgen-zod-array-partition/zod-array-partition.test.ts",
+      "verdict": {
+        "task_id": "zod-array-partition",
+        "passed": false,
+        "nop_reward": 0.0,
+        "oracle_rewards": [
+          0.9
+        ],
+        "partial_reward": null,
+        "lint_rc": 0,
+        "repair_rounds": 2,
+        "failure_reason": "oracle rewards [0.9] != 1.0",
+        "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/20261207-024414/validate-zod-array-partition/task"
+      }
+    }
+  },
+  "picked": [
+    {
+      "id": "zod-issn",
+      "axis": "string-format-checksum",
+      "title": "Add issn() string format with ISO 3297 mod-11 check digit",
+      "behaviour_rules": [
+        "issn() accepts an 8-character ISSN in the form NNNN-NNNN, where the first seven characters are digits and the eighth is a digit or X.",
+        "The check digit is computed as (11 - (sum of d[i] * (8 - i) for i in 0..6) mod 11) mod 11, where a result of 10 is written as X.",
+        "Lowercase x is rejected; only uppercase X is a valid check character.",
+        "By default the hyphen at index 4 is required. Passing { hyphen: false } accepts exactly eight characters with no hyphen.",
+        "Failures emit the same invalid_format issue shape as other string formats, with format set to 'issn'."
+      ],
+      "api_signature": "export function issn(params?: string | (core.$ZodStringFormatParams & { hyphen?: boolean })): ZodISSN;",
+      "examples": [
+        "z.issn().parse('0317-8471') // ok: check digit 1",
+        "z.issn().parse('0317-8470') // throws invalid_format",
+        "z.issn({ hyphen: false }).parse('03178471') // ok",
+        "z.issn().parse('0317-847x') // throws: lowercase x not allowed"
+      ],
+      "edge_cases": [
+        "Check digit X (value 10), e.g. '0000-001X', is valid when the weighted sum gives remainder 1.",
+        "Whitespace around the value is rejected; no implicit trim.",
+        "A string with the hyphen in the wrong position, such as '031-78471', is rejected.",
+        "Empty string and non-string inputs fail with the standard type or format issue."
+      ],
+      "files_touched": [
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/core/api.ts",
+        "packages/zod/src/v4/core/regexes.ts",
+        "packages/zod/src/v4/core/checks.ts"
+      ]
+    },
+    {
+      "id": "zod-percent-string",
+      "axis": "numeric-money",
+      "title": "Add percentString() codec between '12.5%' strings and fractional numbers",
+      "behaviour_rules": [
+        "percentString() is a codec from a string to a number: a string matching an optional minus sign, digits, an optional fractional part and a trailing % decodes to the fraction value (for example '12.5%' decodes to 0.125).",
+        "Decoding performs decimal-string shifting of the digits rather than floating multiplication, so '12.3%' decodes to exactly 0.123.",
+        "Encoding produces the canonical string: no trailing zeros in the fraction, no exponent, and the % sign always present.",
+        "Negative zero ('-0%') decodes to 0.",
+        "An optional { precision } parameter caps the number of fractional digits in the percent string on both decode and encode; excess digits fail on decode and are rounded half-even on encode."
+      ],
+      "api_signature": "export function percentString(params?: string | (core.$ZodStringParams & { precision?: number })): ZodCodec<ZodString, ZodNumber>;",
+      "examples": [
+        "z.percentString().decode('12.5%') // 0.125",
+        "z.percentString().encode(0.125) // '12.5%'",
+        "z.percentString({ precision: 1 }).decode('12.25%') // throws: too many fractional digits",
+        "z.percentString().decode('12.5 %') // throws: spaces not allowed"
+      ],
+      "edge_cases": [
+        "Input without a % sign, such as '12.5', is rejected rather than treated as a fraction.",
+        "Exponential notation such as '1e2%' is rejected.",
+        "Encoding NaN or Infinity throws, since they have no percent string form.",
+        "Encoding 0.1 + 0.2 yields '30.000000000000004%' unless precision is set, which is then rounded to the precision."
+      ],
+      "files_touched": [
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/core/api.ts",
+        "packages/zod/src/v4/core/regexes.ts",
+        "packages/zod/src/v4/core/schemas.ts"
+      ]
+    },
+    {
+      "id": "zod-array-partition",
+      "axis": "object-collection",
+      "title": "Add partitioned() array transform that splits items into accepted and rejected groups",
+      "behaviour_rules": [
+        "partitioned(item, predicate) returns a pipe from z.array(item) to a tuple [accepted, rejected], where each element is an array of the item output type.",
+        "The predicate receives each parsed item output and returns a boolean; items returning true go to accepted and the rest to rejected.",
+        "Original order is preserved within each group.",
+        "Item-level schema failures still fail the whole parse; the predicate is only applied to items that passed the item schema.",
+        "If the predicate throws, the exception propagates unchanged and no partial result is returned."
+      ],
+      "api_signature": "export function partitioned<T extends core.SomeType>(item: T, predicate: (value: core.output<T>, index: number) => boolean): ZodPipe<ZodArray<T>, ZodTransform<[core.output<T>[], core.output<T>[]], core.output<T>[]>>;",
+      "examples": [
+        "partitioned(z.number(), n => n > 0).parse([1, -2, 3]) // [[1, 3], [-2]]",
+        "partitioned(z.string(), s => s.length > 3).parse([]) // [[], []]",
+        "partitioned(z.number(), n => n > 0).parse([1, 'x']) // throws invalid_type at [1]"
+      ],
+      "edge_cases": [
+        "An empty input array returns two empty arrays rather than failing.",
+        "A predicate that is not pure, such as one that counts calls, sees items in input order.",
+        "The index argument is the position in the original input, not in the group.",
+        "The output type is not assignable to the input array type, so the schema cannot be reused as an input-side array schema."
+      ],
+      "files_touched": [
+        "packages/zod/src/v4/classic/schemas.ts",
+        "packages/zod/src/v4/classic/checks.ts",
+        "packages/zod/src/v4/core/schemas.ts",
+        "packages/zod/src/v4/core/api.ts"
+      ]
+    }
+  ],
+  "reserve": [
+    "zod-verhoeff",
+    "zod-orcid",
+    "zod-iso6346-container",
+    "zod-object-same-length",
+    "zod-parse-warnings",
+    "zod-issue-dedupe",
+    "zod-error-code-summary",
+    "zod-recursion-depth-limit"
+  ],
+  "novelty_rejected": [
+    {
+      "id": "zod-imei",
+      "reason": "upstream-grep",
+      "detail": {
+        "imei": [
+          "HEAD:packages/zod/src/v4/classic/schemas.ts",
+          "HEAD:packages/zod/src/v4/core/compile.ts",
+          "HEAD:packages/zod/src/v4/core/schemas.ts",
+          "HEAD:packages/zod/src/v4/mini/iso.ts"
+        ]
+      },
+      "terms": [
+        "imei"
+      ]
+    },
+    {
+      "id": "zod-basis-points",
+      "reason": "llm-judge",
+      "detail": "Zod v4 already provides the generic core of this candidate: z.int() rejects non-integers, NaN and Infinity, and bounds values with .min()/.max() (or gte/lte), giving not_integer and too_big/too_small issues. z.int() also limits values to the safe-integer range. No bps() export or .toRate() method exists upstream, and the provided changelog and diff stat are empty, so the basis-point-specific parts are not present. The equivalent is z.int().min(0).max(10000), which the candidate's default range reduces to."
+    },
+    {
+      "id": "zod-round-half-even",
+      "reason": "upstream-grep",
+      "detail": {
+        "even": [
+          "HEAD:packages/zod/src/v3/benchmarks/datetime.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/discriminatedUnion.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/ipv4.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/object.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/primitives.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/realworld.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/string.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/union.ts",
+          "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
+          "HEAD:packages/zod/src/v3/types.ts"
+        ],
+        "half": [
+          "HEAD:packages/zod/src/v4/classic/tests/catch.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/cyclic-data.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/error.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/optin-ladder.test.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/validate.test.ts",
+          "HEAD:packages/zod/src/v4/core/schemas.ts",
+          "HEAD:packages/zod/src/v4/core/tests/compile-differential.test.ts"
+        ]
+      },
+      "terms": [
+        "even",
+        "half",
+        "roundedNumber"
+      ]
+    },
+    {
+      "id": "zod-object-dependent-required",
+      "reason": "upstream-grep",
+      "detail": {
+        "dependentRequired": [
+          "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+          "HEAD:packages/zod/src/v4/core/json-schema.ts"
+        ]
+      },
+      "terms": [
+        "dependentRequired"
+      ]
+    },
+    {
+      "id": "zod-object-key-order",
+      "reason": "upstream-grep",
+      "detail": {
+        "keys": [
+          "HEAD:packages/zod/src/v3/ZodError.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/object.ts",
+          "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
+          "HEAD:packages/zod/src/v3/helpers/partialUtil.ts",
+          "HEAD:packages/zod/src/v3/helpers/util.ts",
+          "HEAD:packages/zod/src/v3/locales/en.ts",
+          "HEAD:packages/zod/src/v3/tests/map.test.ts",
+          "HEAD:packages/zod/src/v3/tests/nativeEnum.test.ts",
+          "HEAD:packages/zod/src/v3/tests/object.test.ts",
+          "HEAD:packages/zod/src/v3/tests/parser.test.ts"
+        ]
+      },
+      "terms": [
+        "keyOrder",
+        "keys"
+      ]
+    },
+    {
+      "id": "zod-schema-not",
+      "reason": "upstream-grep",
+      "detail": {
+        "not": [
+          "HEAD:packages/zod/src/compile.ts",
+          "HEAD:packages/zod/src/v3/ZodError.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/string.ts",
+          "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
+          "HEAD:packages/zod/src/v3/locales/en.ts",
+          "HEAD:packages/zod/src/v3/tests/catch.test.ts",
+          "HEAD:packages/zod/src/v3/tests/coerce.test.ts",
+          "HEAD:packages/zod/src/v3/tests/description.test.ts",
+          "HEAD:packages/zod/src/v3/tests/discriminated-unions.test.ts",
+          "HEAD:packages/zod/src/v3/tests/enum.test.ts"
+        ]
+      },
+      "terms": [
+        "not"
+      ]
+    },
+    {
+      "id": "zod-schema-except",
+      "reason": "upstream-grep",
+      "detail": {
+        "base": [
+          "HEAD:packages/zod/src/v3/ZodError.ts",
+          "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
+          "HEAD:packages/zod/src/v3/tests/intersection.test.ts",
+          "HEAD:packages/zod/src/v3/tests/object.test.ts",
+          "HEAD:packages/zod/src/v3/tests/recursive.test.ts",
+          "HEAD:packages/zod/src/v3/tests/string.test.ts",
+          "HEAD:packages/zod/src/v3/types.ts",
+          "HEAD:packages/zod/src/v4/classic/errors.ts",
+          "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+          "HEAD:packages/zod/src/v4/classic/schemas.ts"
+        ],
+        "except": [
+          "HEAD:packages/zod/src/v4/classic/from-json-schema.ts",
+          "HEAD:packages/zod/src/v4/core/compile.ts",
+          "HEAD:packages/zod/src/v4/core/schemas.ts",
+          "HEAD:packages/zod/src/v4/core/to-json-schema.ts"
+        ],
+        "excluded": [
+          "HEAD:packages/zod/src/v4/classic/schemas.ts",
+          "HEAD:packages/zod/src/v4/core/compile.ts",
+          "HEAD:packages/zod/src/v4/core/to-json-schema.ts",
+          "HEAD:packages/zod/src/v4/core/util.ts"
+        ]
+      },
+      "terms": [
+        "base",
+        "except",
+        "excluded"
+      ]
+    },
+    {
+      "id": "zod-json-schema-literal-enum",
+      "reason": "upstream-grep",
+      "detail": {
+        "enum": [
+          "HEAD:packages/zod/src/v3/ZodError.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/primitives.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/realworld.ts",
+          "HEAD:packages/zod/src/v3/helpers/enumUtil.ts",
+          "HEAD:packages/zod/src/v3/helpers/util.ts",
+          "HEAD:packages/zod/src/v3/locales/en.ts",
+          "HEAD:packages/zod/src/v3/tests/async-parsing.test.ts",
+          "HEAD:packages/zod/src/v3/tests/catch.test.ts",
+          "HEAD:packages/zod/src/v3/tests/complex.test.ts",
+          "HEAD:packages/zod/src/v3/tests/default.test.ts"
+        ]
+      },
+      "terms": [
+        "enum",
+        "literalStyle"
+      ]
+    },
+    {
+      "id": "zod-json-schema-vendor-meta",
+      "reason": "upstream-grep",
+      "detail": {
+        "vendor": [
+          "HEAD:packages/zod/src/v3/standard-schema.ts",
+          "HEAD:packages/zod/src/v3/types.ts",
+          "HEAD:packages/zod/src/v4/classic/tests/instance-footprint.test.ts",
+          "HEAD:packages/zod/src/v4/core/schemas.ts",
+          "HEAD:packages/zod/src/v4/core/standard-schema.ts",
+          "HEAD:packages/zod/src/v4/core/tests/record-constructor.test.ts"
+        ]
+      },
+      "terms": [
+        "unknownMetaKeys",
+        "vendor"
+      ]
+    },
+    {
+      "id": "zod-json-schema-record-property-names",
+      "reason": "upstream-grep",
+      "detail": {
+        "for": [
+          "HEAD:packages/zod/src/compile.ts",
+          "HEAD:packages/zod/src/v3/ZodError.ts",
+          "HEAD:packages/zod/src/v3/benchmarks/index.ts",
+          "HEAD:packages/zod/src/v3/helpers/parseUtil.ts",
+          "HEAD:packages/zod/src/v3/helpers/util.ts",
+          "HEAD:packages/zod/src/v3/standard-schema.ts",
+          "HEAD:packages/zod/src/v3/tests/all-errors.test.ts",
+          "HEAD:packages/zod/src/v3/tests/array.test.ts",
+          "HEAD:packages/zod/src/v3/tests/base.test.ts",
+          "HEAD:packages/zod/src/v3/tests/catch.test.ts"
+        ]
+      },
+      "terms": [
+        "for"
+      ]
+    }
+  ]
+}

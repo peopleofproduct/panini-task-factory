@@ -1,0 +1,121 @@
+{
+  "ts": 1796592990.26049,
+  "stage": "spec-review",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "You are reviewing a task instruction for completeness before an\nengineer implements it. Decide whether the document alone contains enough to\nimplement the feature precisely.\n\nCANDIDATE SPEC:\n{\n  \"id\": \"zod-array-partition\",\n  \"axis\": \"object-collection\",\n  \"title\": \"Add partitioned() array transform that splits items into accepted and rejected groups\",\n  \"behaviour_rules\": [\n    \"partitioned(item, predicate) returns a pipe from z.array(item) to a tuple [accepted, rejected], where each element is an array of the item output type.\",\n    \"The predicate receives each parsed item output and returns a boolean; items returning true go to accepted and the rest to rejected.\",\n    \"Original order is preserved within each group.\",\n    \"Item-level schema failures still fail the whole parse; the predicate is only applied to items that passed the item schema.\",\n    \"If the predicate throws, the exception propagates unchanged and no partial result is returned.\"\n  ],\n  \"api_signature\": \"export function partitioned<T extends core.SomeType>(item: T, predicate: (value: core.output<T>, index: number) => boolean): ZodPipe<ZodArray<T>, ZodTransform<[core.output<T>[], core.output<T>[]], core.output<T>[]>>;\",\n  \"examples\": [\n    \"partitioned(z.number(), n => n > 0).parse([1, -2, 3]) // [[1, 3], [-2]]\",\n    \"partitioned(z.string(), s => s.length > 3).parse([]) // [[], []]\",\n    \"partitioned(z.number(), n => n > 0).parse([1, 'x']) // throws invalid_type at [1]\"\n  ],\n  \"edge_cases\": [\n    \"An empty input array returns two empty arrays rather than failing.\",\n    \"A predicate that is not pure, such as one that counts calls, sees items in input order.\",\n    \"The index argument is the position in the original input, not in the group.\",\n    \"The output type is not assignable to the input array type, so the schema cannot be reused as an input-side array schema.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/classic/checks.ts\",\n    \"packages/zod/src/v4/core/schemas.ts\",\n    \"packages/zod/src/v4/core/api.ts\"\n  ]\n}\n\nINSTRUCTION:\n# `partitioned()`: split an array into accepted and rejected groups\n\n## Summary\n\n`partitioned(item, predicate)` builds a schema that parses an array of `item`. It then splits the parsed items into two arrays using `predicate`. The output is a two-element tuple `[accepted, rejected]`. It is exported alongside the other top-level schema constructors (`z.array`, `z.tuple`, and so on).\n\n## Public API\n\n```ts\nexport function partitioned<T extends core.SomeType>(\n  item: T,\n  predicate: (value: core.output<T>, index: number) => boolean\n): ZodPipe<\n  ZodArray<T>,\n  ZodTransform<[core.output<T>[], core.output<T>[]], core.output<T>[]>\n>;\n```\n\nType-level behaviour:\n\n- `z.input<typeof schema>` is `core.input<T>[]`.\n- `z.output<typeof schema>` is `[core.output<T>[], core.output<T>[]]`.\n- Both tuple elements have the same type, `core.output<T>[]`. The predicate does not narrow types.\n- The predicate's declared return type is `boolean`. A predicate that returns a `Promise` (for example an `async` function) is a compile-time type error, because `Promise<boolean>` is not assignable to `boolean`.\n- The result is a normal `ZodPipe`, so it composes with `.optional()`, `.nullable()`, `.refine()`, `.safeParse()`, `.parseAsync()` and the rest of the usual schema surface.\n\n## Behaviour rules\n\n1. **Shape.** `partitioned(item, predicate)` behaves as `z.array(item)` piped into a transform. The transform returns `[accepted, rejected]`. Each element is an array of the item's output type.\n2. **Predicate input.** The predicate is called once per item. It receives the parsed output of the item schema, after any transforms, defaults or coercions on `item`. It does not receive the raw input. Its second argument is the index (see rule 5).\n3. **Routing.** The return value is checked with strict equality. If it is exactly `true`, the item goes to `accepted`. For any other return value (including `false`, `undefined`, other truthy or falsy values, and a `Promise`), the item goes to `rejected`. There is no runtime check, special handling or error for a returned `Promise`. A `Promise` is simply a value that is not `true`, so its item goes to `rejected`. The `async` case is prevented only by the type signature (see Type-level behaviour). The Promise is not awaited, and `parseAsync` does not change this.\n4. **Order.** Items keep their original relative order within each group. Every item appears in exactly one group, so `accepted.length + rejected.length` equals the input length.\n5. **Index.** The `index` argument is the item's position in the original input array. It is not the position within `accepted` or `rejected`.\n6. **Item failures.** Item-level schema failures fail the whole parse, exactly as with `z.array(item)`. The predicate is applied only after the array has parsed successfully, and only to items that passed the item schema. A failed parse returns no partial groups.\n7. **Non-array input.** Input that is not an array fails with the standard array type error (see Issues).\n8. **Predicate exceptions.** If the predicate throws, the exception propagates unchanged. It is not caught, wrapped in a `ZodError`, or converted into an issue. No partial result is returned.\n9. **Call order.** The predicate is called in input order, exactly once per item. A predicate that counts calls or records indices therefore sees `0, 1, 2, \u2026` in sequence.\n10. **Empty input.** `[]` is valid and returns `[[], []]`.\n\n## Issues and messages\n\nThis feature adds no new issue codes. Failures come from the underlying array and item schemas.\n\n| Situation | Code | Path | Default message |\n|---|---|---|---|\n| Input is not an array, e.g. `\"abc\"` | `invalid_type` | `[]` | `Invalid input: expected array, received string` |\n| An item fails the item schema, e.g. `'x'` against `z.number()` | `invalid_type` | `[i]` | `Invalid input: expected number, received string` |\n\nOther item-level issues, such as `too_small` from `z.string().min(3)`, are reported under `path: [i]` as they would be for `z.array`. All failing items are reported together, as with `z.array`. Custom error maps behave as they do for any array schema.\n\nA predicate exception is not a Zod issue. It surfaces as the original thrown value from `parse`, `safeParse` and the async variants.\n\n## Worked examples\n\n```ts\nimport * as z from \"zod\";\n\n// 1. Basic split\npartitioned(z.number(), n => n > 0).parse([1, -2, 3]);\n// => [[1, 3], [-2]]\n\n// 2. Empty input\npartitioned(z.string(), s => s.length > 3).parse([]);\n// => [[], []]\n\n// 3. Item failure fails the whole parse\nconst r = partitioned(z.number(), n => n > 0).safeParse([1, \"x\"]);\n// r.success === false\n// r.error.issues[0].code === \"invalid_type\"\n// r.error.issues[0].path  // [1]\n// r.error.issues[0].message === \"Invalid input: expected number, received string\"\n\n// 4. Predicate sees parsed output (item transform applied first)\npartitioned(z.string().transform(s => s.length), n => n >= 3)\n  .parse([\"a\", \"abcd\", \"xyz\"]);\n// => [[4, 3], [1]]\n\n// 5. Index is the original position\nconst seen: number[] = [];\npartitioned(z.number(), (n, i) => {\n  seen.push(i);\n  return i % 2 === 0;\n}).parse([10, 20, 30, 40]);\n// => [[10, 30], [20, 40]]\n// seen => [0, 1, 2, 3]\n\n// 6. All accepted / all rejected\npartitioned(z.number(), () => true).parse([1, 2]);   // => [[1, 2], []]\npartitioned(z.number(), () => false).parse([1, 2]);  // => [[], [1, 2]]\n\n// 7. Non-array input\npartitioned(z.number(), () => true).safeParse(\"abc\");\n// error: code \"invalid_type\", path [], message \"Invalid input: expected array, received string\"\n\n// 8. Predicate throws, so the error propagates unchanged\npartitioned(z.number(), () => { throw new Error(\"boom\"); }).parse([1]);\n// throws Error(\"boom\") (not a ZodError)\n\n// 9. Async predicate: compile-time type error; if forced past the compiler\n//    (e.g. with a cast), every item is routed to `rejected` and nothing is awaited\npartitioned(z.number(), (async () => true) as any).parse([1, 2]);\n// => [[], [1, 2]]\n```\n\n## Typing notes\n\n- The output type, a tuple of two arrays, is not assignable to the input type, which is a single array. The schema therefore cannot be reused as an input-side array schema, for example as a codec in which input and output are the same shape.\n- The predicate's `index` parameter is optional to use. A one-argument predicate such as `n => n > 0` is valid.\n\n## Non-goals\n\n- No type-guard overload. The predicate returns `boolean`, and the accepted group is not narrowed.\n- No async predicate support. An `async` predicate is rejected by the type system. At runtime, a returned `Promise` is not awaited and is routed to `rejected` under rule 3, with no error thrown.\n- No partitioning into more than two groups, and no keyed or grouped output.\n- No partial parsing or \"skip invalid items\" mode. An item failure always fails the whole parse.\n- No new issue codes, and no custom message option for predicate rejection. Rejecting an item is not an error.\n- No changes to the behaviour of `z.array`, `z.tuple` or `z.pipe`.\n- No JSON Schema or other serialization guarantees beyond what the existing array and pipe schemas provide.\n\n\nReport only gaps in the PUBLIC CONTRACT a user of this feature would see:\nthe exact API signature and types, behaviour rules, error/issue codes and\nmessages, worked examples, and stated edge cases. Do NOT require internal\nimplementation details \u2014 class names, file wiring, registration and\ninternal type shapes are the implementer's design choice, not the spec's\njob. Unresolved \"open items\" count as missing only if they change\nobservable behaviour. If the document is sufficient, answer\n{\"ok\": true, \"missing\": []}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"ok\",\n    \"missing\"\n  ],\n  \"properties\": {\n    \"ok\": {\n      \"type\": \"boolean\"\n    },\n    \"missing\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-array-partition",
+  "response": "{\"ok\": true, \"missing\": []}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 11201,
+    "stop_reason": "end_turn",
+    "session_id": "c4d1fa6f-57be-4277-951c-5c87d5f485b0",
+    "total_cost_usd": 0.0021636499999999996,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 7884,
+      "cache_read_input_tokens": 14595,
+      "output_tokens": 2064,
+      "output_tokens_details": {
+        "thinking_tokens": 2049
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 7884
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 2064,
+          "cache_read_input_tokens": 14595,
+          "cache_creation_input_tokens": 7884,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 7884,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 2064,
+        "cacheReadInputTokens": 14595,
+        "cacheCreationInputTokens": 7884,
+        "webSearchRequests": 0,
+        "costUSD": 0.0021636499999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 2049,
+        "cacheCreationEphemeral5mInputTokens": 7884,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"ok\": true, \"missing\": []}",
+    "ttft_ms": 11752,
+    "type": "result",
+    "duration_ms": 11775,
+    "uuid": "69d162b4-6768-4f74-b24f-dcf1e7883b12",
+    "ttft_stream_ms": 1601,
+    "time_to_request_ms": 577,
+    "first_content_frame_ms": 1601,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 2064,
+    "cache_creation_input_tokens": 7884,
+    "cache_read_input_tokens": 14595,
+    "total_tokens": 2066
+  }
+}

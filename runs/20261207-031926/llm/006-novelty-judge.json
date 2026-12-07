@@ -1,0 +1,121 @@
+{
+  "ts": 1796594148.7470899,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-array-contiguous-sequence\",\n  \"axis\": \"object-collection\",\n  \"title\": \"Add contiguous() array check requiring a numeric key to form an unbroken sequence\",\n  \"behaviour_rules\": [\n    \"contiguous(getIndex, { start }) computes getIndex(item) for every element. The default start is 0.\",\n    \"Every computed value must be an integer. Non-integer values produce an issue at the element path.\",\n    \"The multiset of computed values must equal {start, start+1, ..., start+n-1}, where n is the array length.\",\n    \"Duplicates produce a 'duplicate' issue at the second and later occurrences. Missing values produce a 'gap' issue at the array path.\",\n    \"Element order is not required to match the sequence.\",\n    \"An empty array passes.\"\n  ],\n  \"api_signature\": \"export function contiguous<T>(getIndex: (item: T) => number, params?: string | (core.CheckParams & { start?: number })): core.$ZodCheck<T[]>;\",\n  \"examples\": [\n    \"const Lines = z.array(z.object({ lineNo: z.int() })).check(contiguous(l => l.lineNo, { start: 1 }));\",\n    \"Lines.parse([{ lineNo: 2 }, { lineNo: 1 }]); // ok, order is free\",\n    \"Lines.parse([{ lineNo: 1 }, { lineNo: 3 }]); // throws: gap at 2\",\n    \"Lines.parse([{ lineNo: 1 }, { lineNo: 1 }, { lineNo: 2 }]); // throws: duplicate at index 1\"\n  ],\n  \"edge_cases\": [\n    \"A negative start, such as -2, is valid.\",\n    \"Values beyond Number.MAX_SAFE_INTEGER are rejected as non-integers.\",\n    \"NaN and Infinity are rejected.\",\n    \"A single element with value start passes; any other single value fails.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/checks.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/classic/checks.ts\",\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/classic/tests/contiguous.test.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-array-contiguous-sequence",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 2807,
+    "stop_reason": "end_turn",
+    "session_id": "a1498cd0-1837-416c-bd5a-9ad9a8e9ec82",
+    "total_cost_usd": 0.00096815,
+    "usage": {
+      "input_tokens": 2,
+      "cache_creation_input_tokens": 5140,
+      "cache_read_input_tokens": 14595,
+      "output_tokens": 359,
+      "output_tokens_details": {
+        "thinking_tokens": 350
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 5140
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 359,
+          "cache_read_input_tokens": 14595,
+          "cache_creation_input_tokens": 5140,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 5140,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2,
+        "outputTokens": 359,
+        "cacheReadInputTokens": 14595,
+        "cacheCreationInputTokens": 5140,
+        "webSearchRequests": 0,
+        "costUSD": 0.00096815,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 350,
+        "cacheCreationEphemeral5mInputTokens": 5140,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 1,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 3241,
+    "type": "result",
+    "duration_ms": 3264,
+    "uuid": "87e95817-14e3-4be0-8b02-62b1493e069d",
+    "ttft_stream_ms": 1578,
+    "time_to_request_ms": 453,
+    "first_content_frame_ms": 1578,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 2,
+    "output_tokens": 359,
+    "cache_creation_input_tokens": 5140,
+    "cache_read_input_tokens": 14595,
+    "total_tokens": 361
+  }
+}

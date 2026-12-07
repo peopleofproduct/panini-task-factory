@@ -1,0 +1,28 @@
+{
+  "ts": 1796389358.237553,
+  "stage": "spec-review",
+  "model": "claude-haiku-5-5",
+  "backend": "mock",
+  "cwd": null,
+  "system": null,
+  "prompt": "You are reviewing a task instruction for completeness before an\nengineer implements it. Decide whether the document alone contains enough to\nimplement the feature precisely.\n\nCANDIDATE SPEC:\n{\n  \"id\": \"zod-max-issues\",\n  \"axis\": \"error-reporting\",\n  \"title\": \"Add maxIssues parse option capping reported issues\",\n  \"behaviour_rules\": [\n    \"safeParse(input, { maxIssues: n }) caps error.issues at n\",\n    \"0 or negative cap yields an empty issue list but still fails\"\n  ],\n  \"api_signature\": \"ParseContext.maxIssues?: number\",\n  \"examples\": [\n    \"schema.safeParse(v, { maxIssues: 1 })\"\n  ],\n  \"edge_cases\": [\n    \"cap larger than issue count\",\n    \"nested issues count to same cap\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/parse.ts\"\n  ]\n}\n\nINSTRUCTION:\n# Add `{ maxIssues }` parse option \u2014 cap reported issues\n\nAdd a parse context option `maxIssues` that caps how many issues a failed\nparse reports. Validating large payloads against loose schemas can flood\ncallers with hundreds of issues; consumers usually want only the first\nfew, in collection order.\n\n## API\n\n```ts\nschema.safeParse(data, { maxIssues: 2 })\nschema.parse(data, { maxIssues: 1 })        // throws error with \u22641 issue\nawait schema.safeParseAsync(data, { maxIssues: 5 })\n```\n\n`maxIssues` is a field on the standard parse params object \u2014 the same\nobject that already carries `error`, `reportInput`, and `jitless` \u2014 so it\nis accepted by `.parse()`, `.safeParse()`, `.parseAsync()`, and\n`.safeParseAsync()` (and any alias that forwards those params).\n\n## Semantics\n\n- `maxIssues` is a **non-negative integer**. When absent or `undefined`,\n  behaviour is unchanged \u2014 all issues are reported.\n- When set, the error's `issues` array contains **at most `maxIssues`\n  entries \u2014 the first N in collection order**. Issues are not\n  re-prioritized or re-ordered.\n- `maxIssues: 0` is valid: a failing parse still fails\n  (`success: false` / throws `ZodError`) but reports **zero** issues.\n- Negative values behave as `0`. Fractional values are floored by the\n  usual `Array.prototype.slice` semantics.\n- The cap applies to the **final, flattened issue list** produced by the\n  top-level parse \u2014 nested object/array/union issues count toward the\n  same cap. Parsing itself still runs to completion; the cap truncates\n  reporting, not traversal.\n- The cap applies to every error surface built on these params:\n  `error.issues`, `error.message` (derived from issues),\n  `z.treeifyError`/`z.flattenError` output, etc.\n\n## Examples\n\n```ts\nconst schema = z.object({\n  name: z.string().min(3),\n  age: z.number().int(),\n  active: z.boolean(),\n});\n\nconst bad = { name: \"x\", age: 1.5, active: \"yes\" };\n\nschema.safeParse(bad).error!.issues.length;              // 3\nschema.safeParse(bad, { maxIssues: 1 }).error!.issues;   // [too_small]\nschema.safeParse(bad, { maxIssues: 2 }).error!.issues.length; // 2\n\nconst r = schema.safeParse(bad, { maxIssues: 0 });\nr.success;                    // false\nr.error!.issues.length;       // 0\n```\n\n## Non-goals\n\n- The cap does **not** abort parsing early; `abort: true` on individual\n  checks keeps its existing meaning.\n- No per-schema or global-config variant (e.g. `z.config({ maxIssues })`);\n  parse params only.\n- Do not change issue ordering, deduplication, or the shape of any issue.\n- No new dependencies.\n\n\nReport anything a strict implementer could not determine from the document\n(missing signatures, ambiguous rules, unspecified error codes). If the\ndocument is sufficient, answer {\"ok\": true, \"missing\": []}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"ok\",\n    \"missing\"\n  ],\n  \"properties\": {\n    \"ok\": {\n      \"type\": \"boolean\"\n    },\n    \"missing\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-max-issues",
+  "response": "{\"ok\": true, \"missing\": []}",
+  "raw": {
+    "usage": {
+      "input_tokens": 2200,
+      "output_tokens": 30,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0
+    },
+    "stop_reason": "end_turn",
+    "mock_fixture": "fixtures/llm/spec-review/default.json"
+  },
+  "usage": {
+    "input_tokens": 2200,
+    "output_tokens": 30,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 2230
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "ts": 1796588720.096123,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "anthropic-api",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-currency-amount\",\n  \"axis\": \"numeric-money\",\n  \"title\": \"Add currencyAmount() decimal-string schema bounded by ISO 4217 minor units\",\n  \"behaviour_rules\": [\n    \"Accepts a string matching the pattern ^-?(0|[1-9]\\\\d*)(\\\\.\\\\d+)?$ and rejects numbers, exponent notation, leading plus signs and leading zeros on non-zero integer parts.\",\n    \"Rejects fractional digit counts greater than the minor-unit exponent of the given currency (for example USD allows 2, JPY allows 0, BHD allows 3).\",\n    \"Rejects the negative zero forms '-0' and '-0.00' and any value with a fraction that is all zeros beyond the allowed scale only if the stripFraction option is not set.\",\n    \"Returns the input string unchanged on success; no floating-point conversion is performed.\",\n    \"Emits issue code 'invalid_format' with format 'currency_amount' for pattern failures and 'too_many_decimal_places' for scale violations, including the permitted scale in the issue.\"\n  ],\n  \"api_signature\": \"export function currencyAmount(currency: CurrencyCode, params?: string | $ZodCurrencyAmountParams): ZodCurrencyAmount;\",\n  \"examples\": [\n    \"z.currencyAmount('USD').parse('12.34')\",\n    \"z.currencyAmount('JPY').safeParse('100.5').success // false: JPY has 0 minor units\",\n    \"z.currencyAmount('BHD').parse('1.234')\",\n    \"z.currencyAmount('USD').safeParse(12.34).success // false: must be a string\"\n  ],\n  \"edge_cases\": [\n    \"'.5' and '5.' are both rejected.\",\n    \"'0.00' is accepted for every currency.\",\n    \"Currencies with a minor-unit exponent of 0 reject any fractional part, including '.0'.\",\n    \"An unknown currency code must fail at schema construction time, not at parse time.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/core/schemas.ts\",\n    \"packages/zod/src/v4/core/regexes.ts\",\n    \"packages/zod/src/v4/core/currency.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-currency-amount",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "stop_reason": "end_turn",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 1081,
+      "output_tokens": 186,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    }
+  },
+  "usage": {
+    "input_tokens": 1081,
+    "output_tokens": 186,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 1267
+  }
+}

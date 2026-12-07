@@ -1,0 +1,19 @@
+{
+  "ts": 1796618355.3795671,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "mock",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-max-issues\",\n  \"axis\": \"error-reporting\",\n  \"title\": \"Add maxIssues parse option capping reported issues\",\n  \"behaviour_rules\": [\n    \"safeParse(input, { maxIssues: n }) caps error.issues at n\",\n    \"0 or negative cap yields an empty issue list but still fails\"\n  ],\n  \"api_signature\": \"ParseContext.maxIssues?: number\",\n  \"examples\": [\n    \"schema.safeParse(v, { maxIssues: 1 })\"\n  ],\n  \"edge_cases\": [\n    \"cap larger than issue count\",\n    \"nested issues count to same cap\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/core/parse.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-max-issues",
+  "response": "{\"novel\": true}",
+  "cache_hit": true,
+  "usage": {
+    "input_tokens": 2600,
+    "output_tokens": 40,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "total_tokens": 2640
+  }
+}

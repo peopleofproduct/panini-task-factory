@@ -1,0 +1,121 @@
+{
+  "ts": 1796592320.624753,
+  "stage": "novelty-judge",
+  "model": "claude-haiku-5-5",
+  "backend": "claude-cli",
+  "cwd": null,
+  "system": null,
+  "prompt": "Decide whether this feature ALREADY EXISTS upstream in zod main.\n\nCANDIDATE:\n{\n  \"id\": \"zod-percent-string\",\n  \"axis\": \"numeric-money\",\n  \"title\": \"Add percentString() codec between '12.5%' strings and fractional numbers\",\n  \"behaviour_rules\": [\n    \"percentString() is a codec from a string to a number: a string matching an optional minus sign, digits, an optional fractional part and a trailing % decodes to the fraction value (for example '12.5%' decodes to 0.125).\",\n    \"Decoding performs decimal-string shifting of the digits rather than floating multiplication, so '12.3%' decodes to exactly 0.123.\",\n    \"Encoding produces the canonical string: no trailing zeros in the fraction, no exponent, and the % sign always present.\",\n    \"Negative zero ('-0%') decodes to 0.\",\n    \"An optional { precision } parameter caps the number of fractional digits in the percent string on both decode and encode; excess digits fail on decode and are rounded half-even on encode.\"\n  ],\n  \"api_signature\": \"export function percentString(params?: string | (core.$ZodStringParams & { precision?: number })): ZodCodec<ZodString, ZodNumber>;\",\n  \"examples\": [\n    \"z.percentString().decode('12.5%') // 0.125\",\n    \"z.percentString().encode(0.125) // '12.5%'\",\n    \"z.percentString({ precision: 1 }).decode('12.25%') // throws: too many fractional digits\",\n    \"z.percentString().decode('12.5 %') // throws: spaces not allowed\"\n  ],\n  \"edge_cases\": [\n    \"Input without a % sign, such as '12.5', is rejected rather than treated as a fraction.\",\n    \"Exponential notation such as '1e2%' is rejected.\",\n    \"Encoding NaN or Infinity throws, since they have no percent string form.\",\n    \"Encoding 0.1 + 0.2 yields '30.000000000000004%' unless precision is set, which is then rounded to the precision.\"\n  ],\n  \"files_touched\": [\n    \"packages/zod/src/v4/classic/schemas.ts\",\n    \"packages/zod/src/v4/core/api.ts\",\n    \"packages/zod/src/v4/core/regexes.ts\",\n    \"packages/zod/src/v4/core/schemas.ts\"\n  ]\n}\n\nUPSTREAM CHANGELOG (excerpt):\n\n\nDIFF STAT e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653..main:\n\n\nIf any part of the candidate's core behaviour exists upstream, answer\n{\"novel\": false, \"reason\": \"<what exists>\"}. Otherwise {\"novel\": true}.\n\nOutput ONLY a JSON value matching this JSON schema:\n{\n  \"type\": \"object\",\n  \"required\": [\n    \"novel\"\n  ],\n  \"properties\": {\n    \"novel\": {\n      \"type\": \"boolean\"\n    },\n    \"reason\": {\n      \"type\": \"string\"\n    }\n  },\n  \"additionalProperties\": false\n}",
+  "candidate": "zod-percent-string",
+  "response": "{\"novel\": true}",
+  "raw": {
+    "returncode": 0,
+    "stderr": "",
+    "duration_api_ms": 14159,
+    "stop_reason": "end_turn",
+    "session_id": "6af32f45-a186-4766-b5b5-4afe141a88ac",
+    "total_cost_usd": 0.014094780000000001,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 8508,
+      "cache_read_input_tokens": 56598,
+      "output_tokens": 1061,
+      "output_tokens_details": {
+        "thinking_tokens": 524
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 8508
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 107,
+          "cache_read_input_tokens": 22274,
+          "cache_creation_input_tokens": 829,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 829,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 14518,
+        "outputTokens": 2027,
+        "cacheReadInputTokens": 56598,
+        "cacheCreationInputTokens": 8508,
+        "webSearchRequests": 1,
+        "costUSD": 0.014094780000000001,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 878,
+        "cacheCreationEphemeral5mInputTokens": 8508,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 5,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"novel\": true}",
+    "ttft_ms": 3326,
+    "type": "result",
+    "duration_ms": 134704,
+    "uuid": "be9a8b66-2212-4f89-ab08-cf48b46408ac",
+    "ttft_stream_ms": 1701,
+    "time_to_request_ms": 766,
+    "first_content_frame_ms": 1702,
+    "queued_turn_count": 0,
+    "result_index": 0
+  },
+  "usage": {
+    "input_tokens": 6,
+    "output_tokens": 1061,
+    "cache_creation_input_tokens": 8508,
+    "cache_read_input_tokens": 56598,
+    "total_tokens": 1067
+  }
+}

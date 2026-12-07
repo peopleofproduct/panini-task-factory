@@ -1,0 +1,87 @@
+{
+  "stages": {
+    "ideate": {
+      "input_tokens": 4757,
+      "output_tokens": 13835,
+      "total_tokens": 18592,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 1,
+      "cost_usd": 0.007393
+    },
+    "novelty-judge": {
+      "input_tokens": 2324,
+      "output_tokens": 408,
+      "total_tokens": 2732,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 2,
+      "cost_usd": 0.000436
+    },
+    "spec": {
+      "input_tokens": 16513,
+      "output_tokens": 21587,
+      "total_tokens": 38100,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 4,
+      "cost_usd": 0.248896
+    },
+    "spec-review": {
+      "input_tokens": 17448,
+      "output_tokens": 5229,
+      "total_tokens": 22677,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 4,
+      "cost_usd": 0.004359
+    },
+    "implement": {
+      "input_tokens": 930797,
+      "output_tokens": 16171,
+      "total_tokens": 946968,
+      "cache_creation_input_tokens": 633,
+      "cache_read_input_tokens": 15192,
+      "calls": 1,
+      "cost_usd": 2.026406
+    },
+    "testgen": {
+      "input_tokens": 47485,
+      "output_tokens": 19040,
+      "total_tokens": 66525,
+      "cache_creation_input_tokens": 611,
+      "cache_read_input_tokens": 1833,
+      "calls": 1,
+      "cost_usd": 0.287081
+    }
+  },
+  "candidates": {
+    "zod-currency-amount": {
+      "input_tokens": 997286,
+      "output_tokens": 49587,
+      "total_tokens": 1046873,
+      "cache_creation_input_tokens": 1244,
+      "cache_read_input_tokens": 17025,
+      "calls": 7,
+      "cost_usd": 2.449487
+    },
+    "zod-array-unique-by": {
+      "input_tokens": 17281,
+      "output_tokens": 12848,
+      "total_tokens": 30129,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "calls": 5,
+      "cost_usd": 0.117691
+    }
+  },
+  "total": {
+    "input_tokens": 1019324,
+    "output_tokens": 76270,
+    "total_tokens": 1095594,
+    "cache_creation_input_tokens": 1244,
+    "cache_read_input_tokens": 17025,
+    "calls": 13,
+    "cost_usd": 2.574571
+  }
+}

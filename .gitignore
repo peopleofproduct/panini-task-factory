@@ -22,8 +22,31 @@ node_modules/
 .pnpm-store/
 
 # Factory run scratch data (logs, per-stage JSON, harbor outputs)
-runs/
+# `runs/*` (not `runs/`) so the evidence-cited dirs below can be re-included.
+runs/*
 out/
+
+# ...but keep the receipt-level files of evidence-cited runs so doc links
+# resolve: top-level logs/state/verdicts + llm/ cost records. Heavy
+# regenerated subdirs (stage work dirs, profiles, harbor sandboxes) stay out.
+!runs/20261204-181743/
+!runs/20261207-015332/
+!runs/20261207-021411/
+!runs/20261207-024414/
+!runs/20261207-031926/
+!runs/20261207-093959/
+!runs/20261207-100827/
+!runs/fault-i-type-break/
+!runs/p4-resume/
+!runs/p4-resume2/
+runs/*/implement-*/
+runs/*/testgen-*/
+runs/*/spec-*/
+runs/*/mutate-*/
+runs/*/validate-*/
+runs/*/harvest-*/
+runs/*/stages/
+runs/*/profile/
 jobs/
 
 # OS / editor

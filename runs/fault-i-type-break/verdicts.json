@@ -1,0 +1,17 @@
+[
+  {
+    "task_id": "zod-gstin",
+    "passed": true,
+    "nop_reward": 0.0,
+    "oracle_rewards": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "partial_reward": null,
+    "lint_rc": 0,
+    "repair_rounds": 1,
+    "failure_reason": "oracle rewards [0.9375] != 1.0",
+    "task_dir": "/Users/ganesha/apps/panini-task-factory/runs/fault-i-type-break/validate-zod-gstin/task"
+  }
+]

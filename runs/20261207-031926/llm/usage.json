@@ -1,0 +1,141 @@
+{
+  "stages": {
+    "ideate": {
+      "input_tokens": 2,
+      "output_tokens": 44376,
+      "total_tokens": 44378,
+      "cache_creation_input_tokens": 12292,
+      "cache_read_input_tokens": 12075,
+      "calls": 1,
+      "cost_usd": 0.023845
+    },
+    "novelty-judge": {
+      "input_tokens": 24,
+      "output_tokens": 4609,
+      "total_tokens": 4633,
+      "cache_creation_input_tokens": 48330,
+      "cache_read_input_tokens": 196814,
+      "calls": 8,
+      "cost_usd": 0.010316
+    },
+    "spec": {
+      "input_tokens": 12,
+      "output_tokens": 19670,
+      "total_tokens": 19682,
+      "cache_creation_input_tokens": 72274,
+      "cache_read_input_tokens": 49736,
+      "calls": 6,
+      "cost_usd": 0.382383
+    },
+    "spec-review": {
+      "input_tokens": 12,
+      "output_tokens": 16180,
+      "total_tokens": 16192,
+      "cache_creation_input_tokens": 49750,
+      "cache_read_input_tokens": 85050,
+      "calls": 6,
+      "cost_usd": 0.01516
+    },
+    "implement": {
+      "input_tokens": 70,
+      "output_tokens": 22987,
+      "total_tokens": 23057,
+      "cache_creation_input_tokens": 142045,
+      "cache_read_input_tokens": 1249537,
+      "calls": 4,
+      "cost_usd": 0.710076
+    },
+    "testgen": {
+      "input_tokens": 6,
+      "output_tokens": 12884,
+      "total_tokens": 12890,
+      "cache_creation_input_tokens": 56806,
+      "cache_read_input_tokens": 38990,
+      "calls": 3,
+      "cost_usd": 0.274766
+    }
+  },
+  "candidates": {
+    "zod-cusip": {
+      "input_tokens": 68,
+      "output_tokens": 31827,
+      "total_tokens": 31895,
+      "cache_creation_input_tokens": 180654,
+      "cache_read_input_tokens": 1094221,
+      "calls": 9,
+      "cost_usd": 0.769266
+    },
+    "zod-iso6346-container": {
+      "input_tokens": 2,
+      "output_tokens": 535,
+      "total_tokens": 537,
+      "cache_creation_input_tokens": 5187,
+      "cache_read_input_tokens": 14595,
+      "calls": 1,
+      "cost_usd": 0.001062
+    },
+    "zod-accounting-amount": {
+      "input_tokens": 32,
+      "output_tokens": 30711,
+      "total_tokens": 30743,
+      "cache_creation_input_tokens": 124423,
+      "cache_read_input_tokens": 343940,
+      "calls": 8,
+      "cost_usd": 0.524951
+    },
+    "zod-object-references": {
+      "input_tokens": 12,
+      "output_tokens": 11464,
+      "total_tokens": 11476,
+      "cache_creation_input_tokens": 36108,
+      "cache_read_input_tokens": 89116,
+      "calls": 5,
+      "cost_usd": 0.092888
+    },
+    "zod-array-contiguous-sequence": {
+      "input_tokens": 2,
+      "output_tokens": 359,
+      "total_tokens": 361,
+      "cache_creation_input_tokens": 5140,
+      "cache_read_input_tokens": 14595,
+      "calls": 1,
+      "cost_usd": 0.000968
+    },
+    "zod-issue-severity": {
+      "input_tokens": 4,
+      "output_tokens": 619,
+      "total_tokens": 623,
+      "cache_creation_input_tokens": 7396,
+      "cache_read_input_tokens": 34470,
+      "calls": 1,
+      "cost_usd": 0.001579
+    },
+    "zod-error-sarif": {
+      "input_tokens": 2,
+      "output_tokens": 379,
+      "total_tokens": 381,
+      "cache_creation_input_tokens": 5139,
+      "cache_read_input_tokens": 14595,
+      "calls": 1,
+      "cost_usd": 0.000978
+    },
+    "zod-recursive-depth-limit": {
+      "input_tokens": 2,
+      "output_tokens": 436,
+      "total_tokens": 438,
+      "cache_creation_input_tokens": 5158,
+      "cache_read_input_tokens": 14595,
+      "calls": 1,
+      "cost_usd": 0.001009
+    }
+  },
+  "total": {
+    "input_tokens": 126,
+    "output_tokens": 120706,
+    "total_tokens": 120832,
+    "cache_creation_input_tokens": 381497,
+    "cache_read_input_tokens": 1632202,
+    "calls": 28,
+    "cost_usd": 1.416546
+  }
+}
