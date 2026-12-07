@@ -39,17 +39,16 @@ Sleep 3.5s
 Type "# 2/4  full pipeline on the replay backend — deterministic, free"
 Enter
 Sleep 0.8s
-Type "PANINI_OFFLINE=1 PANINI_LLM_BACKEND=mock \\"
+Type "PANINI_OFFLINE=1 PANINI_LLM_BACKEND=mock .venv/bin/factory run --n 2 --out out/replay-demo"
 Enter
-Type "  .venv/bin/factory run --n 2 --out out/replay-demo"
-Enter
+Sleep 20s
 Hide
-Sleep 300s
+Sleep 540s
 Show
-Sleep 2s
-Type "cat out/replay-demo/verdicts.json 2>/dev/null | head -20"
+Sleep 1s
+Type "cat runs/$(ls -t runs | head -1)/verdicts.json | head -22"
 Enter
-Sleep 3.5s
+Sleep 4s
 
 # --- Scene 4: the real live run — cost ledger + verdict ------------------
 Type "# 3/4  a REAL paid run already happened — $1.11, one packaged task"
