@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panini Task Factory — Innodata AI Hackathon 2026</title>
+<style>
+  :root{--bg:#F5F1E8;--ink:#1B2A4A;--mut:#3B4A68;--acc:#E8641C;--acc2:#B34A0E;--line:#D9D1BE;--card:#fff}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.5}
+  .wrap{max-width:1040px;margin:0 auto;padding:48px 24px}
+  .eyebrow{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;color:var(--acc2);letter-spacing:.04em;margin-bottom:14px}
+  .eyebrow::before{content:"";display:inline-block;width:10px;height:10px;background:var(--acc);border-radius:2px;margin-right:10px}
+  h1{font-family:"Space Grotesk",system-ui,sans-serif;font-size:44px;line-height:1.08;letter-spacing:-.01em;margin-bottom:14px}
+  .lede{font-size:19px;color:var(--mut);max-width:760px;margin-bottom:28px}
+  .row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px}
+  .btn{display:inline-block;padding:11px 20px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none}
+  .btn-p{background:var(--acc);color:#1B2A4A}
+  .btn-s{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+  video{width:100%;border-radius:14px;border:1px solid var(--line);background:#1e1e2e;margin-bottom:12px}
+  .cap{font-size:14px;color:var(--mut);margin-bottom:44px}
+  h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:26px;margin:44px 0 16px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+  th,td{padding:11px 16px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:#FCE7D9;font-family:"JetBrains Mono",monospace;font-size:12px;color:#8A3A0B;font-weight:600}
+  td.num{font-family:"JetBrains Mono",monospace;text-align:right}
+  tr:last-child td{border-bottom:0}
+  .hl td{font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:8px}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  .chip .n{font-family:"JetBrains Mono",monospace;font-size:26px;font-weight:600;color:var(--acc2)}
+  .chip .l{font-size:13px;color:var(--mut);margin-top:4px}
+  code,.cmd{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .cmdbox{background:#1e1e2e;color:#cdd6f4;border-radius:12px;padding:18px 20px;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.8;overflow-x:auto}
+  .cmdbox .c{color:#7f849c}
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--mut);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">INNODATA AI HACKATHON 2026 · TRACK 1: CODING TASK FACTORY</div>
+  <h1>Panini Task Factory</h1>
+  <p class="lede">A multi-agent pipeline that generates realistic, novel coding
+  tasks for evaluating AI agents — blind tests, oracle &times;3, mutation gate,
+  budget caps. <strong>Live-proven:</strong> one $1.11 API run produced
+  <code>tasks/zod-issn</code> end-to-end. Verify everything with no API key.</p>
+
+  <div class="row">
+    <a class="btn btn-p" href="https://github.com/peopleofproduct/panini-task-factory">GitHub repository</a>
+    <a class="btn btn-s" href="https://github.com/peopleofproduct/panini-task-factory/blob/main/docs/JUDGES-GUIDE.md">Judges' guide — criteria &rarr; evidence</a>
+    <a class="btn btn-s" href="https://github.com/codespaces/new/peopleofproduct/panini-task-factory">&#9654; Open in Codespaces &amp; run it</a>
+  </div>
+
+  <h2>2-minute narrated demo</h2>
+  <video controls muted preload="metadata"
+    src="https://raw.githubusercontent.com/peopleofproduct/panini-task-factory/main/docs/demo-narrated.mp4"
+    poster="https://raw.githubusercontent.com/peopleofproduct/panini-task-factory/main/deck-assets/social-preview.png"></video>
+  <p class="cap">Replay-backend funnel &rarr; the live $1.11 cost ledger &rarr;
+  the packaged task. Recorded with zero API spend —
+  <a href="https://github.com/peopleofproduct/panini-task-factory/blob/main/docs/demo.tape">re-renderable anytime</a>.</p>
+
+  <h2>One measured live run — <span class="cmd">20261207-024414</span></h2>
+  <table>
+    <tr><th>Funnel step</th><th class="num">Count</th><th>What happened</th></tr>
+    <tr><td>Ideas proposed (haiku, 1 call)</td><td class="num">21</td><td>$0.015</td></tr>
+    <tr><td>Novelty-rejected</td><td class="num">10</td><td>free upstream-grep + haiku judge (~$0.02)</td></tr>
+    <tr><td>Spec-gate rejected</td><td class="num">1</td><td>real spec gaps after 2 bounded repair attempts</td></tr>
+    <tr><td>Oracle-failed after repairs</td><td class="num">1</td><td>reached 0.9 — correctly rejected</td></tr>
+    <tr class="hl"><td>Packaged</td><td class="num">1</td><td><a href="https://github.com/peopleofproduct/panini-task-factory/tree/main/tasks/zod-issn">tasks/zod-issn</a> — nop 0.0 · oracle 1.0&times;3 · partial 0.0 · lint rc 0 · mutations 10/12</td></tr>
+    <tr class="hl"><td>Total LLM cost</td><td class="num">$1.11</td><td>vs $10 run cap · <a href="https://github.com/peopleofproduct/panini-task-factory/tree/main/runs/20261207-024414">full receipts</a></td></tr>
+  </table>
+
+  <div class="grid" style="margin-top:24px">
+    <div class="chip"><div class="n">0.0</div><div class="l">nop — empty solution scores nothing</div></div>
+    <div class="chip"><div class="n">1.0 &times;3</div><div class="l">oracle — reference aces it, three runs</div></div>
+    <div class="chip"><div class="n">10/12</div><div class="l">planted mutants killed (83%)</div></div>
+    <div class="chip"><div class="n">9</div><div class="l">type-level assertions in blind tests</div></div>
+  </div>
+
+  <h2>Run it yourself — no key, no API call</h2>
+  <p class="lede" style="font-size:16px">The replay backend is deterministic:
+  every verdict below is produced by real Docker runs on your machine.</p>
+  <div class="cmdbox"><span class="c"># one-click cloud environment (Docker included, mock backend pre-set)</span><br>
+  <a href="https://github.com/codespaces/new/peopleofproduct/panini-task-factory" style="color:#89b4fa">github.com/codespaces/new/peopleofproduct/panini-task-factory</a><br><br>
+  <span class="c"># or locally</span><br>
+  git clone https://github.com/peopleofproduct/panini-task-factory<br>
+  cd panini-task-factory &amp;&amp; make setup<br>
+  .venv/bin/factory preflight<br>
+  PANINI_OFFLINE=1 PANINI_LLM_BACKEND=mock .venv/bin/factory run --n 2 --out out/replay-demo</div>
+
+  <h2>Where the evidence lives</h2>
+  <table>
+    <tr><th>Claim</th><th>Receipt</th></tr>
+    <tr><td>Live-run funnel + verdicts</td><td><a href="https://github.com/peopleofproduct/panini-task-factory/tree/main/runs/20261207-024414">runs/20261207-024414/</a> — log, verdicts.json, llm/ cost ledger</td></tr>
+    <tr><td>Packaged Harbor task</td><td><a href="https://github.com/peopleofproduct/panini-task-factory/tree/main/tasks/zod-issn">tasks/zod-issn/</a> — instruction, patch, blind tests, task.toml</td></tr>
+    <tr><td>Novelty gate works</td><td><a href="https://github.com/peopleofproduct/panini-task-factory/blob/main/evidence/novelty_rejections.json">evidence/novelty_rejections.json</a> — rejections with upstream paths</td></tr>
+    <tr><td>7 bugs found &amp; fixed under live runs</td><td><a href="https://github.com/peopleofproduct/panini-task-factory/blob/main/docs/JUDGES-GUIDE.md">JUDGES-GUIDE.md</a> — bug table, honest limitations</td></tr>
+    <tr><td>5 hand-built golden tasks</td><td><a href="https://github.com/peopleofproduct/panini-task-factory/tree/main/examples/golden">examples/golden/</a> — 5 variation axes</td></tr>
+  </table>
+
+  <footer>
+    <span>Panini Task Factory · AGPL-3.0 · Innodata AI Hackathon 2026, Track 1</span>
+    <span>github.com/peopleofproduct/panini-task-factory</span>
+  </footer>
+
+</div>
+</body>
+</html>
