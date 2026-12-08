@@ -18,6 +18,10 @@ https://github.com/user-attachments/assets/c998d0aa-d5eb-4483-a12c-f44267f2a590
 funnel → the live $1.11 cost ledger → the packaged `zod-issn` task.
 Recorded with zero API spend.
 
+🌐 **Deployed demo site:** <https://peopleofproduct.github.io/panini-task-factory/>
+— or run the pipeline in a browser:
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new/peopleofproduct/panini-task-factory)
+
 AI labs need realistic "exams" to measure whether coding AI can build software —
 not just fix bugs. Each exam is a feature-development assignment with a correct
 reference answer and an automatic grader. Writing these by hand is slow,
